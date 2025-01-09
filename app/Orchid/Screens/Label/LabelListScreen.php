@@ -3,11 +3,15 @@
 namespace App\Orchid\Screens\Label;
 
 use App\Models\Label;
+use App\Models\ResidentialComplex;
+use App\Models\ResidentialComplexLabel;
+use App\Models\UserResidentialComplex;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
@@ -23,11 +27,36 @@ class LabelListScreen extends Screen
      */
     public function query(): iterable
     {
+        $user = auth()->user();
+        $label_ids = null;
+        if (!$user->hasAccess('platform.access.admin')) {
+            $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)
+                ->pluck('residential_complex_id')
+                ->toArray();
+
+            $label_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $residential_complex_ids)
+                ->pluck('label_id')
+                ->toArray();
+        }
+
+        $query = Label::query();
+        $query->when(!$user->hasAccess('platform.access.admin'), function($query) use ($label_ids) {
+            return $query->whereIn('id', $label_ids);
+        });
+
         return [
-            'apartment_labels' => Label::where('apartment_type', 'apartment')->sorted()->get(),
-            'commerce_labels' => Label::where('apartment_type', 'commerce')->sorted()->get(),
-            'parking_labels' => Label::where('apartment_type', 'parking')->sorted()->get(),
-            'storeroom_labels' => Label::where('apartment_type', 'storeroom')->sorted()->get(),
+            'apartment_labels' => $query
+                ->where('apartment_type', 'apartment')
+                ->sorted()->get(),
+            'commerce_labels' => $query
+                ->where('apartment_type', 'commerce')
+                ->sorted()->get(),
+            'parking_labels' => $query
+                ->where('apartment_type', 'parking')
+                ->sorted()->get(),
+            'storeroom_labels' => $query
+                ->where('apartment_type', 'storeroom')
+                ->sorted()->get(),
         ];
     }
 
@@ -82,7 +111,12 @@ class LabelListScreen extends Screen
                             'parking' => 'Паркинг',
                             'storeroom' => 'Кладовая',
                         ])
-                        ->title('Тип помещения')
+                        ->title('Тип помещения'),
+                    Relation::make('residential_complex')
+                        ->fromModel(ResidentialComplex::class, 'name', 'id')
+                        ->applyScope('user')
+                        ->multiple()
+                    ->title('Жилой комплекс')
                 ])
             ])
                 ->async('asyncGetLabel'),
@@ -93,6 +127,17 @@ class LabelListScreen extends Screen
                             $html = "<span class='badge' style='background-color:{$label->bg_color}; color:{$label->text_color}'>";
                             $html .= $label->name;
                             $html .= "</span>";
+                            return $html;
+                        }),
+                    Sight::make('')
+                        ->render(function (Label $label) {
+                            $html = '<div>';
+                            foreach ($label->residential_complexes() as $complex) {
+                                $html .= "<span class='badge me-1' style='background-color:gray;'>";
+                                $html .= $complex->name;
+                                $html .= "</span>";
+                            }
+                            $html .= '</div>';
                             return $html;
                         }),
                     Sight::make('')
@@ -193,13 +238,35 @@ class LabelListScreen extends Screen
 
     public function asyncGetLabel(Request $request): array
     {
-        return $request->get('id') ? ['label' => Label::find($request->get('id'))->toArray()] : [];
+        if ($request->get('id')) {
+            $label = Label::find($request->get('id'));
+
+            return [
+                'label' => $label->toArray(),
+                'residential_complex' => ResidentialComplexLabel::where('label_id', $label->id)
+                    ->pluck('residential_complex_id')
+                    ->toArray(),
+            ];
+        } else {
+            return [];
+        }
     }
 
     public function addOrEditLabel(Request $request): void
     {
         $label = $request->get('id') ? Label::find($request->get('id')) : new Label();
         $label->fill($request->get('label'))->save();
+
+        if ($request->get('residential_complex')) {
+            ResidentialComplexLabel::where('label_id', $label->id)->get()->each->delete();
+
+            foreach ($request->get('residential_complex') as $residential_complex) {
+                ResidentialComplexLabel::create([
+                    'label_id' => $label->id,
+                    'residential_complex_id' => $residential_complex,
+                ]);
+            }
+        }
 
         $message = 'Лейбл успешно ';
         $message .= $request->get('id') ? 'обновлён' : 'добавлен';

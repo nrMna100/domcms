@@ -17,7 +17,31 @@
                 if (Cache::has($building->id . '_apartments_page_' . $request->get('page', 1))) {
                     $apartments = Cache::get($building->id . '_apartments_page_' . $request->get('page', 1));
                 } else {
-                    $apartments_arr = $building->apartments()->where('is_active', true)->orderBy('order')->paginate((int)$request->get('limit', 10));
+                    $apartments_arr = $building->apartments()
+                        ->where('is_active', true)
+                        ->when($request->has('min_area'), function ($query) use ($request) {
+                            $query->where('area', '>=', $request->get('min_area'));
+                        })
+                        ->when($request->has('max_area'), function ($query) use ($request) {
+                            $query->where('area', '<=', $request->get('max_area'));
+                        })
+                        ->when($request->has('min_price'), function ($query) use ($request) {
+                            $query->where('price', '>=', $request->get('min_price'));
+                        })
+                        ->when($request->has('max_price'), function ($query) use ($request) {
+                            $query->where('price', '<=', $request->get('max_price'));
+                        })
+                        ->when($request->has('rooms'), function ($query) use ($request) {
+                            $query->whereIn('room_count', $request->get('rooms'));
+                        })
+                        ->orderBy('order')
+                        ->paginate((int)$request->get('limit', 10));
+                    $min_area = 0;
+                    $max_area = 0;
+                    $min_price = 0;
+                    $max_price = 0;
+                    $rooms = [];
+
                     $apartments = [
                         'currentPage' => $apartments_arr->currentPage(),
                         'limit' => (int)$request->get('limit', 10),
@@ -25,8 +49,18 @@
                         'items' => [],
                     ];
                     foreach ($apartments_arr as $apartment) {
+                        $labels = [];
                         $media_arr = [];
                         $resizes = [];
+                        $tags = [];
+                        foreach ($apartment->labels()->get() as $label) {
+                            $labels[] = [
+                                'name' => $label->name,
+                                'text_color' => $label->text_color,
+                                'bg_color' => $label->bg_color,
+                                'order' => $label->order,
+                            ];
+                        }
                         foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
                             foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
                                 if ($children->extension == 'webp') {
@@ -47,6 +81,14 @@
                                 'resizes' => $resizes
                             ];
                         }
+                        foreach ($apartment->tags()->get() as $tag) {
+                            $tags[] = [
+                                'name' => $tag->name,
+                                'text_color' => $tag->text_color,
+                                'bg_color' => $tag->bg_color,
+                                'order' => $tag->order,
+                            ];
+                        }
 
                         $apartments['items'][] = [
                             'id' => $apartment->id,
@@ -61,6 +103,7 @@
                             'finishing_type' => $apartment->finishing_type,
                             'floor' => $apartment->floor,
                             'group_id' => $apartment->group_id,
+                            'labels' => $labels,
                             'media' => $media_arr,
                             'name' => $apartment->name,
                             'number' => $apartment->number,
@@ -70,9 +113,25 @@
                             'price_per_meter' => $apartment->price_per_meter,
                             'sector' => $apartment->sector,
                             'status' => $apartment->status,
+                            'tags' => $tags,
                             'type' => $apartment->type,
                         ];
+                        $min_area = $min_area ? min($min_area, $apartment->area) : $apartment->area;
+                        $max_area = $max_area ? max($max_area, $apartment->area) : $apartment->area;
+                        $min_price = $min_price ? min($min_price, $apartment->price) : $apartment->price;
+                        $max_price = $max_price ? max($max_price, $apartment->price) : $apartment->price;
+                        $rooms[] = $apartment->room_count;
                     }
+                    $rooms = array_unique($rooms);
+                    sort($rooms);
+
+                    $apartments['filters'] = [
+                        'min_price' => (int)$min_price,
+                        'max_price' => (int)$max_price,
+                        'min_area' => (int)$min_area,
+                        'max_area' => (int)$max_area,
+                        'rooms' => $rooms
+                    ];
 
                     Cache::put($building->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
                 }

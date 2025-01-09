@@ -150,7 +150,7 @@ class ApartmentEditScreen extends Screen
                 Layout::rows([
                     Relation::make('label')
                         ->fromModel(Label::class, 'name', 'id')
-                        ->applyScope($this->apartment->type)
+                        ->applyScope($this->apartment->type, $this->residential_complex->id)
                         ->multiple()
                         ->title('Список лейблов')
                 ])
@@ -161,7 +161,7 @@ class ApartmentEditScreen extends Screen
                 Layout::rows([
                     Relation::make('tag')
                         ->fromModel(Tag::class, 'name', 'id')
-                        ->applyScope($this->apartment->type)
+                        ->applyScope($this->apartment->type, $this->residential_complex->id)
                         ->multiple()
                         ->title('Список тегов')
                 ])

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 use Orchid\Filters\Filterable;
 use Orchid\Platform\Concerns\Sortable;
 use Orchid\Screen\AsSource;
@@ -22,5 +24,20 @@ class ResidentialComplex extends Model
     public function buildings(): HasMany
     {
         return $this->hasMany(Building::class);
+    }
+
+    /**
+     * @param Builder $query
+     *
+     * @return Builder
+     */
+    public function scopeUser(Builder $query):Builder
+    {
+        $user = auth()->user();
+        $ids = $user->hasAccess('platform.access.admin') ? null : UserResidentialComplex::where('user_id', $user->id)->pluck('residential_complex_id')->toArray();
+
+        return $query->when($ids, function ($query) use ($ids) {
+            $query->whereIn('id', $ids);
+        });
     }
 }

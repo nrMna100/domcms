@@ -35,7 +35,7 @@ class Apartment extends Model
         'plan_type',
         'price',
         'price_per_meter',
-        'rooms_count',
+        'room_count',
         'sector',
         'status',
         'type',

@@ -2,13 +2,18 @@
 
 namespace App\Orchid\Screens\Tag;
 
-use App\Models\Label;
+use App\Models\ResidentialComplex;
+use App\Models\ResidentialComplexLabel;
+use App\Models\ResidentialComplexTag;
 use App\Models\Tag;
+use App\Models\UserResidentialComplex;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
@@ -24,11 +29,36 @@ class TagListScreen extends Screen
      */
     public function query(): iterable
     {
+        $user = auth()->user();
+        $tag_ids = null;
+        if (!$user->hasAccess('platform.access.admin')) {
+            $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)
+                ->pluck('residential_complex_id')
+                ->toArray();
+
+            $tag_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $residential_complex_ids)
+                ->pluck('tag_id')
+                ->toArray();
+        }
+
+        $query = Tag::query();
+        $query->when(!$user->hasAccess('platform.access.admin'), function($query) use ($tag_ids) {
+            return $query->whereIn('id', $tag_ids);
+        });
+
         return [
-            'apartment_tags' => Tag::where('apartment_type', 'apartment')->sorted()->get(),
-            'commerce_tags' => Tag::where('apartment_type', 'commerce')->sorted()->get(),
-            'parking_tags' => Tag::where('apartment_type', 'parking')->sorted()->get(),
-            'storeroom_tags' => Tag::where('apartment_type', 'storeroom')->sorted()->get(),
+            'apartment_tags' => $query
+                ->where('apartment_type', 'apartment')
+                ->sorted()->get(),
+            'commerce_tags' => $query
+                ->where('apartment_type', 'commerce')
+                ->sorted()->get(),
+            'parking_tags' => $query
+                ->where('apartment_type', 'parking')
+                ->sorted()->get(),
+            'storeroom_tags' => $query
+                ->where('apartment_type', 'storeroom')
+                ->sorted()->get(),
         ];
     }
 
@@ -62,6 +92,7 @@ class TagListScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
@@ -83,7 +114,11 @@ class TagListScreen extends Screen
                             'parking' => 'Паркинг',
                             'storeroom' => 'Кладовая',
                         ])
-                        ->title('Тип помещения')
+                        ->title('Тип помещения'),
+                    Relation::make('residential_complex')
+                        ->fromModel(ResidentialComplex::class, 'name', 'id')
+                        ->applyScope('user')
+                        ->multiple()
                 ])
             ])
                 ->async('asyncGetTag'),
@@ -94,6 +129,17 @@ class TagListScreen extends Screen
                             $html = "<span class='badge' style='background-color:{$tag->bg_color}; color:{$tag->text_color}'>";
                             $html .= $tag->name;
                             $html .= "</span>";
+                            return $html;
+                        }),
+                    Sight::make('')
+                        ->render(function (Tag $tag) {
+                            $html = '<div>';
+                            foreach ($tag->residential_complexes() as $complex) {
+                                $html .= "<span class='badge me-1' style='background-color:gray;'>";
+                                $html .= $complex->name;
+                                $html .= "</span>";
+                            }
+                            $html .= '</div>';
                             return $html;
                         }),
                     Sight::make('')
@@ -194,13 +240,35 @@ class TagListScreen extends Screen
 
     public function asyncGetTag(Request $request): array
     {
-        return $request->get('id') ? ['tag' => Tag::find($request->get('id'))->toArray()] : [];
+        if ($request->get('id')) {
+            $tag = Tag::find($request->get('id'));
+
+            return [
+                'tag' => $tag->toArray(),
+                'residential_complex' => ResidentialComplexTag::where('tag_id', $tag->id)
+                    ->pluck('residential_complex_id')
+                    ->toArray(),
+            ];
+        } else {
+            return [];
+        }
     }
 
     public function addOrEditTag(Request $request): void
     {
-        $label = $request->get('id') ? Tag::find($request->get('id')) : new Tag();
-        $label->fill($request->get('tag'))->save();
+        $tag = $request->get('id') ? Tag::find($request->get('id')) : new Tag();
+        $tag->fill($request->get('tag'))->save();
+
+        if ($request->get('residential_complex')) {
+            ResidentialComplexTag::where('tag_id', $tag->id)->get()->each->delete();
+
+            foreach ($request->get('residential_complex') as $residential_complex) {
+                ResidentialComplexTag::create([
+                    'tag_id' => $tag->id,
+                    'residential_complex_id' => $residential_complex,
+                ]);
+            }
+        }
 
         $message = 'Тег успешно ';
         $message .= $request->get('id') ? 'обновлён' : 'добавлен';

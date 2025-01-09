@@ -33,7 +33,7 @@ return new class extends Migration
             $table->string('plan_type')->nullable();
             $table->integer('price')->nullable()->default(0);
             $table->integer('price_per_meter')->nullable()->default(0);
-            $table->integer('rooms_count')->nullable();
+            $table->integer('room_count')->nullable()->default(0);
             $table->integer('sector')->nullable();
             $table->string('status')->nullable();
             $table->string('type')->nullable()->default('apartment');
