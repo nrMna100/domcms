@@ -43,9 +43,6 @@
                     $rooms = [];
 
                     $apartments = [
-                        'currentPage' => $apartments_arr->currentPage(),
-                        'limit' => (int)$request->get('limit', 10),
-                        'total' => $apartments_arr->total(),
                         'items' => [],
                     ];
                     foreach ($apartments_arr as $apartment) {
@@ -131,6 +128,11 @@
                         'min_area' => (int)$min_area,
                         'max_area' => (int)$max_area,
                         'rooms' => $rooms
+                    ];
+                    $apartments['pagination'] = [
+                        'current' => $apartments_arr->currentPage(),
+                        'limit' => (int)$request->get('limit', 10),
+                        'total' => $apartments_arr->total(),
                     ];
 
                     Cache::put($building->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
