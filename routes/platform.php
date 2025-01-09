@@ -2,18 +2,15 @@
 
 declare(strict_types=1);
 
-use App\Orchid\Screens\Examples\ExampleActionsScreen;
-use App\Orchid\Screens\Examples\ExampleCardsScreen;
-use App\Orchid\Screens\Examples\ExampleChartsScreen;
-use App\Orchid\Screens\Examples\ExampleFieldsAdvancedScreen;
-use App\Orchid\Screens\Examples\ExampleFieldsScreen;
-use App\Orchid\Screens\Examples\ExampleGridScreen;
-use App\Orchid\Screens\Examples\ExampleLayoutsScreen;
-use App\Orchid\Screens\Examples\ExampleScreen;
-use App\Orchid\Screens\Examples\ExampleTextEditorsScreen;
-use App\Orchid\Screens\PlatformScreen;
+use App\Http\Middleware\ResidentialComplexOwner;
+use App\Orchid\Screens\Apartment\ApartmentEditScreen;
+use App\Orchid\Screens\Apartment\ApartmentListScreen;
+use App\Orchid\Screens\Building\BuildingListScreen;
+use App\Orchid\Screens\Label\LabelListScreen;
+use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
 use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
+use App\Orchid\Screens\Tag\TagListScreen;
 use App\Orchid\Screens\User\UserEditScreen;
 use App\Orchid\Screens\User\UserListScreen;
 use App\Orchid\Screens\User\UserProfileScreen;
@@ -31,9 +28,48 @@ use Tabuna\Breadcrumbs\Trail;
 |
 */
 
-// Main
-Route::screen('/main', PlatformScreen::class)
-    ->name('platform.main');
+// Apartment edit
+Route::screen('/residential_complexes/{residential_complex}/buildings/{building}/apartments/{apartment}/edit', ApartmentEditScreen::class)
+    ->name('platform.apartment.edit')
+    ->breadcrumbs(fn (Trail $trail, $residential_complex, $building, $apartment) => $trail
+        ->parent('platform.apartment.list', $residential_complex, $building)
+        ->push($apartment->getName(), route('platform.apartment.edit', [$residential_complex, $building, $apartment])))
+    ->middleware(ResidentialComplexOwner::class);
+
+// Apartment list
+Route::screen('/residential_complexes/{residential_complex}/buildings/{building}/apartments', ApartmentListScreen::class)
+    ->name('platform.apartment.list')
+    ->breadcrumbs(fn (Trail $trail, $residential_complex, $building) => $trail
+        ->parent('platform.building.list', $residential_complex)
+        ->push('Дом №'.$building->number, route('platform.apartment.list', [$residential_complex, $building])))
+    ->middleware(ResidentialComplexOwner::class);
+
+// Building list
+Route::screen('/residential_complexes/{residential_complex}/buildings', BuildingListScreen::class)
+    ->name('platform.building.list')
+    ->breadcrumbs(fn (Trail $trail, $residential_complex) => $trail
+        ->parent('platform.residential_complex.list')
+        ->push($residential_complex->name, route('platform.building.list', $residential_complex)))
+    ->middleware(ResidentialComplexOwner::class);
+
+// Residential complex list
+Route::screen('/residential_complexes', ResidentialComplexListScreen::class)
+    ->name('platform.residential_complex.list')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Список ЖК', route('platform.residential_complex.list')));
+
+// Label list
+Route::screen('/labels', LabelListScreen::class)
+    ->name('platform.label.list')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Список лейблов', route('platform.label.list')));
+
+// Label list
+Route::screen('/tags', TagListScreen::class)
+    ->name('platform.tag.list')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Список тегов', route('platform.tag.list')));
+
 
 // Platform > Profile
 Route::screen('profile', UserProfileScreen::class)
@@ -84,21 +120,3 @@ Route::screen('roles', RoleListScreen::class)
         ->parent('platform.index')
         ->push(__('Roles'), route('platform.systems.roles')));
 
-// Example...
-Route::screen('example', ExampleScreen::class)
-    ->name('platform.example')
-    ->breadcrumbs(fn (Trail $trail) => $trail
-        ->parent('platform.index')
-        ->push('Example Screen'));
-
-Route::screen('/examples/form/fields', ExampleFieldsScreen::class)->name('platform.example.fields');
-Route::screen('/examples/form/advanced', ExampleFieldsAdvancedScreen::class)->name('platform.example.advanced');
-Route::screen('/examples/form/editors', ExampleTextEditorsScreen::class)->name('platform.example.editors');
-Route::screen('/examples/form/actions', ExampleActionsScreen::class)->name('platform.example.actions');
-
-Route::screen('/examples/layouts', ExampleLayoutsScreen::class)->name('platform.example.layouts');
-Route::screen('/examples/grid', ExampleGridScreen::class)->name('platform.example.grid');
-Route::screen('/examples/charts', ExampleChartsScreen::class)->name('platform.example.charts');
-Route::screen('/examples/cards', ExampleCardsScreen::class)->name('platform.example.cards');
-
-//Route::screen('idea', Idea::class, 'platform.screens.idea');

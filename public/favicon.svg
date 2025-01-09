@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="48"
+     height="48"
+     viewBox="0 0 48 48"
+     fill="none">
+    <g clip-path="url(#clip1_24_5004)">
+        <mask id="mask0_24_5004" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="47" height="48">
+            <path
+                d="M16.9654 7.03104C16.9654 3.4375 19.9023 0.5 23.4951 0.5C27.0879 0.5 30.0248 3.4375 30.0248 7.03104V17.4788H40.4703C44.0631 17.4788 47 20.4163 47 24.0098C47 27.6033 44.0631 30.5408 40.4703 30.5408H23.5049C19.9023 30.5408 16.9752 27.6229 16.9752 24.0098V7.03104H16.9654ZM6.52968 30.531C10.1323 30.531 13.0594 27.6033 13.0594 24C13.0594 20.3967 10.1421 17.469 6.52968 17.469C2.91731 17.469 0 20.3967 0 24C0 27.6033 2.91731 30.531 6.52968 30.531ZM23.4951 47.5C27.0977 47.5 30.0248 44.5821 30.0248 40.969C30.0248 37.3558 27.1075 34.4379 23.4951 34.4379C19.8827 34.4379 16.9654 37.3558 16.9654 40.969C16.9654 44.5821 19.8827 47.5 23.4951 47.5Z"
+                fill="white"/>
+        </mask>
+        <g mask="url(#mask0_24_5004)">
+            <mask id="mask1_24_5004" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="47" height="48">
+                <path d="M47 0.5H0V47.5H47V0.5Z" fill="white"/>
+            </mask>
+            <g mask="url(#mask1_24_5004)">
+                <rect width="51" height="49" transform="matrix(1 0 0 -1 -1 48.5)" fill="url(#pattern0)"/>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1">
+            <use xlink:href="#image0_24_5004" transform="scale(0.00925926 0.00952381)"/>
+        </pattern>
+        <clipPath id="clip1_24_5004">
+            <rect width="47" height="47" fill="white" transform="translate(0 0.5)"/>
+        </clipPath>
+        <image id="image0_24_5004" width="108" height="105"
+               xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABpCAYAAADfq8Z+AAAACXBIWXMAABcRAAAXEQHKJvM/AAADIElEQVR4nO3bYW6jMBCG4fG2v/YYe9e9zf7r+dJZhULA2HScgOGr9FqKlAAxhCdj7MEkd3ej/JjyC6qfVd4fR/v3z3UHPsW4p8WytFiXvl6+XJ7M7wuWnz0N/0D3fPvPqZ778nH7ZGn+PG13r265n6G+NNY9Hocnu30ujnHc75vN76fv33y5zdf7bLtHfb747rjflOz3v4/iVF0fYWBVsbLzsSjXgoG1jSUHBtb3WFJgYIVYLgMGVhvWxmDrXDCwmrEe+16V88DAeg7r0iYRrOexLgMD6yWsrYRhXzCwXsc6PcLA2oX1luo0fcDA2o91WpMI1iFY5wycwToOqzsYWMdidQUD63Csoc4uYGD1weoSYWB1wzq+0wFWX6xDwcDqj3UYGFinYA117gYD6zys3REG1rlYu8DAOh3r9dsrYF2D9VKEgXUZ1kai4xswsC7Fem7gDNb1WM0RBpYGVlOEgaWDFYKBJYU1/OY4wsDSwQojDCwlrPaBM1gaWOE1DCwtrBAMLCmsW1OTCJYOVggGlhZWfA0DSwqrCQwsHaymJhEsGawUzukASwsrbhLBksIKwcDSwoquYWBpYXlLhIGlg9WW/AVLBms4h1GEgSWEFV7DwNLCiq5hYIlhtUQYWDpYcaYDLC2sqEkESwwr7NaDJYUVduvBEsOKIwwsJaw40wGWFpY35hLB0sWydS4RLB0sjyIMLH2sskkESwYrRd16sMSwWrv1YKlgNUQYWDpY4TgMLH0syyfhgKWEFXbrwRLDijsdYKljFWBgCWFFTSJY+lhFhIGljWX5JBywtLCaJuGApYxl6yYRLG2sDAwsfSyrPQwBli6W1QbOYOliFWBgaWPZem49WNpYGRhY+lhWaxLB0sWy4nEjsKSxrHY/DCxdLCsyHWBJY2VgYOljWX3gDJYqVgEGljaWFffDwJLGsnWEgaWNZZuZDrAksaya6QBLFsuKTAdY0lhWn9MBliqWlXM6wFLGsnxOB1gmjmX12ytgqWJZeXsFLGUsqz69Ata8TgzLiqdXwJrXCWJZ9vQKWPM6Uax7Se7ToVIolGOLmf0Hmr0p1Lt2PRkAAAAASUVORK5CYII="/>
+    </defs>
+</svg>

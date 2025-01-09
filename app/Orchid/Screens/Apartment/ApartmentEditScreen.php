@@ -1,0 +1,435 @@
+<?php
+
+namespace App\Orchid\Screens\Apartment;
+
+use App\Jobs\ConvertImages;
+use App\Models\Apartment;
+use App\Models\ApartmentLabel;
+use App\Models\ApartmentTag;
+use App\Models\Building;
+use App\Models\Label;
+use App\Models\Media;
+use App\Models\ResidentialComplex;
+use App\Models\Tag;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\DropDown;
+use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Fields\Group;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Quill;
+use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Fields\Switcher;
+use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
+use Orchid\Screen\TD;
+use Orchid\Support\Facades\Alert;
+use Orchid\Support\Facades\Layout;
+
+class ApartmentEditScreen extends Screen
+{
+    public $residential_complex;
+    public $building;
+    public $apartment;
+    public $fields_show;
+
+    /**
+     * Fetch data to be displayed on the screen.
+     *
+     * @return array
+     */
+    public function query(ResidentialComplex $residential_complex, Building $building, Apartment $apartment): iterable
+    {
+        $fields_show = (object)[
+            'entrance' => in_array($apartment->type, ['apartment']),
+            'floor' => in_array($apartment->type, ['apartment', 'commerce']),
+            'room_count' => in_array($apartment->type, ['apartment']),
+            'plan_type' => in_array($apartment->type, ['apartment']),
+            'number' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'name' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'area' => in_array($apartment->type, ['apartment', 'commerce', 'parking', ]),
+            'description' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'status' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'price' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'price_per_meter' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'discount' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'deadline' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'finishing_type' => in_array($apartment->type, ['apartment']),
+            'plan' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'order' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'external_id' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'label' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'tag' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+        ];
+
+        return [
+            'residential_complex' => $residential_complex,
+            'building' => $building,
+            'apartment' => $apartment,
+            'fields_show' => $fields_show,
+            'plans' => Media::where('apartment_id', $apartment->id)
+                ->where('group', 'original')
+                ->where('extension', '!=', 'webp')
+                ->sorted()
+                ->get(),
+            'labels' => $apartment->labels()->get(),
+            'tags' => $apartment->tags()->get(),
+        ];
+    }
+
+    /**
+     * The name of the screen displayed in the header.
+     *
+     * @return string|null
+     */
+    public function name(): ?string
+    {
+        return $this->apartment->getName();
+    }
+
+    /**
+     * The screen's action buttons.
+     *
+     * @return Action[]
+     */
+    public function commandBar(): iterable
+    {
+        return [
+            DropDown::make('Добавить')
+                ->icon('plus-square')
+                ->list([
+                    ModalToggle::make('Картинки')
+                        ->canSee($this->fields_show->plan)
+                        ->icon('image')
+                        ->method('addMedia')
+                        ->modal('addMediaModal'),
+                    ModalToggle::make('Лейблы')
+                        ->canSee($this->fields_show->label)
+                        ->icon('bookmarks')
+                        ->method('addLabel')
+                        ->modal('addLabelModal'),
+                    ModalToggle::make('Теги')
+                        ->canSee($this->fields_show->tag)
+                        ->icon('tags')
+                        ->method('addTag')
+                        ->modal('addTagModal'),
+                ]),
+            Button::make('Сохранить')
+                ->icon('save')
+                ->method('save')
+        ];
+    }
+
+    /**
+     * The screen's layout elements.
+     *
+     * @return Layout[]|string[]
+     * @throws BindingResolutionException
+     */
+    public function layout(): iterable
+    {
+        return [
+            Layout::modal('addMediaModal', [
+                Layout::rows([
+                    Input::make('media')
+                        ->accept('image/*')
+                        ->multiple()
+                        ->help('Максимальный вес 10мб.')
+                        ->type('file'),
+                ])
+            ])
+                ->applyButton('Загрузить')
+                ->title('Добавить картинки'),
+            Layout::modal('addLabelModal', [
+                Layout::rows([
+                    Relation::make('label')
+                        ->fromModel(Label::class, 'name', 'id')
+                        ->applyScope($this->apartment->type)
+                        ->multiple()
+                        ->title('Список лейблов')
+                ])
+            ])
+                ->applyButton('Добавить')
+                ->title('Добавить лейблы'),
+            Layout::modal('addTagModal', [
+                Layout::rows([
+                    Relation::make('tag')
+                        ->fromModel(Tag::class, 'name', 'id')
+                        ->applyScope($this->apartment->type)
+                        ->multiple()
+                        ->title('Список тегов')
+                ])
+            ])
+                ->applyButton('Добавить')
+                ->title('Добавить теги'),
+            Layout::split([
+                Layout::rows([
+                    Switcher::make('apartment.is_active')
+                        ->sendTrueOrFalse()
+                        ->title('Активность'),
+                    Input::make('apartment.name')
+                        ->canSee($this->fields_show->name)
+                        ->title('Название'),
+                    Group::make([
+                        Input::make('apartment.entrance')
+                            ->canSee($this->fields_show->entrance)
+                            ->min(1)
+                            ->title('Подъезд')
+                            ->type('number'),
+                        Input::make('apartment.floor')
+                            ->canSee($this->fields_show->floor)
+                            ->min(1)
+                            ->title('Этаж')
+                            ->type('number'),
+                        Input::make('apartment.number')
+                            ->canSee($this->fields_show->number)
+                            ->min(1)
+                            ->title('Номер')
+                            ->type('number'),
+                    ]),
+                    Group::make([
+                        Input::make('apartment.area')
+                            ->canSee($this->fields_show->area)
+                            ->min(1)
+                            ->title('Площадь')
+                            ->type('number'),
+                        Input::make('apartment.room_count')
+                            ->canSee($this->fields_show->room_count)
+                            ->min(0)
+                            ->title('Количество комнат')
+                            ->type('number')
+                            ->value(0),
+                    ]),
+                    Group::make([
+                        Input::make('apartment.price')
+                            ->canSee($this->fields_show->price)
+                            ->min(0)
+                            ->title('Цена  (₽)')
+                            ->type('number')
+                            ->value(0),
+                        Input::make('apartment.price_per_meter')
+                            ->canSee($this->fields_show->price_per_meter)
+                            ->min(0)
+                            ->title('Цена за м²  (₽)')
+                            ->type('number')
+                            ->value(0),
+                        Input::make('apartment.discount')
+                            ->canSee($this->fields_show->discount)
+                            ->min(0)
+                            ->title('Скидка (%)')
+                            ->type('number'),
+                    ]),
+                    Group::make([
+                        Relation::make('apartment.plan_type')
+                            ->canSee($this->fields_show->plan_type)
+                            ->allowAdd()
+                            ->fromModel(Apartment::class, 'plan_type', 'plan_type')
+                            ->title('Тип планировки'),
+                        Relation::make('apartment.status')
+                            ->canSee($this->fields_show->status)
+                            ->allowAdd()
+                            ->fromModel(Apartment::class, 'status', 'status')
+                            ->title('Статус'),
+                    ]),
+                    Group::make([
+                        Input::make('apartment.deadline')
+                            ->canSee($this->fields_show->deadline)
+                            ->title('Срок сдачи')
+                            ->type('date'),
+                        Relation::make('apartment.finishing_type')
+                            ->canSee($this->fields_show->finishing_type)
+                            ->allowAdd()
+                            ->fromModel(Apartment::class, 'finishing_type', 'finishing_type')
+                            ->title('Тип отделки'),
+                    ]),
+                    Group::make([
+                        Input::make('apartment.order')
+                            ->canSee($this->fields_show->order)
+                            ->min(0)
+                            ->title('Порядковый номер')
+                            ->type('number'),
+                        Input::make('apartment.external_id')
+                            ->canSee($this->fields_show->external_id)
+                            ->title('ID'),
+                        Input::make('apartment.group_id')
+                            ->canSee($this->fields_show->external_id)
+                            ->title('Общий ID'),
+                    ])
+                ]),
+                Layout::tabs([
+                    'Картинки' => Layout::sortable('plans', [
+                        Sight::make('')->render(function ($media) {
+                            $resize = $media->url('400') ?? $media->url('original');
+                            return "<a href='{$media->url('original')}' data-fancybox><img src='{$resize}' class='img-thumbnail' style='max-width:100px;max-height:50px' alt='{$this->apartment->getName()}'></a>";
+                        }),
+                        Sight::make('')->render(function ($media) {
+                            return $media->original_name;
+                        }),
+                        Sight::make('')->render(function ($media) {
+                            return Button::make('Удалить')
+                                ->icon('trash')
+                                ->method('deleteMedia')
+                                ->parameters([
+                                    'media_id' => $media->id
+                                ])
+                                ->style('text-decoration: none');
+                        }),
+                    ]),
+                    'Лейблы' => Layout::table('labels', [
+                        TD::make('', 'Название')
+                            ->render(function (Label $label) {
+                                $html = "<span class='badge' style='background-color:{$label->bg_color}; color:{$label->text_color}'>";
+                                $html .= $label->name;
+                                $html .= "</span>";
+                                return $html;
+                            }),
+                        TD::make('id', 'Действия')
+                            ->render(function (Label $label) {
+                                return Button::make('Удалить')
+                                    ->icon('trash')
+                                    ->method('deleteLabel')
+                                    ->parameters([
+                                        'id' => $label->id
+                                    ]);
+                            })->alignRight()
+                    ]),
+                    'Теги' => Layout::table('tags', [
+                        TD::make('', 'Название')
+                            ->render(function (Tag $tag) {
+                                $html = "<span class='badge' style='background-color:{$tag->bg_color}; color:{$tag->text_color}'>";
+                                $html .= $tag->name;
+                                $html .= "</span>";
+                                return $html;
+                            }),
+                        TD::make('id', 'Действия')
+                            ->render(function (Tag $tag) {
+                                return Button::make('Удалить')
+                                    ->icon('trash')
+                                    ->method('deleteTag')
+                                    ->parameters([
+                                        'id' => $tag->id
+                                    ]);
+                            })->alignRight()
+                    ]),
+                    'Описание' => Layout::rows([
+                        Quill::make('apartment.description')
+                            ->canSee($this->fields_show->description)
+                            ->title('Описание')
+                            ->toolbar(["text", "color", "header", "list"]),
+                    ])
+                ]),
+            ])->ratio('40/60')
+        ];
+    }
+
+    public function addMedia(Request $request): void
+    {
+        if ($request->file('media')) {
+            foreach ($request->file('media') as $file) {
+                if (!$this->apartment->media()->where('hash', md5_file($file->getRealPath()))->exists()) {
+                    $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+
+                    Storage::putFileAs('apartments/' . $this->apartment->id . '/original/', $file, $file_name . '.' . $file->extension());
+                    $media = Media::create([
+                        'name' => $file_name,
+                        'original_name' => $file->getClientOriginalName(),
+                        'mime' => $file->getClientMimeType(),
+                        'extension' => $file->getClientOriginalExtension(),
+                        'size' => $file->getSize(),
+                        'path' => 'apartments/' . $this->apartment->id . '/original/',
+                        'user_id' => Auth::id(),
+                        'hash' => md5_file($file->getRealPath()),
+                        'apartment_id' => $this->apartment->id,
+                        'group' => 'original'
+                    ]);
+
+                    ConvertImages::dispatch($media->id);
+                }
+            }
+
+            Alert::success('Картинки успешно загружены');
+        };
+    }
+
+    public function deleteMedia(Request $request): void
+    {
+        $media = Media::find($request->get('media_id'));
+        $media->children()->get()->each->delete();
+        $media->delete();
+
+        Alert::success('Картинка успешно удалена');
+    }
+
+    public function addLabel(Request $request): void
+    {
+        if ($request->get('label')) {
+            foreach ($request->get('label') as $label) {
+                ApartmentLabel::create([
+                    'apartment_id' => $this->apartment->id,
+                    'label_id' => $label
+                ]);
+            }
+
+            Alert::success('Лейблы успешно добавлены');
+        }
+    }
+
+    public function deleteLabel(Request $request): void
+    {
+        ApartmentLabel::where('apartment_id', $this->apartment->id)
+            ->where('label_id', $request->get('id'))
+            ->first()?->delete();
+
+        Alert::success('Лейбл успешно удалён');
+    }
+
+    public function addTag(Request $request): void
+    {
+        if ($request->get('tag')) {
+            foreach ($request->get('tag') as $tag) {
+                ApartmentTag::create([
+                    'apartment_id' => $this->apartment->id,
+                    'tag_id' => $tag
+                ]);
+            }
+
+            Alert::success('Теги успешно добавлены');
+        }
+    }
+
+    public function deleteTag(Request $request): void
+    {
+        ApartmentTag::where('apartment_id', $this->apartment->id)
+            ->where('tag_id', $request->get('id'))
+            ->first()?->delete();
+
+        Alert::success('Тег успешно удалён');
+    }
+
+    public function save(Request $request): void
+    {
+        $this->apartment->fill($request->get('apartment'))->save();
+
+        $message = $this->apartment->getName() . ' успешно ';
+        switch ($this->apartment->type) {
+            case 'apartment':
+            case 'storeroom':
+                $message .= 'обновлена';
+                break;
+            case 'commerce':
+                $message .= 'обновлено';
+                break;
+            case 'parking':
+                $message .= 'обновлён';
+                break;
+        }
+
+        Alert::success($message);
+    }
+}

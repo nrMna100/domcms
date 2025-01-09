@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Orchid\Screens\User;
 
+use App\Models\ResidentialComplex;
+use App\Models\UserResidentialComplex;
 use App\Orchid\Layouts\Role\RolePermissionLayout;
 use App\Orchid\Layouts\User\UserEditLayout;
 use App\Orchid\Layouts\User\UserPasswordLayout;
+use App\Orchid\Layouts\User\UserResidentialComplexLayout;
 use App\Orchid\Layouts\User\UserRoleLayout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -36,10 +39,12 @@ class UserEditScreen extends Screen
     public function query(User $user): iterable
     {
         $user->load(['roles']);
+        $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)->pluck('residential_complex_id')->toArray();
 
         return [
             'user'       => $user,
             'permission' => $user->getStatusPermission(),
+            'residential_complex' => ResidentialComplex::whereIn('id', $residential_complex_ids)->get(),
         ];
     }
 
@@ -102,6 +107,17 @@ class UserEditScreen extends Screen
             Layout::block(UserEditLayout::class)
                 ->title(__('Profile Information'))
                 ->description(__('Update your account\'s profile information and email address.'))
+                ->commands(
+                    Button::make(__('Save'))
+                        ->type(Color::BASIC)
+                        ->icon('bs.check-circle')
+                        ->canSee($this->user->exists)
+                        ->method('save')
+                ),
+
+            Layout::block(UserResidentialComplexLayout::class)
+                ->title(__('Residential Complex Management'))
+                ->description('Список ЖК, которыми может управлять данный пользователь')
                 ->commands(
                     Button::make(__('Save'))
                         ->type(Color::BASIC)
@@ -173,6 +189,16 @@ class UserEditScreen extends Screen
             ->save();
 
         $user->replaceRoles($request->input('user.roles'));
+
+        UserResidentialComplex::where('user_id', $user->id)->get()->each->delete();
+        if ($request->get('residential_complex')) {
+            foreach ($request->get('residential_complex') as $residential_complex) {
+                UserResidentialComplex::Create([
+                    'user_id' => $user->id,
+                    'residential_complex_id' => $residential_complex,
+                ]);
+            }
+        }
 
         Toast::info(__('User was saved.'));
 
