@@ -74,7 +74,7 @@
                         ];
                     }
 
-                    Cache::put($building->id . '_apartments_page_' . $request->get('page', 1), $apartments, 300);
+                    Cache::put($building->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
                 }
 
                 return response()->json([

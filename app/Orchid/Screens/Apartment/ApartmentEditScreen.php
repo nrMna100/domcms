@@ -204,7 +204,8 @@ class ApartmentEditScreen extends Screen
                             ->min(0)
                             ->title('Количество комнат')
                             ->type('number')
-                            ->value(0),
+                            ->value(0)
+                            ->help('Для студии укажите 0'),
                     ]),
                     Group::make([
                         Input::make('apartment.price')
