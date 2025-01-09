@@ -28,7 +28,6 @@ class Apartment extends Model
         'floor',
         'group_id',
         'is_active',
-        'labels',
         'name',
         'number',
         'order',
@@ -39,7 +38,6 @@ class Apartment extends Model
         'rooms_count',
         'sector',
         'status',
-        'tags',
         'type',
     ];
 
