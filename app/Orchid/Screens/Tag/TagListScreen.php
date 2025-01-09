@@ -36,7 +36,7 @@ class TagListScreen extends Screen
                 ->pluck('residential_complex_id')
                 ->toArray();
 
-            $tag_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $residential_complex_ids)
+            $tag_ids = ResidentialComplexTag::whereIn('residential_complex_id', $residential_complex_ids)
                 ->pluck('tag_id')
                 ->toArray();
         }
