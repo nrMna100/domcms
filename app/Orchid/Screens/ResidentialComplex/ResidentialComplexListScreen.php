@@ -85,7 +85,8 @@ class ResidentialComplexListScreen extends Screen
                         ->type('number'),
                     Input::make('external_id')
                         ->title('ID'),
-                ])
+                ]),
+                Layout::view('common.unique_id')
             ])
                 ->async('asyncGetResidentialComplex')
                 ->applyButton('Сохранить'),
@@ -103,7 +104,7 @@ class ResidentialComplexListScreen extends Screen
                             ->icon('pencil-square')
                             ->method('addOrEditResidentialComplex')
                             ->modal('AddOrEditResidentialComplexModal')
-                            ->modalTitle('Редактирование ' . $residential_complex->name)
+                            ->modalTitle("Редактирование " . $residential_complex->name)
                             ->asyncParameters([
                                 'id' => $residential_complex->id,
                             ])

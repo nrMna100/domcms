@@ -1,3 +1,5 @@
+@use "./modules/copy-to-clipboard";
+
 input {
     &.form-control {
         max-width: 100%;

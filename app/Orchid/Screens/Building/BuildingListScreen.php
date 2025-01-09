@@ -77,7 +77,8 @@ class BuildingListScreen extends Screen
                         ->type('number'),
                     Input::make('external_id')
                         ->title('ID'),
-                ])
+                ]),
+                Layout::view('common.unique_id')
             ])
                 ->async('asyncGetBuilding')
                 ->applyButton('Сохранить'),

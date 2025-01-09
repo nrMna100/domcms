@@ -1,0 +1,22 @@
+.copy-to-clipboard {
+    margin-top: -1em;
+
+    span {
+        width: 100%;
+        padding: 0 .6em;
+        background-color: #e9ecef;
+        border-radius: .2em 0 0 .2em;
+        font-size: .9em;
+        line-height: 2.4em;
+    }
+    button {
+        padding: .2rem .5em;
+        background-color: #d5d5d5;
+        border: 0;
+        border-radius: 0 .2em .2em 0;
+
+        svg {
+            width: 100%;
+        }
+    }
+}

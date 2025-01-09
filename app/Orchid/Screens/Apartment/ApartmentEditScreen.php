@@ -260,7 +260,10 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.group_id')
                             ->canSee($this->fields_show->external_id)
                             ->title('Общий ID'),
-                    ])
+                    ]),
+                    Input::make('apartment.id')
+                        ->title('Уникальный ID')
+                        ->disabled(),
                 ]),
                 Layout::tabs([
                     'Картинки' => Layout::sortable('plans', [
