@@ -32,7 +32,7 @@
                             $query->where('price', '<=', $request->get('max_price'));
                         })
                         ->when($request->has('rooms'), function ($query) use ($request) {
-                            $query->whereIn('room_count', $request->get('rooms'));
+                            $query->whereIn('room_count', explode(',', $request->get('rooms')));
                         })
                         ->orderBy('order')
                         ->paginate((int)$request->get('limit', 10));

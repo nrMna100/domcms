@@ -6,6 +6,7 @@ use App\Models\Label;
 use App\Models\ResidentialComplex;
 use App\Models\ResidentialComplexLabel;
 use App\Models\UserResidentialComplex;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -90,6 +91,7 @@ class LabelListScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
@@ -116,7 +118,7 @@ class LabelListScreen extends Screen
                         ->fromModel(ResidentialComplex::class, 'name', 'id')
                         ->applyScope('user')
                         ->multiple()
-                    ->title('Жилой комплекс')
+                        ->title('Список жилых комплексов')
                 ])
             ])
                 ->async('asyncGetLabel'),

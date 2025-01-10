@@ -258,10 +258,12 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.external_id')
                             ->canSee($this->fields_show->external_id)
                             ->title('ID'),
-                        Input::make('apartment.group_id')
-                            ->canSee($this->fields_show->external_id)
-                            ->title('Общий ID'),
                     ]),
+                    Relation::make('apartment.group_id')
+                        ->fromModel(Apartment::class, 'name', 'id')
+                        ->canSee($this->fields_show->external_id)
+                        ->title('Общая планировка')
+                        ->help('Для группировки квартир в каталоге'),
                     Input::make('apartment.id')
                         ->title('Уникальный ID')
                         ->disabled(),

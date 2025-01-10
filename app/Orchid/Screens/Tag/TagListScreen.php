@@ -119,6 +119,7 @@ class TagListScreen extends Screen
                         ->fromModel(ResidentialComplex::class, 'name', 'id')
                         ->applyScope('user')
                         ->multiple()
+                        ->title('Список жилых комплексов')
                 ])
             ])
                 ->async('asyncGetTag'),
