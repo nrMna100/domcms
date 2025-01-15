@@ -106,6 +106,7 @@
                             'id' => $apartment->id,
                             'area' => $apartment->area,
                             'apartment_type' => $apartment->apartment_type,
+                            'building' => $apartment->building()->first()?->number,
                             'commerce_type' => $apartment->commerce_type,
                             'deadline' => $apartment->deadline,
                             'description' => $apartment->description,
