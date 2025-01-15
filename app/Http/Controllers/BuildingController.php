@@ -34,6 +34,9 @@
                         ->when($request->has('rooms'), function ($query) use ($request) {
                             $query->whereIn('room_count', explode(',', $request->get('rooms')));
                         })
+                        ->when($request->has('is_promotional'), function ($query) use ($request) {
+                            $query->where('is_promotional', $request->get('is_promotional'));
+                        })
                         ->orderBy('order')
                         ->paginate((int)$request->get('limit', 10));
                     $min_area = 0;
