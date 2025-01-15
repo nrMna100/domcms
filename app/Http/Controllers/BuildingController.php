@@ -19,7 +19,6 @@
                 } else {
                     $apartments_arr = $building->apartments()
                         ->where('is_active', true)
-                        ->where('group_id', null)
                         ->when($request->has('min_area'), function ($query) use ($request) {
                             $query->where('area', '>=', $request->get('min_area'));
                         })

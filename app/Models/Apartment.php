@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -158,5 +159,15 @@ class Apartment extends Model
         return Tag::where('apartment_type', $this->type)
             ->whereIn('id', $ids)
             ->orderBy('order');
+    }
+
+    /**
+     * @param Builder $query
+     * @param string $id
+     * @return Builder
+     */
+    public function scopeOther(Builder $query, string $id):Builder
+    {
+        return $query->where('id', '!=', $id);
     }
 }
