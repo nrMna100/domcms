@@ -209,7 +209,7 @@
                         'buildings' => $buildings,
                         'floors' => $floors,
                         'rooms' => $rooms,
-                        'disable_grouping' => $request->get('disable_grouping') ?? false,
+                        'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
                     ];
                     $apartments['pagination'] = [
                         'current' => $apartments_arr->currentPage(),
