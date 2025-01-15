@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Orchid\Attachment\Attachable;
@@ -28,6 +29,7 @@ class Apartment extends Model
         'floor',
         'group_id',
         'is_active',
+        'is_promotional',
         'name',
         'number',
         'order',
@@ -35,11 +37,11 @@ class Apartment extends Model
         'plan_type',
         'price',
         'price_per_meter',
+        'residential_complex_id',
         'room_count',
         'sector',
         'status',
         'type',
-        'is_promotional'
     ];
 
     /**
@@ -128,6 +130,11 @@ class Apartment extends Model
         }
 
         return $name;
+    }
+
+    public function building(): BelongsTo
+    {
+        return $this->belongsTo(Building::class);
     }
 
     public function labels()

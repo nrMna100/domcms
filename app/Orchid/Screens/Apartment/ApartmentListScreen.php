@@ -201,6 +201,7 @@ class ApartmentListScreen extends Screen
         $apartment->fill($request->get('apartment'));
         $apartment->type = $request->get('type');
         $apartment->building_id = $this->building->id;
+        $apartment->residential_complex_id = $this->residential_complex->id;
         $apartment->save();
 
         $message = $apartment->getName() . ' успешно ';

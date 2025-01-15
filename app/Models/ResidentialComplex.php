@@ -20,6 +20,11 @@ class ResidentialComplex extends Model
         'order'
     ];
 
+    public function apartments(): HasMany
+    {
+
+    }
+
     public function buildings(): HasMany
     {
         return $this->hasMany(Building::class);

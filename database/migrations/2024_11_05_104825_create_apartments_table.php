@@ -26,6 +26,7 @@ return new class extends Migration
             $table->integer('floor')->nullable();
             $table->string('group_id')->nullable();
             $table->boolean('is_active')->nullable()->default(1);
+            $table->boolean('is_promotional')->default(false);
             $table->string('name')->nullable();
             $table->integer('number')->nullable();
             $table->integer('order')->nullable()->default(1);
@@ -33,6 +34,7 @@ return new class extends Migration
             $table->string('plan_type')->nullable();
             $table->integer('price')->nullable()->default(0);
             $table->integer('price_per_meter')->nullable()->default(0);
+            $table->string('residential_complex_id');
             $table->integer('room_count')->nullable()->default(0);
             $table->integer('sector')->nullable();
             $table->string('status')->nullable();

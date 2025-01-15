@@ -18,6 +18,9 @@
         Route::get('/residential_complex.building.items.get', [
             ResidentialComplexController::class, 'getBuildings'
         ]);
+        Route::get('/residential_complex.apartment.items.get', [
+            ResidentialComplexController::class, 'getApartments'
+        ]);
     });
 
     Route::middleware([BuildingRequiredParams::class])->group(function() {
