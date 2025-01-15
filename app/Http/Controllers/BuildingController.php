@@ -31,6 +31,9 @@
                         ->when($request->has('max_price'), function ($query) use ($request) {
                             $query->where('price', '<=', $request->get('max_price'));
                         })
+                        ->when($request->has('floors'), function ($query) use ($request) {
+                            $query->whereIn('floor', explode(',', $request->get('floors')));
+                        })
                         ->when($request->has('rooms'), function ($query) use ($request) {
                             $query->whereIn('room_count', explode(',', $request->get('rooms')));
                         })
@@ -43,6 +46,7 @@
                     $max_area = 0;
                     $min_price = 0;
                     $max_price = 0;
+                    $floors = [];
                     $rooms = [];
 
                     $apartments = [
@@ -120,8 +124,11 @@
                         $max_area = $max_area ? max($max_area, $apartment->area) : $apartment->area;
                         $min_price = $min_price ? min($min_price, $apartment->price) : $apartment->price;
                         $max_price = $max_price ? max($max_price, $apartment->price) : $apartment->price;
+                        $floors[] = $apartment->floor;
                         $rooms[] = $apartment->room_count;
                     }
+                    $floors = array_unique($floors);
+                    sort($floors);
                     $rooms = array_unique($rooms);
                     sort($rooms);
 
@@ -130,6 +137,7 @@
                         'max_price' => (int)$max_price,
                         'min_area' => (int)$min_area,
                         'max_area' => (int)$max_area,
+                        'floors' => $floors,
                         'rooms' => $rooms
                     ];
                     $apartments['pagination'] = [
