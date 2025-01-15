@@ -41,6 +41,9 @@
                         ->when($request->has('is_promotional'), function ($query) use ($request) {
                             $query->where('is_promotional', $request->get('is_promotional'));
                         })
+                        ->when(!$request->has('disable_grouping'), function ($query) use ($request) {
+                            $query->where('group_id', null);
+                        })
                         ->orderBy('order')
                         ->paginate((int)$request->get('limit', 10));
                     $min_area = 0;
@@ -139,7 +142,8 @@
                         'min_area' => (int)$min_area,
                         'max_area' => (int)$max_area,
                         'floors' => $floors,
-                        'rooms' => $rooms
+                        'rooms' => $rooms,
+                        'disable_grouping' => $request->get('disable_grouping') ?? false,
                     ];
                     $apartments['pagination'] = [
                         'current' => $apartments_arr->currentPage(),
