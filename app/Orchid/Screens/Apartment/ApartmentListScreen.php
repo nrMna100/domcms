@@ -145,7 +145,12 @@ class ApartmentListScreen extends Screen
                 'Квартиры' => Layout::table('apartments', [
                     TD::make('name', 'Название')
                         ->render(function ($apartment) {
-                            return Link::make($apartment->getName())
+                            $name = $apartment->name;
+                            if ($apartment->group_id) {
+                                $name .= ' ← ';
+                                $name .= $apartment->parent()->first()?->name ?? $apartment->parent()->first()->getName();
+                            }
+                            return Link::make($name)
                                 ->icon('box-arrow-in-right')
                                 ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),

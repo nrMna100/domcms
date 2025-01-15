@@ -152,6 +152,11 @@ class Apartment extends Model
         return $this->hasMany(Media::class);
     }
 
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Apartment::class, 'group_id', 'id');
+    }
+
     public function tags()
     {
         $ids = ApartmentTag::where('apartment_id', $this->id)->pluck('tag_id');
@@ -163,11 +168,14 @@ class Apartment extends Model
 
     /**
      * @param Builder $query
-     * @param string $id
+     * @param string $apartment_id
+     * @param string $building_id
      * @return Builder
      */
-    public function scopeOther(Builder $query, string $id):Builder
+    public function scopeOther(Builder $query, string $apartment_id, string $building_id):Builder
     {
-        return $query->where('id', '!=', $id);
+        return $query->where('building_id', $building_id)
+            ->where('id', '!=', $apartment_id)
+            ->where('group_id', null);
     }
 }

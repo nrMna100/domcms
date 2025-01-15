@@ -267,7 +267,7 @@ class ApartmentEditScreen extends Screen
                     ]),
                     Relation::make('apartment.group_id')
                         ->allowEmpty()
-                        ->applyScope('other', $this->apartment->id)
+                        ->applyScope('other', $this->apartment->id, $this->building->id)
                         ->fromModel(Apartment::class, 'name', 'id')
                         ->canSee($this->fields_show->external_id)
                         ->title('Общая планировка')
