@@ -43,6 +43,11 @@
                         ->when(!$request->has('disable_grouping'), function ($query) use ($request) {
                             $query->where('group_id', null);
                         })
+                        ->when($request->has('disable_grouping'), function ($query) use ($request) {
+                            if (!$request->has('disable_grouping') == 'true') {
+                                $query->where('group_id', null);
+                            }
+                        })
                         ->orderBy('order')
                         ->paginate((int)$request->get('limit', 10));
                     $min_area = 0;
