@@ -170,9 +170,14 @@ class ApartmentEditScreen extends Screen
                 ->title('Добавить теги'),
             Layout::split([
                 Layout::rows([
-                    Switcher::make('apartment.is_active')
-                        ->sendTrueOrFalse()
-                        ->title('Активность'),
+                    Group::make([
+                        Switcher::make('apartment.is_active')
+                            ->sendTrueOrFalse()
+                            ->title('Активность'),
+                        Switcher::make('apartment.is_promotional')
+                            ->sendTrueOrFalse()
+                            ->title('Акция'),
+                    ]),
                     Input::make('apartment.name')
                         ->canSee($this->fields_show->name)
                         ->title('Название'),

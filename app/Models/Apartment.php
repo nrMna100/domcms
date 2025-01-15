@@ -39,6 +39,7 @@ class Apartment extends Model
         'sector',
         'status',
         'type',
+        'is_promotional'
     ];
 
     /**
@@ -51,6 +52,7 @@ class Apartment extends Model
         'tags' => 'array',
         'labels' => 'array',
         'is_active' => 'boolean',
+        'is_promotional' => 'boolean',
     ];
 
     /**
