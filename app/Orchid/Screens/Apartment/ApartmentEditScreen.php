@@ -16,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
@@ -235,11 +234,13 @@ class ApartmentEditScreen extends Screen
                         Relation::make('apartment.plan_type')
                             ->canSee($this->fields_show->plan_type)
                             ->allowAdd()
+                            ->allowEmpty()
                             ->fromModel(Apartment::class, 'plan_type', 'plan_type')
                             ->title('Тип планировки'),
                         Relation::make('apartment.status')
                             ->canSee($this->fields_show->status)
                             ->allowAdd()
+                            ->allowEmpty()
                             ->fromModel(Apartment::class, 'status', 'status')
                             ->title('Статус'),
                     ]),
@@ -265,6 +266,7 @@ class ApartmentEditScreen extends Screen
                             ->title('ID'),
                     ]),
                     Relation::make('apartment.group_id')
+                        ->allowEmpty()
                         ->applyScope('other', $this->apartment->id)
                         ->fromModel(Apartment::class, 'name', 'id')
                         ->canSee($this->fields_show->external_id)
