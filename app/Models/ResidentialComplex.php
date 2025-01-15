@@ -22,7 +22,7 @@ class ResidentialComplex extends Model
 
     public function apartments(): HasMany
     {
-
+        return $this->hasMany(Apartment::class);
     }
 
     public function buildings(): HasMany
