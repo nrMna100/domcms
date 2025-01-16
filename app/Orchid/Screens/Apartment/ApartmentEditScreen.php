@@ -221,6 +221,7 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->price)
                             ->min(1)
                             ->max(100000000)
+                            ->required()
                             ->title('Цена  (₽)')
                             ->type('number')
                             ->value(0),
@@ -228,6 +229,7 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->price_per_meter)
                             ->min(1)
                             ->max(10000000)
+                            ->required()
                             ->title('Цена за м²  (₽)')
                             ->type('number')
                             ->value(0),
