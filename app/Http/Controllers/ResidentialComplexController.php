@@ -181,7 +181,7 @@
                         'max_price' => $query->max('price'),
                         'min_area' => $query->min('area'),
                         'max_area' => $query->max('area'),
-                        'buildings' => $this->getBuildingNumbers($query->groupBy(['building_id'])->pluck('building_id')->toArray()),
+                        'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
                         'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->pluck('floor')->toArray(),
                         'rooms' => $query->where('floor', '!=', null)->get()->unique('room_count')->pluck('room_count')->toArray(),
                         'is_promotional' => $query->get()->unique('is_promotional')->pluck('is_promotional')->toArray(),
