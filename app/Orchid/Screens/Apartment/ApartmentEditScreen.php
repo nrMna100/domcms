@@ -184,16 +184,19 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.entrance')
                             ->canSee($this->fields_show->entrance)
                             ->min(1)
+                            ->max(100)
                             ->title('Подъезд')
                             ->type('number'),
                         Input::make('apartment.floor')
                             ->canSee($this->fields_show->floor)
                             ->min(1)
+                            ->max(100)
                             ->title('Этаж')
                             ->type('number'),
                         Input::make('apartment.number')
                             ->canSee($this->fields_show->number)
                             ->min(1)
+                            ->max(10000)
                             ->title('Номер')
                             ->type('number'),
                     ]),
@@ -201,11 +204,13 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.area')
                             ->canSee($this->fields_show->area)
                             ->min(1)
+                            ->max(1000)
                             ->title('Площадь')
                             ->type('number'),
                         Input::make('apartment.room_count')
                             ->canSee($this->fields_show->room_count)
                             ->min(0)
+                            ->max(100)
                             ->title('Количество комнат')
                             ->type('number')
                             ->value(0)
@@ -215,18 +220,21 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.price')
                             ->canSee($this->fields_show->price)
                             ->min(0)
+                            ->max(100000000)
                             ->title('Цена  (₽)')
                             ->type('number')
                             ->value(0),
                         Input::make('apartment.price_per_meter')
                             ->canSee($this->fields_show->price_per_meter)
                             ->min(0)
+                            ->max(10000000)
                             ->title('Цена за м²  (₽)')
                             ->type('number')
                             ->value(0),
                         Input::make('apartment.discount')
                             ->canSee($this->fields_show->discount)
                             ->min(0)
+                            ->max(100)
                             ->title('Скидка (%)')
                             ->type('number'),
                     ]),
@@ -259,6 +267,7 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.order')
                             ->canSee($this->fields_show->order)
                             ->min(0)
+                            ->max(100000)
                             ->title('Порядковый номер')
                             ->type('number'),
                         Input::make('apartment.external_id')
