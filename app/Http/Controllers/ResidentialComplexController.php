@@ -83,8 +83,8 @@
                     $query->when($request->has('max_price'), function ($query) use ($request) {
                         $query->where('price', '<=', $request->get('max_price'));
                     });
-                    $query->when($request->has('buildings'), function ($query) use ($request) {
-                        $query->whereIn('building_id', explode(',', $request->get('buildings')));
+                    $query->when($request->has('buildings'), function ($query) use ($request, $residential_complex) {
+                        $query->whereIn('building_id', $this->getBuildingIds(explode(',', $request->get('buildings')), $residential_complex->id));
                     });
                     $query->when($request->has('floors'), function ($query) use ($request) {
                         $query->whereIn('floor', explode(',', $request->get('floors')));
@@ -222,11 +222,13 @@
 
             return $numbers;
         }
-        private function getBuildingIds(array $building_numbers):array
+        private function getBuildingIds(array $building_numbers, string $residential_complex_id):array
         {
             $ids = [];
-            foreach (Building::whereIn('number', $building_numbers)->get() as $building) {
-                $ids[] = (int)$building->id;
+            foreach (Building::whereIn('number', $building_numbers)
+                         ->where('residential_complex_id', $residential_complex_id)
+                         ->get() as $building) {
+                $ids[] = $building->id;
             }
 
             return $ids;
