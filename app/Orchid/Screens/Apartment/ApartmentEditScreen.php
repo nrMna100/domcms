@@ -219,7 +219,7 @@ class ApartmentEditScreen extends Screen
                     Group::make([
                         Input::make('apartment.price')
                             ->canSee($this->fields_show->price)
-                            ->min(1)
+                            ->min(0)
                             ->max(100000000)
                             ->required()
                             ->title('Цена  (₽)')
@@ -227,7 +227,7 @@ class ApartmentEditScreen extends Screen
                             ->value(0),
                         Input::make('apartment.price_per_meter')
                             ->canSee($this->fields_show->price_per_meter)
-                            ->min(1)
+                            ->min(0)
                             ->max(10000000)
                             ->required()
                             ->title('Цена за м²  (₽)')
