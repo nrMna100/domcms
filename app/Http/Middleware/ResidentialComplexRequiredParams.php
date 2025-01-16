@@ -14,10 +14,10 @@
          * Handle an incoming request.
          *
          * @param Request $request
-         * @param Closure(Request): (Response|RedirectResponse)  $next
-         * @return RedirectResponse|Response
+         * @param Closure(Request): (Response|RedirectResponse) $next
+         * @return Response|RedirectResponse|JsonResponse
          */
-        public function handle(Request $request, Closure $next): RedirectResponse|JsonResponse
+        public function handle(Request $request, Closure $next): Response|RedirectResponse|JsonResponse
         {
             if ( $request->get('id')) {
                 return $next($request);
