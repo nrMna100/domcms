@@ -55,7 +55,7 @@ class Apartment extends Model
         'tags' => 'array',
         'labels' => 'array',
         'is_active' => 'boolean',
-        'is_promotional' => 'boolean',
+        'is_promotional' => 'boolean'
     ];
 
     /**

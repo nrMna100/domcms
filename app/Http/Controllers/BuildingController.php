@@ -2,7 +2,8 @@
 
 	namespace App\Http\Controllers;
 
-	use App\Models\Building;
+	use App\Models\Apartment;
+    use App\Models\Building;
     use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Cache;
@@ -17,50 +18,44 @@
                 if (Cache::has($building->id . '_apartments_page_' . $request->get('page', 1))) {
                     $apartments = Cache::get($building->id . '_apartments_page_' . $request->get('page', 1));
                 } else {
-                    $apartments_arr = $building->apartments()
-                        ->where('is_active', true)
-                        ->when($request->has('min_area'), function ($query) use ($request) {
-                            $query->where('area', '>=', $request->get('min_area'));
-                        })
-                        ->when($request->has('max_area'), function ($query) use ($request) {
-                            $query->where('area', '<=', $request->get('max_area'));
-                        })
-                        ->when($request->has('min_price'), function ($query) use ($request) {
-                            $query->where('price', '>=', $request->get('min_price'));
-                        })
-                        ->when($request->has('max_price'), function ($query) use ($request) {
-                            $query->where('price', '<=', $request->get('max_price'));
-                        })
-                        ->when($request->has('floors'), function ($query) use ($request) {
-                            $query->whereIn('floor', explode(',', $request->get('floors')));
-                        })
-                        ->when($request->has('rooms'), function ($query) use ($request) {
-                            $query->whereIn('room_count', explode(',', $request->get('rooms')));
-                        })
-                        ->when($request->has('is_promotional'), function ($query) use ($request) {
-                            $query->where('is_promotional', $request->get('is_promotional'));
-                        })
-                        ->when(!$request->has('disable_grouping'), function ($query) use ($request) {
+                    $query = Apartment::query();
+                    $query->where('is_active', true);
+                    $query->where('residential_complex_id', $building->id);
+                    $query->when($request->has('min_area'), function ($query) use ($request) {
+                        $query->where('area', '>=', $request->get('min_area'));
+                    });
+                    $query->when($request->has('max_area'), function ($query) use ($request) {
+                        $query->where('area', '<=', $request->get('max_area'));
+                    });
+                    $query->when($request->has('min_price'), function ($query) use ($request) {
+                        $query->where('price', '>=', $request->get('min_price'));
+                    });
+                    $query->when($request->has('max_price'), function ($query) use ($request) {
+                        $query->where('price', '<=', $request->get('max_price'));
+                    });
+                    $query->when($request->has('floors'), function ($query) use ($request) {
+                        $query->whereIn('floor', explode(',', $request->get('floors')));
+                    });
+                    $query->when($request->has('rooms'), function ($query) use ($request) {
+                        $query->whereIn('room_count', explode(',', $request->get('rooms')));
+                    });
+                    $query->when($request->has('is_promotional'), function ($query) use ($request) {
+                        $query->where('is_promotional', $request->get('is_promotional'));
+                    });
+                    $query->when(!$request->has('disable_grouping'), function ($query) use ($request) {
+                        $query->where('group_id', null);
+                    });
+                    $query->when($request->has('disable_grouping'), function ($query) use ($request) {
+                        if (!$request->has('disable_grouping') == 'true') {
                             $query->where('group_id', null);
-                        })
-                        ->when($request->has('disable_grouping'), function ($query) use ($request) {
-                            if (!$request->has('disable_grouping') == 'true') {
-                                $query->where('group_id', null);
-                            }
-                        })
-                        ->orderBy('order')
-                        ->paginate((int)$request->get('limit', 10));
-                    $min_area = 0;
-                    $max_area = 0;
-                    $min_price = 0;
-                    $max_price = 0;
-                    $floors = [];
-                    $rooms = [];
+                        }
+                    });
+                    $apartments_collection = $query->orderBy('order')->paginate((int)$request->get('limit', 10));
 
                     $apartments = [
                         'items' => [],
                     ];
-                    foreach ($apartments_arr as $apartment) {
+                    foreach ($apartments_collection as $apartment) {
                         $labels = [];
                         $media_arr = [];
                         $resizes = [];
@@ -129,31 +124,23 @@
                             'tags' => $tags,
                             'type' => $apartment->type,
                         ];
-                        $min_area = $min_area ? min($min_area, $apartment->area) : $apartment->area;
-                        $max_area = $max_area ? max($max_area, $apartment->area) : $apartment->area;
-                        $min_price = $min_price ? min($min_price, $apartment->price) : $apartment->price;
-                        $max_price = $max_price ? max($max_price, $apartment->price) : $apartment->price;
-                        $floors[] = $apartment->floor;
-                        $rooms[] = $apartment->room_count;
                     }
-                    $floors = array_unique($floors);
-                    sort($floors);
-                    $rooms = array_unique($rooms);
-                    sort($rooms);
 
                     $apartments['filters'] = [
-                        'min_price' => (int)$min_price,
-                        'max_price' => (int)$max_price,
-                        'min_area' => (int)$min_area,
-                        'max_area' => (int)$max_area,
-                        'floors' => $floors,
-                        'rooms' => $rooms,
+                        'min_price' => $query->min('price'),
+                        'max_price' => $query->max('price'),
+                        'min_area' => $query->min('area'),
+                        'max_area' => $query->max('area'),
+                        'buildings' => $this->getBuildingNumbers($query->groupBy(['building_id'])->pluck('building_id')->toArray()),
+                        'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->pluck('floor')->toArray(),
+                        'rooms' => $query->where('floor', '!=', null)->get()->unique('room_count')->pluck('room_count')->toArray(),
+                        'is_promotional' => $query->get()->unique('is_promotional')->pluck('is_promotional')->toArray(),
                         'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
                     ];
                     $apartments['pagination'] = [
-                        'current' => $apartments_arr->currentPage(),
+                        'current' => $apartments_collection->currentPage(),
                         'limit' => (int)$request->get('limit', 10),
-                        'total' => $apartments_arr->total(),
+                        'total' => $apartments_collection->total(),
                     ];
 
                     Cache::put($building->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);

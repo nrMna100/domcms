@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('apartments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->timestamps();
-            $table->string('area')->nullable();
+            $table->integer('area')->nullable();
             $table->string('building_id')->nullable();
             $table->string('commerce_type')->nullable();
             $table->date('deadline')->nullable();
