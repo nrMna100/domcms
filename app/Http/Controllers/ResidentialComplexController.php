@@ -100,13 +100,12 @@
                         $query->where('group_id', null);
                     });
                     $query->when($request->has('disable_grouping'), function ($query) use ($request) {
-                        if (!$request->has('disable_grouping') == 'true') {
+                        if (!$request->get('disable_grouping') == 'true') {
                             $query->where('group_id', null);
                         }
                     });
                     $apartments_query = clone $query;
                     $filter_query = clone $query;
-                    $pagination_query = clone $query;
 
                     $apartments = [
                         'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100, (int)$request->get('page', 1)),
@@ -114,7 +113,7 @@
                         'pagination' => [
                             'current' => (int)$request->get('page', 1),
                             'limit' => (int)$request->get('limit', 10),
-                            'total' => $pagination_query->count(),
+                            'total' => $query->count(),
                         ]
                     ];
                     Cache::put($residential_complex->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
@@ -141,11 +140,11 @@
          * @param int $page
          * @return array
          */
-        private function processApartments(Builder $query, int $limit = 10, int $page = 1):array
+        private function processApartments(Builder $query, int $limit = 10):array
         {
             if ($query->count()) {
                 $apartments = [];
-                foreach ($query->orderBy('order')->offset(($page - 1) * $limit)->limit($limit)->get() as $apartment) {
+                foreach ($query->orderBy('order')->paginate($limit) as $apartment) {
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
