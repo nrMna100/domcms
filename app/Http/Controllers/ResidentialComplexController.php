@@ -142,9 +142,10 @@
          */
         private function processApartments(Builder $query, int $limit = 10):array
         {
+
             if ($query->count()) {
                 $apartments = [];
-                foreach ($query->orderBy('order')->paginate($limit) as $apartment) {
+                foreach ($query->orderBy('price')->paginate($limit) as $apartment) {
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
