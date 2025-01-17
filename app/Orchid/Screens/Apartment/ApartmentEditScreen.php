@@ -270,6 +270,7 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->order)
                             ->min(0)
                             ->max(100000)
+                            ->required()
                             ->title('Порядковый номер')
                             ->type('number'),
                         Input::make('apartment.external_id')

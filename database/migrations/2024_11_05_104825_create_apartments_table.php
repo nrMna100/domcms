@@ -29,7 +29,7 @@ return new class extends Migration
             $table->boolean('is_promotional')->default(false);
             $table->string('name')->nullable();
             $table->integer('number')->nullable();
-            $table->integer('order')->nullable()->default(1);
+            $table->integer('order')->default(0);
             $table->string('parking_type')->nullable();
             $table->string('plan_type')->nullable();
             $table->integer('price')->nullable()->default(0);

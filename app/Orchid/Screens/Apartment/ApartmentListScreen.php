@@ -41,10 +41,10 @@ class ApartmentListScreen extends Screen
         return [
             'residential_complex' => $residential_complex,
             'building' => $building,
-            'apartments' => Apartment::where('type', 'apartment')->where('building_id', $building->id)->paginate(20),
-            'commerce' => Apartment::where('type', 'commerce')->where('building_id', $building->id)->paginate(20),
-            'parking' => Apartment::where('type', 'parking')->where('building_id', $building->id)->paginate(20),
-            'storeroom' => Apartment::where('type', 'storeroom')->where('building_id', $building->id)->paginate(20),
+            'apartments' => Apartment::where('type', 'apartment')->where('building_id', $building->id)->orderBy('order')->paginate(20),
+            'commerce' => Apartment::where('type', 'commerce')->where('building_id', $building->id)->orderBy('order')->paginate(20),
+            'parking' => Apartment::where('type', 'parking')->where('building_id', $building->id)->orderBy('order')->paginate(20),
+            'storeroom' => Apartment::where('type', 'storeroom')->where('building_id', $building->id)->orderBy('order')->paginate(20),
             'name' => 'квартиры',
             'type' => 'apartment'
         ];

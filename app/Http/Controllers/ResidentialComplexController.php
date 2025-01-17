@@ -144,7 +144,7 @@
         {
             if ($query->count()) {
                 $apartments = [];
-                foreach ($query->paginate($limit) as $apartment) {
+                foreach ($query->orderBy('order')->paginate($limit) as $apartment) {
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
