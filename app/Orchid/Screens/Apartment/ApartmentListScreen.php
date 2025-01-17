@@ -132,8 +132,10 @@ class ApartmentListScreen extends Screen
                         ->value(0),
                     Input::make('apartment.order')
                         ->min(0)
+                        ->required()
                         ->title('Порядковый номер')
-                        ->type('number'),
+                        ->type('number')
+                        ->value(0),
                     Input::make('apartment.external_id')
                         ->title('ID'),
 
