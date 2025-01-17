@@ -11,13 +11,9 @@ use Orchid\Screen\Action;
 use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Components\Cells\Currency;
-use Orchid\Screen\Fields\Attach;
-use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
-use Orchid\Screen\Fields\Quill;
-use Orchid\Screen\Fields\Relation;
-use Orchid\Screen\Layouts\Modal;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
@@ -145,6 +141,9 @@ class ApartmentListScreen extends Screen
                 ->async('asyncGetApartment'),
             Layout::tabs([
                 'Квартиры' => Layout::table('apartments', [
+                    TD::make('is_available', 'Активность')
+                        ->usingComponent(Boolean::class)
+                        ->width(100),
                     TD::make('name', 'Название')
                         ->render(function ($apartment) {
                             $name = $apartment->name;
