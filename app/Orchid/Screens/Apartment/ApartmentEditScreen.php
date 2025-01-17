@@ -189,8 +189,9 @@ class ApartmentEditScreen extends Screen
                             ->type('number'),
                         Input::make('apartment.floor')
                             ->canSee($this->fields_show->floor)
-                            ->min(1)
+                            ->min(-100)
                             ->max(100)
+                            ->required()
                             ->title('Этаж')
                             ->type('number'),
                         Input::make('apartment.number')
@@ -211,6 +212,7 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->room_count)
                             ->min(0)
                             ->max(100)
+                            ->required()
                             ->title('Количество комнат')
                             ->type('number')
                             ->value(0)
