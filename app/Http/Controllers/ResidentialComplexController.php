@@ -109,7 +109,7 @@
                     $pagination_query = clone $query;
 
                     $apartments = [
-                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10), (int)$request->get('page', 1)),
+                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100, (int)$request->get('page', 1)),
                         'filters' => $this->processFilters($filter_query, $request),
                         'pagination' => [
                             'current' => (int)$request->get('page', 1),
