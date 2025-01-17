@@ -204,7 +204,7 @@ class ApartmentEditScreen extends Screen
                     Group::make([
                         Input::make('apartment.area')
                             ->canSee($this->fields_show->area)
-                            ->min(1)
+                            ->min(0)
                             ->max(1000)
                             ->required()
                             ->step(0.01)
