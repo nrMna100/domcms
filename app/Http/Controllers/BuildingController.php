@@ -12,6 +12,7 @@
 	{
         public function getApartments(Request $request): JsonResponse
         {
+            /*
             $building = Building::find($request->get('id'));
 
             if ($building) {
@@ -157,5 +158,7 @@
                     'message' => 'Building is not found'
                 ], 404);
             }
+            */
+            return response()->json();
         }
     }

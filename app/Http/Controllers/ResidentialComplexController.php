@@ -5,6 +5,7 @@
 	use App\Models\Apartment;
     use App\Models\Building;
     use App\Models\ResidentialComplex;
+    use Illuminate\Database\Eloquent\Builder;
     use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Cache;
@@ -103,99 +104,19 @@
                             $query->where('group_id', null);
                         }
                     });
-                    $apartments_collection = $query->orderBy('order')->paginate((int)$request->get('limit', 10));
+                    $apartments_query = clone $query;
+                    $filter_query = clone $query;
+                    $pagination_query = clone $query;
 
                     $apartments = [
-                        'items' => [],
+                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10), (int)$request->get('page', 1)),
+                        'filters' => $this->processFilters($filter_query, $request),
+                        'pagination' => [
+                            'current' => (int)$request->get('page', 1),
+                            'limit' => (int)$request->get('limit', 10),
+                            'total' => $pagination_query->count(),
+                        ]
                     ];
-                    foreach ($apartments_collection as $apartment) {
-                        $labels = [];
-                        $media_arr = [];
-                        $resizes = [];
-                        $tags = [];
-                        foreach ($apartment->labels()->get() as $label) {
-                            $labels[] = [
-                                'name' => $label->name,
-                                'text_color' => $label->text_color,
-                                'bg_color' => $label->bg_color,
-                                'order' => $label->order,
-                            ];
-                        }
-                        foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
-                            foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
-                                if ($children->extension == 'webp') {
-                                    $resizes[$children->group]['webp'] = $children->url();
-                                } else {
-                                    $resizes[$children->group]['original'] = $children->url();
-                                }
-                            }
-
-                            $media_arr[] = [
-                                'original' => $media->url(),
-                                'webp' => $apartment->media()
-                                    ->where('extension', 'webp')
-                                    ->where('group', 'original')
-                                    ->where('parent_id', $media->id)
-                                    ->first()
-                                    ->url(),
-                                'resizes' => $resizes
-                            ];
-                        }
-                        foreach ($apartment->tags()->get() as $tag) {
-                            $tags[] = [
-                                'name' => $tag->name,
-                                'text_color' => $tag->text_color,
-                                'bg_color' => $tag->bg_color,
-                                'order' => $tag->order,
-                            ];
-                        }
-
-                        $apartments['items'][] = [
-                            'id' => $apartment->id,
-                            'area' => $apartment->area,
-                            'apartment_type' => $apartment->apartment_type,
-                            'building' => $apartment->building()->first()?->number,
-                            'commerce_type' => $apartment->commerce_type,
-                            'deadline' => $apartment->deadline,
-                            'description' => $apartment->description,
-                            'discount' => $apartment->discount,
-                            'entrance' => $apartment->entrance,
-                            'external_id' => $apartment->external_id,
-                            'finishing_type' => $apartment->finishing_type,
-                            'floor' => $apartment->floor,
-                            'is_promotional' => $apartment->is_promotional,
-                            'labels' => $labels,
-                            'media' => $media_arr,
-                            'name' => $apartment->name,
-                            'number' => $apartment->number,
-                            'parking_type' => $apartment->parking_type,
-                            'plan_type' => $apartment->plan_type,
-                            'price' => $apartment->price,
-                            'price_per_meter' => $apartment->price_per_meter,
-                            'sector' => $apartment->sector,
-                            'status' => $apartment->status,
-                            'tags' => $tags,
-                            'type' => $apartment->type,
-                        ];
-                    }
-
-                    $apartments['filters'] = [
-                        'min_price' => $query->min('price'),
-                        'max_price' => $query->max('price'),
-                        'min_area' => $query->min('area'),
-                        'max_area' => $query->max('area'),
-                        'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
-                        'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->pluck('floor')->toArray(),
-                        'rooms' => $query->where('floor', '!=', null)->get()->unique('room_count')->pluck('room_count')->toArray(),
-                        'is_promotional' => $query->where('is_promotional', true)->exists(),
-                        'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
-                    ];
-                    $apartments['pagination'] = [
-                        'current' => $apartments_collection->currentPage(),
-                        'limit' => (int)$request->get('limit', 10),
-                        'total' => $apartments_collection->total(),
-                    ];
-
                     Cache::put($residential_complex->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
                 }
 
@@ -212,6 +133,127 @@
             }
         }
 
+        /**
+         * Process apartments query
+         *
+         * @param Builder $query
+         * @param int $limit
+         * @param int $page
+         * @return array
+         */
+        private function processApartments(Builder $query, int $limit = 10, int $page = 1):array
+        {
+            if ($query->count()) {
+                $apartments = [];
+                foreach ($query->orderBy('order')->offset(($page - 1) * $limit)->limit($limit)->get() as $apartment) {
+                    $labels = [];
+                    $media_arr = [];
+                    $resizes = [];
+                    $tags = [];
+                    foreach ($apartment->labels()->get() as $label) {
+                        $labels[] = [
+                            'name' => $label->name,
+                            'text_color' => $label->text_color,
+                            'bg_color' => $label->bg_color,
+                            'order' => $label->order,
+                        ];
+                    }
+                    foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
+                        foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
+                            if ($children->extension == 'webp') {
+                                $resizes[$children->group]['webp'] = $children->url();
+                            } else {
+                                $resizes[$children->group]['original'] = $children->url();
+                            }
+                        }
+
+                        $media_arr[] = [
+                            'original' => $media->url(),
+                            'webp' => $apartment->media()
+                                ->where('extension', 'webp')
+                                ->where('group', 'original')
+                                ->where('parent_id', $media->id)
+                                ->first()
+                                ->url(),
+                            'resizes' => $resizes
+                        ];
+                    }
+                    foreach ($apartment->tags()->get() as $tag) {
+                        $tags[] = [
+                            'name' => $tag->name,
+                            'text_color' => $tag->text_color,
+                            'bg_color' => $tag->bg_color,
+                            'order' => $tag->order,
+                        ];
+                    }
+
+                    $apartments[] = [
+                        'id' => $apartment->id,
+                        'area' => $apartment->area,
+                        'apartment_type' => $apartment->apartment_type,
+                        'building' => $apartment->building()->first()?->number,
+                        'commerce_type' => $apartment->commerce_type,
+                        'deadline' => $apartment->deadline,
+                        'description' => $apartment->description,
+                        'discount' => $apartment->discount,
+                        'entrance' => $apartment->entrance,
+                        'external_id' => $apartment->external_id,
+                        'finishing_type' => $apartment->finishing_type,
+                        'floor' => $apartment->floor,
+                        'is_promotional' => $apartment->is_promotional,
+                        'labels' => $labels,
+                        'media' => $media_arr,
+                        'name' => $apartment->name,
+                        'number' => $apartment->number,
+                        'parking_type' => $apartment->parking_type,
+                        'plan_type' => $apartment->plan_type,
+                        'price' => $apartment->price,
+                        'price_per_meter' => $apartment->price_per_meter,
+                        'sector' => $apartment->sector,
+                        'status' => $apartment->status,
+                        'tags' => $tags,
+                        'type' => $apartment->type,
+                    ];
+                }
+
+                return $apartments;
+            }
+
+            return [];
+        }
+
+        /**
+         * Process filters query
+         *
+         * @param Builder $query
+         * @param Request $request
+         * @return array
+         */
+        private function processFilters(Builder $query, Request $request):array
+        {
+            if ($query->count()) {
+                return [
+                    'min_price' => $query->min('price'),
+                    'max_price' => $query->max('price'),
+                    'min_area' => $query->min('area'),
+                    'max_area' => $query->max('area'),
+                    'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
+                    'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->pluck('floor')->toArray(),
+                    'rooms' => $query->where('room_count', '!=', null)->get()->unique('room_count')->pluck('room_count')->toArray(),
+                    'is_promotional' => $query->where('is_promotional', true)->exists(),
+                    'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
+                ];
+            }
+
+            return [];
+        }
+
+        /**
+         * Get building numbers from ids
+         *
+         * @param array $building_ids
+         * @return array
+         */
         private function getBuildingNumbers(array $building_ids):array
         {
             $numbers = [];
@@ -222,6 +264,14 @@
 
             return $numbers;
         }
+
+        /**
+         * Get building ids from numbers
+         *
+         * @param array $building_numbers
+         * @param string $residential_complex_id
+         * @return array
+         */
         private function getBuildingIds(array $building_numbers, string $residential_complex_id):array
         {
             $ids = [];
