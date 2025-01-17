@@ -141,7 +141,7 @@ class ApartmentListScreen extends Screen
                 ->async('asyncGetApartment'),
             Layout::tabs([
                 'Квартиры' => Layout::table('apartments', [
-                    TD::make('is_available', 'Активность')
+                    TD::make('is_active', 'Активность')
                         ->usingComponent(Boolean::class)
                         ->width(100),
                     TD::make('name', 'Название')
