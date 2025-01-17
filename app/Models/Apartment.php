@@ -51,6 +51,7 @@ class Apartment extends Model
      * @var array
      */
     protected $casts = [
+        'area' => 'float',
         'deadline' => 'date:Y-m-d',
         'tags' => 'array',
         'labels' => 'array',

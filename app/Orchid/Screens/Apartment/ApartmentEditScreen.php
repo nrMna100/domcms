@@ -206,6 +206,8 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->area)
                             ->min(1)
                             ->max(1000)
+                            ->required()
+                            ->step(0.01)
                             ->title('Площадь')
                             ->type('number'),
                         Input::make('apartment.room_count')
@@ -222,7 +224,7 @@ class ApartmentEditScreen extends Screen
                         Input::make('apartment.price')
                             ->canSee($this->fields_show->price)
                             ->min(0)
-                            ->max(100000000)
+                            ->max(1000000000)
                             ->required()
                             ->title('Цена  (₽)')
                             ->type('number')

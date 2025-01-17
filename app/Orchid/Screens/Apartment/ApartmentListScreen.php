@@ -123,8 +123,10 @@ class ApartmentListScreen extends Screen
                         ->type('number'),
                     Input::make('apartment.price')
                         ->min(0)
+                        ->max(1000000000)
                         ->title('Цена (₽)')
                         ->type('number')
+                        ->step(0.01)
                         ->value(0),
                     Input::make('apartment.order')
                         ->min(0)
