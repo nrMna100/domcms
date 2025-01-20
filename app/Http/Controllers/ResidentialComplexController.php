@@ -73,10 +73,10 @@
                     $query->where('is_active', true);
                     $query->where('residential_complex_id', $residential_complex->id);
                     $query->when($request->has('min_area'), function ($query) use ($request) {
-                        $query->where('area', '>=', $request->get('min_area'));
+                        $query->where('area', '>=', (float)$request->get('min_area'));
                     });
                     $query->when($request->has('max_area'), function ($query) use ($request) {
-                        $query->where('area', '<=', $request->get('max_area'));
+                        $query->where('area', '<=', (float)$request->get('max_area'));
                     });
                     $query->when($request->has('min_price'), function ($query) use ($request) {
                         $query->where('price', '>=', $request->get('min_price'));
@@ -110,7 +110,7 @@
                     $filter_query = clone $query;
 
                     $apartments = [
-                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100, (int)$request->get('page', 1)),
+                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                         'filters' => $this->processFilters($filter_query, $request),
                         'pagination' => [
                             'current' => (int)$request->get('page', 1),
