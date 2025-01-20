@@ -110,7 +110,7 @@
                     $filter_query = clone $query;
 
                     $apartments = [
-                        'items' => $this->processApartments($apartments_query, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
+                        'items' => $this->processApartments($apartments_query, $request, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                         'filters' => $this->processFilters($filter_query, $request),
                         'pagination' => [
                             'current' => (int)$request->get('page', 1),
@@ -142,12 +142,18 @@
          * @param int $page
          * @return array
          */
-        private function processApartments(Builder $query, int $limit = 10):array
+        private function processApartments(Builder $query, Request $request, int $limit = 10):array
         {
 
             if ($query->count()) {
                 $apartments = [];
-                foreach ($query->orderBy('price')->orderBy('id')->paginate($limit) as $apartment) {
+                $query->when($request->has('sort'), function($query) use($request) {
+                    if (in_array($request->get('sort'), ['area', 'price'])) {
+                        $query->orderBy($request->get('sort', 'area'), $request->get('order') == 'desc' ? 'desc' : 'asc');
+                    }
+                });
+
+                foreach ($query->orderBy('id')->paginate($limit) as $apartment) {
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
