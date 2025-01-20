@@ -73,10 +73,10 @@
                     $query->where('is_active', true);
                     $query->where('residential_complex_id', $residential_complex->id);
                     $query->when($request->has('min_area'), function ($query) use ($request) {
-                        $query->where('area', '>=', (float)$request->get('min_area'));
+                        $query->where('area', '>=', floatval(str_replace(".",",",$request->get('min_area'))));
                     });
                     $query->when($request->has('max_area'), function ($query) use ($request) {
-                        $query->where('area', '<=', (float)$request->get('max_area'));
+                        $query->where('area', '<=', floatval(str_replace(".",",",$request->get('max_area'))));
                     });
                     $query->when($request->has('min_price'), function ($query) use ($request) {
                         $query->where('price', '>=', $request->get('min_price'));
