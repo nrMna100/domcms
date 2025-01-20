@@ -94,7 +94,9 @@
                         $query->whereIn('room_count', explode(',', $request->get('rooms')));
                     });
                     $query->when($request->has('is_promotional'), function ($query) use ($request) {
-                        $query->where('is_promotional', $request->get('is_promotional'));
+                        if ($request->get('is_promotional') == 'true') {
+                            $query->where('is_promotional', true);
+                        }
                     });
                     $query->when(!$request->has('disable_grouping'), function ($query) use ($request) {
                         $query->where('group_id', null);
