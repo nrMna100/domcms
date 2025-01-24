@@ -281,7 +281,7 @@
                     'max_area' => $query->max('area'),
                     'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
                     'floors' => $query->where('floor', '!=', null)->orderBy('floor')->get()->unique('floor')->pluck('floor')->toArray(),
-                    'rooms' => $query->where('room_count', '!=', null)->get()->orderBy('room_count')->unique('room_count')->pluck('room_count')->toArray(),
+                    'rooms' => $query->where('room_count', '!=', null)->orderBy('room_count')->get()->unique('room_count')->pluck('room_count')->toArray(),
                     'is_promotional' => $query->where('is_promotional', true)->exists(),
                     'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
                 ];
