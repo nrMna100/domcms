@@ -66,8 +66,10 @@
         {
             $residential_complex = ResidentialComplex::find($request->get('id'));
             if ($residential_complex) {
-                if (Cache::has($residential_complex->id . '_apartments_page_' . $request->get('page', 1))) {
-                    $apartments = Cache::get($residential_complex->id . '_apartments_page_' . $request->get('page', 1));
+                $cache_key = $this->generateCacheKey($residential_complex->id, $request);
+
+                if (Cache::has($cache_key)) {
+                    $apartments = Cache::get($cache_key);
                 } else {
                     $query = Apartment::query();
                     $query->where('is_active', true);
@@ -118,7 +120,7 @@
                             'total' => $query->count(),
                         ]
                     ];
-                    Cache::put($residential_complex->id . '_apartments_page_' . $request->get('page', 1), $apartments, 5);
+                    Cache::put($cache_key, $apartments, 5);
                 }
 
                 return response()->json([
@@ -132,6 +134,38 @@
                     'message' => 'Residential Complex is not found'
                 ], 404);
             }
+        }
+
+        /**
+         * Generate cache key
+         *
+         * @param string $complex_id
+         * @param Request $request
+         * @return string
+         */
+        private function generateCacheKey(string $complex_id, Request $request): string
+        {
+            $cache_key = $complex_id . '_page_' . $request->get('page', 1);
+            $filters = [
+                'min_price',
+                'max_price',
+                'min_area',
+                'max_area',
+                'buildings',
+                'floors',
+                'rooms',
+                'is_promotional',
+                'disable_grouping',
+                'sort',
+                'order'
+            ];
+            foreach ($filters as $filter) {
+                if ($request->has($filter)) {
+                    $cache_key .= '_' . $filter . '_' . $request->get($filter);
+                }
+            }
+
+            return $cache_key;
         }
 
         /**
@@ -246,8 +280,8 @@
                     'min_area' => $query->min('area'),
                     'max_area' => $query->max('area'),
                     'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
-                    'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->pluck('floor')->toArray(),
-                    'rooms' => $query->where('room_count', '!=', null)->get()->unique('room_count')->pluck('room_count')->toArray(),
+                    'floors' => $query->where('floor', '!=', null)->get()->unique('floor')->orderBy('floor')->pluck('floor')->toArray(),
+                    'rooms' => $query->where('room_count', '!=', null)->get()->unique('room_count')->orderBy('room_count')->pluck('room_count')->toArray(),
                     'is_promotional' => $query->where('is_promotional', true)->exists(),
                     'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
                 ];
