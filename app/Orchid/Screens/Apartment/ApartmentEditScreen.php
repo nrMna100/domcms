@@ -299,7 +299,7 @@ class ApartmentEditScreen extends Screen
                             return "<a href='{$media->url('original')}' data-fancybox><img src='{$resize}' class='img-thumbnail' style='max-width:100px;max-height:50px' alt='{$this->apartment->getName()}'></a>";
                         }),
                         Sight::make('')->render(function ($media) {
-                            return $media->original_name;
+                            return $media->name;
                         }),
                         Sight::make('')->render(function ($media) {
                             return Button::make('Удалить')
@@ -365,10 +365,10 @@ class ApartmentEditScreen extends Screen
                 if (!$this->apartment->media()->where('hash', md5_file($file->getRealPath()))->exists()) {
                     $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
 
-                    Storage::putFileAs('apartments/' . $this->apartment->id . '/original/', $file, $file_name . '.' . $file->extension());
+                    Storage::putFileAs('apartments/' . $this->apartment->id . '/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
                     $media = Media::create([
                         'name' => $file_name,
-                        'original_name' => $file->getClientOriginalName(),
+                        'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
                         'mime' => $file->getClientMimeType(),
                         'extension' => $file->getClientOriginalExtension(),
                         'size' => $file->getSize(),
