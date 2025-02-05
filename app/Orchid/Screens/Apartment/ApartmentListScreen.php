@@ -9,11 +9,13 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Components\Cells\Currency;
+use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
@@ -39,10 +41,10 @@ class ApartmentListScreen extends Screen
         return [
             'residential_complex' => $residential_complex,
             'building' => $building,
-            'apartments' => Apartment::where('type', 'apartment')->where('building_id', $building->id)->orderBy('order')->paginate(20),
-            'commerce' => Apartment::where('type', 'commerce')->where('building_id', $building->id)->orderBy('order')->paginate(20),
-            'parking' => Apartment::where('type', 'parking')->where('building_id', $building->id)->orderBy('order')->paginate(20),
-            'storeroom' => Apartment::where('type', 'storeroom')->where('building_id', $building->id)->orderBy('order')->paginate(20),
+            'apartments' => Apartment::where('type', 'apartment')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
+            'commerce' => Apartment::where('type', 'commerce')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
+            'parking' => Apartment::where('type', 'parking')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
+            'storeroom' => Apartment::where('type', 'storeroom')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
             'name' => 'квартиры',
             'type' => 'apartment'
         ];
@@ -301,10 +303,11 @@ class ApartmentListScreen extends Screen
                 ->applyButton('Импортировать'),
             Layout::tabs([
                 'Квартиры' => Layout::table('apartments', [
-                    TD::make('is_active', 'Активность')
+                    TD::make('is_active', '')
                         ->usingComponent(Boolean::class)
-                        ->width(100),
+                        ->width(10),
                     TD::make('name', 'Название')
+                        ->filter(Input::make())
                         ->render(function ($apartment) {
                             $name = $apartment->name;
                             if ($apartment->group_id) {
@@ -315,11 +318,40 @@ class ApartmentListScreen extends Screen
                                 ->icon('box-arrow-in-right')
                                 ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
-                    TD::make('number', 'Номер'),
-                    TD::make('area', 'Площадь'),
+                    TD::make('number', 'Номер')
+                        ->alignRight()
+                        ->filter(Input::make()->type('number'))
+                        ->sort()
+                        ->width(150),
+                    TD::make('area', 'Площадь')
+                        ->alignRight()
+                        ->sort()
+                        ->width(150),
                     TD::make('price', 'Цена')
-                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽'),
-
+                        ->alignRight()
+                        ->sort()
+                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
+                        ->width(150),
+                    TD::make('id', 'Действия')
+                        ->render(function ($apartment) {
+                            return Group::make([
+                                Button::make('Удалить')
+                                    ->confirm("Уверены, что хотите удалить \"{$apartment->getName()}\"?")
+                                    ->icon('trash')
+                                    ->method('removeApartment')
+                                    ->parameters([
+                                        'id' => $apartment->id
+                                    ]),
+                                Button::make('Клонировать')
+                                    ->icon('copy')
+                                    ->method('cloneApartment')
+                                    ->parameters([
+                                        'id' => $apartment->id
+                                    ])
+                            ]);
+                        })
+                        ->alignRight()
+                        ->width(10)
                 ]),
                 'Коммерческие помещения' => Layout::table('commerce', []),
                 'Паркинг' => Layout::table('parking', []),
@@ -378,6 +410,23 @@ class ApartmentListScreen extends Screen
                 break;
         }
 
+        Alert::success($message);
+    }
+
+    public function cloneApartment(Request $request): void
+    {
+        $apartment = Apartment::find($request->get('id'));
+
+        $cloneApartment = $apartment->replicate();
+        $cloneApartment->name = $apartment->getName() . '(копия)';
+        $cloneApartment->save();
+
+        $name = $apartment->getName();
+        $message = match ($apartment->type) {
+            'apartment', 'storeroom' => $name . ' успешно клонирована',
+            'commerce' => $name . ' успешно клонировано',
+            'default' => $name . ' успешно клонирован',
+        };
         Alert::success($message);
     }
 
@@ -467,5 +516,21 @@ class ApartmentListScreen extends Screen
                 Alert::success("Импорт успешно завершён. Импортировано {$type} - {$processed}");
             }
         }
+    }
+
+    public function removeApartment(Request $request):void
+    {
+        $apartment = Apartment::find($request->get('id'));
+
+        $name = $apartment->getName();
+        $message = match ($apartment->type) {
+          'apartment', 'storeroom' => $name . ' успешно удалена',
+          'commerce' => $name . ' успешно удалено',
+          'default' => $name . ' успешно удалён',
+        };
+
+        $apartment->delete();
+
+        Alert::success($message);
     }
 }

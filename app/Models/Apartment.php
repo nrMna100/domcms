@@ -9,13 +9,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Orchid\Attachment\Attachable;
+use Orchid\Filters\Filterable;
+use Orchid\Filters\Types\Like;
+use Orchid\Filters\Types\Where;
 use Orchid\Screen\AsSource;
 
 class Apartment extends Model
 {
-    use AsSource, Attachable, HasUuids;
+    use AsSource, Attachable, Filterable, HasUuids;
 
     protected $fillable = [
         'area',
@@ -60,6 +64,27 @@ class Apartment extends Model
     ];
 
     /**
+     * The attributes for which you can use filters in url.
+     *
+     * @var array
+     */
+    protected $allowedFilters = [
+        'number' => Where::class,
+        'name'   => Like::class
+    ];
+
+    /**
+     * The attributes for which can use sort in url.
+     *
+     * @var array
+     */
+    protected $allowedSorts = [
+        'area',
+        'number',
+        'price',
+    ];
+
+    /**
      * Format deadline date
      *
      * @return Attribute
@@ -69,6 +94,18 @@ class Apartment extends Model
         return Attribute::make(
             get: fn (string|null $value) => $value ? Carbon::parse($value)->format('Y-m-d') : null,
         );
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function delete(): ?bool
+    {
+        ApartmentLabel::where('apartment_id', $this->id)->delete();
+        ApartmentTag::where('apartment_id', $this->id)->delete();
+        $this->media()->delete();
+
+        return parent::delete();
     }
 
     /**

@@ -109,17 +109,7 @@ class ResidentialComplexListScreen extends Screen
                                 'id' => $residential_complex->id,
                             ])
                             ->style('text-decoration: none');
-                    }),
-                Sight::make('')
-                    ->render(function ($residential_complex) {
-                        return Button::make('Удалить')
-                            ->icon('trash')
-                            ->method('removeResidentialComplex')
-                            ->parameters([
-                                'id' => $residential_complex->id,
-                            ])
-                            ->style('text-decoration: none');
-                    }),
+                    })
             ])
         ];
     }
@@ -148,11 +138,5 @@ class ResidentialComplexListScreen extends Screen
 
         $message = $request->has('id') ? $request->get('name') . ' успешно обновлён' : $request->get('name') . ' успешно добавлен';
         Alert::success($message);
-    }
-
-    public function removeResidentialComplex(Request $request): void
-    {
-        ResidentialComplex::find($request->get('id'))->delete();
-        Alert::success('ЖК успешно удалён');
     }
 }

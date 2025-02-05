@@ -9,6 +9,7 @@ use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
@@ -90,27 +91,28 @@ class BuildingListScreen extends Screen
                             ->route('platform.apartment.list', [$this->residential_complex->id, $building->id])
                             ->style('text-decoration: none');
                     }),
-                Sight::make('')
+                Sight::make('actions')
                     ->render(function ($building) {
-                        return ModalToggle::make('Редактировать')
-                            ->icon('pencil-square')
-                            ->method('addOrEditBuilding')
-                            ->modal('AddOrEditBuildingModal')
-                            ->modalTitle('Редактирование дома №' . $building->name)
-                            ->asyncParameters([
-                                'id' => $building->id,
-                            ])
-                            ->style('text-decoration: none');
-                    }),
-                Sight::make('')
-                    ->render(function ($residential_complex) {
-                        return Button::make('Удалить')
-                            ->icon('trash')
-                            ->method('removeBuilding')
-                            ->parameters([
-                                'id' => $residential_complex->id,
-                            ])
-                            ->style('text-decoration: none');
+                        return Group::make([
+                            Button::make('Удалить')
+                                ->canSee($building->apartments()->count() == 0)
+                                ->confirm("Вы уверены, что хотите удалить дом №{$building->number}?")
+                                ->icon('trash')
+                                ->method('removeBuilding')
+                                ->parameters([
+                                    'id' => $building->id,
+                                ])
+                                ->style('text-decoration: none'),
+                            ModalToggle::make('Редактировать')
+                                ->icon('pencil-square')
+                                ->method('addOrEditBuilding')
+                                ->modal('AddOrEditBuildingModal')
+                                ->modalTitle('Редактирование дома №' . $building->name)
+                                ->asyncParameters([
+                                    'id' => $building->id,
+                                ])
+                                ->style('text-decoration: none'),
+                        ]);
                     }),
             ])
         ];
