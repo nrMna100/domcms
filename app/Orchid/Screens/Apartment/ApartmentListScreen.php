@@ -5,6 +5,7 @@ namespace App\Orchid\Screens\Apartment;
 use App\Models\Apartment;
 use App\Models\Building;
 use App\Models\ResidentialComplex;
+use Carbon\Carbon;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
@@ -18,6 +19,7 @@ use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use ReflectionException;
 
 class ApartmentListScreen extends Screen
@@ -100,6 +102,44 @@ class ApartmentListScreen extends Screen
                         ])
                         ->style('justify-content: end')
                 ]),
+            DropDown::make('Импорт')
+                ->icon('upload')
+                ->list([
+                    ModalToggle::make('Квартир')
+                        ->method('importApartment')
+                        ->modal('importApartmentModal')
+                        ->modalTitle('Импорт квартир')
+                        ->parameters([
+                            'type' => 'apartment'
+                        ])
+                        ->style('justify-content: end'),
+                    /*
+                    ModalToggle::make('Коммерческих помещений')
+                        ->method('importApartment')
+                        ->modal('importCommerceModal')
+                        ->modalTitle('Импорт коммерческих помещений')
+                        ->parameters([
+                            'type' => 'commerce'
+                        ])
+                        ->style('justify-content: end'),
+                    ModalToggle::make('Паркингов')
+                        ->method('importApartment')
+                        ->modal('importParkingModal')
+                        ->modalTitle('Импорт паркингов')
+                        ->parameters([
+                            'type' => 'parking'
+                        ])
+                        ->style('justify-content: end'),
+                    ModalToggle::make('Кладовых')
+                        ->method('importApartment')
+                        ->modal('importStoreroomModal')
+                        ->modalTitle('Импорт кладовых')
+                        ->parameters([
+                            'type' => 'storeroom'
+                        ])
+                        ->style('justify-content: end')
+                    */
+                ]),
         ];
     }
 
@@ -141,6 +181,124 @@ class ApartmentListScreen extends Screen
             ])
                 ->applyButton('Сохранить')
                 ->async('asyncGetApartment'),
+            Layout::modal('importApartmentModal', [
+                Layout::rows([
+                    Input::make('file')
+                        ->accept('.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel')
+                        ->type('file')
+                        ->title('Файл')
+                        ->required()
+                        ->help('
+							<style>
+								.help {
+									    width: 100%;
+                                        border: 1px solid #d3d6da;
+								}
+								.help th,
+								.help td {
+									padding: 4px 8px;
+									border: 1px solid #d3d6da;
+								}
+							</style>
+							<div class="mt-4">
+							  Ключ - название колонки в таблице</br>
+							  Обязательность - можно ли оставлять пустым значение поля
+                            </div>
+							<table class="help mt-2">
+								<thead>
+									<tr>
+										<th>Ключ</th>
+										<th>Наименование</th>
+										<th>Обязательность</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td>area</td>
+										<td>Площадь (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>deadline</td>
+										<td>Дата (строка, формат - 2025-01-31)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>description</td>
+										<td>Описание (строка)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>discount</td>
+										<td>Скидка (%) (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>entrance</td>
+										<td>Подъезд (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>finishing_type</td>
+										<td>Тип отделки (строка)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>is_active</td>
+										<td>Активность (число - 0,1)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>is_promotional</td>
+										<td>Акция (число - 0,1)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>name</td>
+										<td>Название (строка)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>number</td>
+										<td>Номер (число)</td>
+										<td>Да</td>
+									</tr>
+									<tr>
+										<td>order</td>
+										<td>Порядковый номер (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>plan_type</td>
+										<td>Тип планировки (строка)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>price</td>
+										<td>Цена (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>price_per_meter</td>
+										<td>Цена за м² (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>room_count</td>
+										<td>Количество комнат (число)</td>
+										<td>Нет</td>
+									</tr>
+									<tr>
+										<td>status</td>
+										<td>Статус (строка)</td>
+										<td>Нет</td>
+									</tr>
+								</tbody>
+							</table>'
+                        )
+                ])
+            ])
+                ->applyButton('Импортировать'),
             Layout::tabs([
                 'Квартиры' => Layout::table('apartments', [
                     TD::make('is_active', 'Активность')
@@ -184,25 +342,16 @@ class ApartmentListScreen extends Screen
     {
         $this->type = $request->get('type');
 
-        switch ($this->type) {
-            case 'commerce':
-                $this->name = 'коммерческого помещения';
-                break;
-            case 'parking':
-                $this->name = 'паркинга';
-                break;
-
-            case 'storeroom':
-                $this->name = 'кладовой';
-                break;
-
-            default:
-                $this->name = 'квартиры';
-                break;
-        }
+        $this->name = match ($this->type) {
+            'commerce' => 'коммерческого помещения',
+            'parking' => 'паркинга',
+            'storeroom' => 'кладовой',
+            default => 'квартиры',
+        };
 
         return [];
     }
+
     public function addApartment(Request $request): void
     {
         $apartment = $request->has('id') ? Apartment::find($request->get('id')) : new Apartment();
@@ -230,5 +379,93 @@ class ApartmentListScreen extends Screen
         }
 
         Alert::success($message);
+    }
+
+    public function importApartment(Request $request): void
+    {
+        if ($request->file('file')) {
+            $spreadsheet = IOFactory::load($request->file('file'));
+
+            $worksheet  = $spreadsheet->getActiveSheet();
+            $rows       = $worksheet->toArray();
+            $headers    = array_shift($rows);
+            $processed  = 0;
+
+            if (in_array('number', $headers) === false) {
+                Alert::error('В файле не найдена колонка с номером - "number"');
+            } else {
+                $area_index = array_search('area', $headers);
+                $deadline_index = array_search('deadline', $headers);
+                $description_index = array_search('description', $headers);
+                $discount_index = array_search('discount', $headers);
+                $entrance_index = array_search('entrance', $headers);
+                $finishing_type_index = array_search('finishing_type', $headers);
+                $floor_index = array_search('floor', $headers);
+                $is_active_index = array_search('is_active', $headers);
+                $is_promotional_index = array_search('is_promotional', $headers);
+                $number_index = array_search('number', $headers);
+                $order_index = array_search('order', $headers);
+                $plan_type_index = array_search('plan_type', $headers);
+                $price_index = array_search('price', $headers);
+                $price_per_meter_index = array_search('price_per_meter', $headers);
+                $room_count_index = array_search('room_count', $headers);
+                $status_index = array_search('status', $headers);
+
+                foreach ($rows as $row) {
+                    if ($number_index >= 0 && $row[$number_index]) {
+                        $area = (($area_index || $area_index == 0) && $row[$area_index]) ? preg_replace("/[^0-9]/", '', $row[$area_index]) : 0;
+                        $deadline = (($deadline_index || $deadline_index == 0) && $row[$deadline_index]) ?  Carbon::parse($row[$deadline_index])->format('Y-m-d') : null;
+                        $description = (($description_index || $description_index == 0) && $row[$description_index]) ?  $row[$description_index] : null;
+                        $discount = (($discount_index || $discount_index == 0) && $row[$discount_index]) ? preg_replace("/[^0-9]/", '', $row[$discount_index]) : 0;
+                        $entrance = (($entrance_index || $entrance_index == 0) && $row[$entrance_index]) ? preg_replace("/[^0-9]/", '', $row[$entrance_index]) : null;
+                        $finishing_type = (($finishing_type_index || $finishing_type_index == 0) && $row[$finishing_type_index]) ?  $row[$finishing_type_index] : null;
+                        $floor = (($floor_index || $floor_index == 0) && $row[$floor_index]) ? preg_replace("/[^0-9]/", '', $row[$floor_index]) : 0;
+                        $is_active = ($is_active_index || $is_active_index == 0) && (int)$row[$is_active_index] ?? null;
+                        $is_promotional = ($is_promotional_index || $is_promotional_index == 0) && (int)$row[$is_promotional_index] ?? null;
+                        $number = preg_replace("/[^0-9]/", '', $row[$floor_index]) ?? null;
+                        $order = (($order_index || $order_index == 0) && $row[$order_index]) ? preg_replace("/[^0-9]/", '', $row[$order_index]) : 0;
+                        $plan_type = (($plan_type_index || $plan_type_index == 0) && $row[$plan_type_index]) ?  $row[$plan_type_index] : null;
+                        $price = (($price_index || $price_index == 0) && $row[$price_index]) ? preg_replace("/[^0-9]/", '', $row[$price_index]) : 0;
+                        $price_per_meter = (($price_per_meter_index || $price_per_meter_index == 0) && $row[$price_per_meter_index]) ? preg_replace("/[^0-9]/", '', $row[$price_per_meter_index]) : 0;
+                        $room_count = (($room_count_index || $room_count_index == 0) && $row[$room_count_index]) ? preg_replace("/[^0-9]/", '', $row[$room_count_index]) : 0;
+                        $status = (($status_index || $status_index == 0) && $row[$status_index]) ?  $row[$status_index] : null;
+
+                        Apartment::create([
+                            'area' => $area,
+                            'building_id' => $this->building->id,
+                            'deadline' => $deadline,
+                            'description' => $description,
+                            'discount' => $discount,
+                            'entrance' => $entrance,
+                            'finishing_type' => $finishing_type,
+                            'floor' => $floor,
+                            'is_active' => $is_active,
+                            'is_promotional' => $is_promotional,
+                            'number' => $number,
+                            'order' => $order,
+                            'plan_type' => $plan_type,
+                            'price' => $price,
+                            'price_per_meter' => $price_per_meter,
+                            'residential_complex_id' => $this->residential_complex->id,
+                            'room_count' => $room_count,
+                            'status' => $status,
+                            'type' => $request->get('type'),
+                        ]);
+
+                        $processed++;
+                    }
+                }
+            }
+
+            if ($processed) {
+                $type = match ($request->get('type')) {
+                    'commerce'  => 'комерческих помещений',
+                    'parking'   => 'паркингов',
+                    'storeroom' => 'кладовых',
+                    'default'   => 'квартир'
+                };
+                Alert::success("Импорт успешно завершён. Импортировано {$type} - {$processed}");
+            }
+        }
     }
 }

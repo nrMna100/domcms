@@ -12,6 +12,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "orchid/platform": "^14.42",
+        "phpoffice/phpspreadsheet": "^3.9",
         "rosell-dk/webp-convert": "^2.9"
     },
     "require-dev": {
