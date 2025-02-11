@@ -9,6 +9,7 @@
     use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Cache;
+    use Illuminate\Support\Facades\Log;
 
     class ResidentialComplexController
 	{
@@ -120,7 +121,7 @@
                             'total' => $query->count(),
                         ]
                     ];
-                    Cache::put($cache_key, $apartments, 5);
+                    Cache::put($cache_key, $apartments, 1);
                 }
 
                 return response()->json([
@@ -274,15 +275,20 @@
         private function processFilters(Builder $query, Request $request):array
         {
             if ($query->count()) {
+                $buildings_query = clone $query;
+                $floors_query = clone $query;
+                $rooms = clone $query;
+                $is_promotional = clone $query;
+
                 return [
                     'min_price' => $query->min('price'),
                     'max_price' => $query->max('price'),
                     'min_area' => $query->min('area'),
                     'max_area' => $query->max('area'),
-                    'buildings' => $this->getBuildingNumbers($query->get()->unique('building_id')->pluck('building_id')->toArray()),
-                    'floors' => $query->where('floor', '!=', null)->orderBy('floor')->get()->unique('floor')->pluck('floor')->toArray(),
-                    'rooms' => $query->where('room_count', '!=', null)->orderBy('room_count')->get()->unique('room_count')->pluck('room_count')->toArray(),
-                    'is_promotional' => $query->where('is_promotional', true)->exists(),
+                    'buildings' => $this->getBuildingNumbers($buildings_query->get()->unique('building_id')->pluck('building_id')->toArray()),
+                    'floors' => $floors_query->where('floor', '!=', null)->orderBy('floor')->get()->unique('floor')->pluck('floor')->toArray(),
+                    'rooms' => $rooms->where('room_count', '!=', null)->orderBy('room_count')->get()->unique('room_count')->pluck('room_count')->toArray(),
+                    'is_promotional' => $is_promotional->where('is_promotional', true)->exists(),
                     'disable_grouping' => $request->has('disable_grouping') && $request->get('disable_grouping') == 'true',
                 ];
             }
