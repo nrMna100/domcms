@@ -204,20 +204,19 @@
                     foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
                         foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
                             if ($children->extension == 'webp') {
-                                $resizes[$children->group]['webp'] = $children->url();
+                                $resizes[$children->group]['webp'] = $children?->url();
                             } else {
-                                $resizes[$children->group]['original'] = $children->url();
+                                $resizes[$children->group]['original'] = $children?->url();
                             }
                         }
 
                         $media_arr[] = [
-                            'original' => $media->url(),
+                            'original' => $media?->url(),
                             'webp' => $apartment->media()
                                 ->where('extension', 'webp')
                                 ->where('group', 'original')
                                 ->where('parent_id', $media->id)
-                                ->first()
-                                ->url(),
+                                ->first()?->url(),
                             'resizes' => $resizes
                         ];
                     }
