@@ -296,7 +296,7 @@ class ApartmentEditScreen extends Screen
                     'Картинки' => Layout::sortable('plans', [
                         Sight::make('')->render(function ($media) {
                             $resize = $media->url('400') ?? $media->url('original');
-                            return "<a href='{$media->url('original')}' data-fancybox><img src='{$resize}' class='img-thumbnail' style='max-width:100px;max-height:50px' alt='{$this->apartment->getName()}'></a>";
+                            return "<a href='{$media->url('original')}' data-fancybox><img src='{$resize}' class='img-thumbnail' style='max-width:100px;min-width:100px;max-height:50px' alt='{$this->apartment->getName()}'></a>";
                         }),
                         Sight::make('')->render(function ($media) {
                             return $media->name;
@@ -379,7 +379,7 @@ class ApartmentEditScreen extends Screen
                         'group' => 'original'
                     ]);
 
-                    ConvertImages::dispatch($media->id);
+                    if ($media->extension !== 'svg') ConvertImages::dispatch($media->id);
                 }
             }
 
