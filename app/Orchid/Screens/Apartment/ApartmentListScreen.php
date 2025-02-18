@@ -375,10 +375,11 @@ class ApartmentListScreen extends Screen
         $this->type = $request->get('type');
 
         $this->name = match ($this->type) {
+            'apartment' => 'квартиры',
             'commerce' => 'коммерческого помещения',
             'parking' => 'паркинга',
             'storeroom' => 'кладовой',
-            default => 'квартиры',
+            default => '',
         };
 
         return [];
@@ -508,10 +509,10 @@ class ApartmentListScreen extends Screen
 
             if ($processed) {
                 $type = match ($request->get('type')) {
+                    'apartment' => 'квартир',
                     'commerce'  => 'комерческих помещений',
                     'parking'   => 'паркингов',
                     'storeroom' => 'кладовых',
-                    'default'   => 'квартир'
                 };
                 Alert::success("Импорт успешно завершён. Импортировано {$type} - {$processed}");
             }
