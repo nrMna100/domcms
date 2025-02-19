@@ -176,6 +176,16 @@ class Apartment extends Model
         return $this->belongsTo(Building::class);
     }
 
+    public function floors(): array
+    {
+        $floors = Apartment::where('group_id', $this->id)->pluck('floor')->toArray();
+        $floors[] = $this->floor;
+
+        sort($floors);
+
+        return $floors;
+    }
+
     public function labels()
     {
         $ids = ApartmentLabel::where('apartment_id', $this->id)->pluck('label_id');

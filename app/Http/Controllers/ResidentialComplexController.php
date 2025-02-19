@@ -242,6 +242,7 @@
                         'external_id' => $apartment->external_id,
                         'finishing_type' => $apartment->finishing_type,
                         'floor' => $apartment->floor,
+                        'floors' => $apartment->floors(),
                         'is_promotional' => $apartment->is_promotional,
                         'labels' => $labels,
                         'media' => $media_arr,
