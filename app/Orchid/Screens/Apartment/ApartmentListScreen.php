@@ -353,8 +353,36 @@ class ApartmentListScreen extends Screen
                         ->alignRight()
                         ->width(10)
                 ]),
-                'Коммерческие помещения' => Layout::table('commerce', []),
-                'Паркинг' => Layout::table('parking', []),
+                'Коммерческие помещения' => Layout::table('commerce', [
+                    TD::make('name', 'Название')
+                        ->render(function ($apartment) {
+                            return Link::make($apartment->getName())
+                                ->icon('box-arrow-in-right')
+                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                        }),
+                    TD::make('number', 'Номер')
+                        ->alignRight()
+                        ->width(150),
+                    TD::make('price', 'Цена')
+                        ->alignRight()
+                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
+                        ->width(10),
+                ]),
+                'Паркинг' => Layout::table('parking', [
+                    TD::make('name', 'Название')
+                        ->render(function ($apartment) {
+                            return Link::make($apartment->getName())
+                                ->icon('box-arrow-in-right')
+                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                        }),
+                    TD::make('number', 'Номер')
+                        ->alignRight()
+                        ->width(150),
+                    TD::make('price', 'Цена')
+                        ->alignRight()
+                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
+                        ->width(10),
+                ]),
                 'Кладовые' => Layout::table('storeroom', [
                     TD::make('name', 'Название')
                         ->render(function ($apartment) {
@@ -362,9 +390,13 @@ class ApartmentListScreen extends Screen
                                 ->icon('box-arrow-in-right')
                                 ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
-                    TD::make('number', 'Номер'),
+                    TD::make('number', 'Номер')
+                        ->alignRight()
+                        ->width(150),
                     TD::make('price', 'Цена')
-                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽'),
+                        ->alignRight()
+                        ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
+                        ->width(10),
                 ]),
             ]),
         ];
