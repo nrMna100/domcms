@@ -366,7 +366,7 @@ class ApartmentListScreen extends Screen
                     TD::make('price', 'Цена')
                         ->alignRight()
                         ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
-                        ->width(10),
+                        ->width(150),
                 ]),
                 'Паркинг' => Layout::table('parking', [
                     TD::make('name', 'Название')
@@ -381,7 +381,7 @@ class ApartmentListScreen extends Screen
                     TD::make('price', 'Цена')
                         ->alignRight()
                         ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
-                        ->width(10),
+                        ->width(150),
                 ]),
                 'Кладовые' => Layout::table('storeroom', [
                     TD::make('name', 'Название')
@@ -396,7 +396,7 @@ class ApartmentListScreen extends Screen
                     TD::make('price', 'Цена')
                         ->alignRight()
                         ->usingComponent(Currency::class, decimals: 0, decimal_separator: '', thousands_separator: ' ', after: '₽')
-                        ->width(10),
+                        ->width(150),
                 ]),
             ]),
         ];
