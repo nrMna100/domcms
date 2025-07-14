@@ -189,7 +189,7 @@
                 });
 
                 foreach ($query->orderBy('id')->paginate($limit) as $apartment) {
-                    $config = $apartment->residential_complex()->first()?->config();
+                    $config = $apartment->residential_complex()->first()?->config()->first();
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
