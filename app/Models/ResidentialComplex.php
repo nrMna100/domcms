@@ -30,6 +30,11 @@ class ResidentialComplex extends Model
         return $this->hasMany(Building::class);
     }
 
+    public function config(): HasMany
+    {
+        return $this->hasMany(Config::class);
+    }
+
     /**
      * @param Builder $query
      *

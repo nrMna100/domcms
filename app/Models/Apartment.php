@@ -205,6 +205,11 @@ class Apartment extends Model
         return $this->belongsTo(Apartment::class, 'group_id', 'id');
     }
 
+    public function residential_complex(): BelongsTo
+    {
+        return $this->belongsTo(ResidentialComplex::class);
+    }
+
     public function tags()
     {
         $ids = ApartmentTag::where('apartment_id', $this->id)->pluck('tag_id');

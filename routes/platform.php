@@ -7,7 +7,8 @@ use App\Orchid\Screens\Apartment\ApartmentEditScreen;
 use App\Orchid\Screens\Apartment\ApartmentListScreen;
 use App\Orchid\Screens\Building\BuildingListScreen;
 use App\Orchid\Screens\Label\LabelListScreen;
-use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
+    use App\Orchid\Screens\ResidentialComplex\ResidentialComplexConfigScreen;
+    use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
 use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
 use App\Orchid\Screens\Tag\TagListScreen;
@@ -51,6 +52,13 @@ Route::screen('/residential_complexes/{residential_complex}/buildings', Building
         ->parent('platform.residential_complex.list')
         ->push($residential_complex->name, route('platform.building.list', $residential_complex)))
     ->middleware(ResidentialComplexOwner::class);
+
+// Residential complex -> Config
+Route::screen('/residential_complexes/{residential_complex}/config', ResidentialComplexConfigScreen::class)
+    ->name('platform.residential_complex.config')
+    ->breadcrumbs(fn (Trail $trail, $residential_complex) => $trail
+        ->parent('platform.residential_complex.list')
+        ->push('Настройки', route('platform.residential_complex.config', $residential_complex)));
 
 // Residential complex list
 Route::screen('/residential_complexes', ResidentialComplexListScreen::class)

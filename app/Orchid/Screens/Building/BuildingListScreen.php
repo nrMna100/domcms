@@ -51,6 +51,9 @@ class BuildingListScreen extends Screen
     public function commandBar(): iterable
     {
         return [
+            Link::make('Настройки')
+                ->icon('gear')
+                ->route('platform.residential_complex.config', $this->residential_complex),
             ModalToggle::make('Добавить')
                 ->icon('plus-square')
                 ->method('addOrEditBuilding')

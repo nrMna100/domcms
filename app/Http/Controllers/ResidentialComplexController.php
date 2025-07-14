@@ -189,6 +189,7 @@
                 });
 
                 foreach ($query->orderBy('id')->paginate($limit) as $apartment) {
+                    $config = $apartment->residential_complex()->first()?->config();
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
@@ -251,7 +252,13 @@
                         'parking_type' => $apartment->parking_type,
                         'plan_type' => $apartment->plan_type,
                         'price' => $apartment->price,
+                        'price_formatted' => $config
+                            ? "{$config->price_prefix} {$apartment->price} {$config->price_postix}"
+                            : $apartment->price,
                         'price_per_meter' => $apartment->price_per_meter,
+                        'price_per_meter_formatted' => $config
+                            ? "{$config->price_prefix} {$apartment->price_per_meter} {$config->price_postix}"
+                            : $apartment->price_per_meter,
                         'sector' => $apartment->sector,
                         'status' => $apartment->status,
                         'tags' => $tags,
