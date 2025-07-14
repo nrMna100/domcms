@@ -113,6 +113,10 @@
                     $filter_query = clone $query;
 
                     $apartments = [
+                        'config' => [
+                            'price_prefix' => $residential_complex->config()->first()->price_prefix,
+                            'price_postfix' => $residential_complex->config()->first()->price_postfix,
+                        ],
                         'items' => $this->processApartments($apartments_query, $request, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                         'filters' => $this->processFilters($filter_query, $request),
                         'pagination' => [
@@ -189,14 +193,6 @@
                 });
 
                 foreach ($query->orderBy('id')->paginate($limit) as $apartment) {
-                    $config = $apartment->residential_complex()->first()?->config()->first();
-                    $price_formatted = $config
-                        ? $config->price_prefix.' '.number_format($apartment->price, 0, '.', ' ').' '.$config->price_postix
-                        : $apartment->price;
-                    $price_per_meter_formatted = $config
-                        ? $config->price_prefix.' '.number_format($apartment->price_per_meter, 0, '.', ' ').' '.$config->price_postix
-                        : $apartment->price_per_meter;
-
                     $labels = [];
                     $media_arr = [];
                     $resizes = [];
@@ -259,9 +255,7 @@
                         'parking_type' => $apartment->parking_type,
                         'plan_type' => $apartment->plan_type,
                         'price' => $apartment->price,
-                        'price_formatted' => $price_formatted,
                         'price_per_meter' => $apartment->price_per_meter,
-                        'price_per_meter_formatted' => $price_per_meter_formatted,
                         'sector' => $apartment->sector,
                         'status' => $apartment->status,
                         'tags' => $tags,
