@@ -101,6 +101,9 @@
                             $query->where('is_promotional', true);
                         }
                     });
+                    $query->when($request->has('type'), function ($query) use ($request) {
+                        $query->where('type', $request->get('type'));
+                    });
                     $query->when(!$request->has('disable_grouping'), function ($query) use ($request) {
                         $query->where('group_id', null);
                     });
@@ -162,7 +165,8 @@
                 'is_promotional',
                 'disable_grouping',
                 'sort',
-                'order'
+                'order',
+                'type'
             ];
             foreach ($filters as $filter) {
                 if ($request->has($filter)) {
@@ -236,7 +240,7 @@
                     $apartments[] = [
                         'id' => $apartment->id,
                         'area' => $apartment->area,
-                        'apartment_type' => $apartment->apartment_type,
+                        'apartment_type' => $apartment->type,
                         'building' => $apartment->building()->first()?->number,
                         'commerce_type' => $apartment->commerce_type,
                         'deadline' => $apartment->deadline,
