@@ -13,8 +13,14 @@ form {
 
 .badge,
 .label {
-    font-size: .92em;
+    font-size: .8em;
+    font-weight: 500;
     text-shadow: none;
+}
+.badge {
+  &.bg-light {
+      color: black;
+  }
 }
 .bootstrap-tagsinput,
 .chosen-choices,

@@ -5,6 +5,20 @@ namespace App\Orchid\Screens\Apartment;
 use App\Models\Apartment;
 use App\Models\Building;
 use App\Models\ResidentialComplex;
+use App\Orchid\Filters\Apartment\ApartmentActiveFilter;
+use App\Orchid\Filters\Apartment\ApartmentAreaFilter;
+use App\Orchid\Filters\Apartment\ApartmentDeadlineFilter;
+use App\Orchid\Filters\Apartment\ApartmentDiscountFilter;
+use App\Orchid\Filters\Apartment\ApartmentEntranceFilter;
+use App\Orchid\Filters\Apartment\ApartmentFinishingTypeFilter;
+use App\Orchid\Filters\Apartment\ApartmentFloorFilter;
+use App\Orchid\Filters\Apartment\ApartmentGroupIdFilter;
+use App\Orchid\Filters\Apartment\ApartmentPriceFilter;
+use App\Orchid\Filters\Apartment\ApartmentPricePerMeterFilter;
+use App\Orchid\Filters\Apartment\ApartmentPromotionalFilter;
+use App\Orchid\Filters\Apartment\ApartmentRoomCountFilter;
+use App\Orchid\Filters\Apartment\ApartmentStatusFilter;
+use App\Orchid\Layouts\Apartment\ApartmentSelection;
 use Carbon\Carbon;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
@@ -41,10 +55,78 @@ class ApartmentListScreen extends Screen
         return [
             'residential_complex' => $residential_complex,
             'building' => $building,
-            'apartments' => Apartment::where('type', 'apartment')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
-            'commerce' => Apartment::where('type', 'commerce')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
-            'parking' => Apartment::where('type', 'parking')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
-            'storeroom' => Apartment::where('type', 'storeroom')->where('building_id', $building->id)->filters()->orderBy('order')->paginate(20),
+            'apartments' => Apartment::where('type', 'apartment')
+                ->where('building_id', $building->id)
+                ->filters([
+                    ApartmentActiveFilter::class,
+                    ApartmentAreaFilter::class,
+                    ApartmentDeadlineFilter::class,
+                    ApartmentDiscountFilter::class,
+                    ApartmentEntranceFilter::class,
+                    ApartmentFinishingTypeFilter::class,
+                    ApartmentFloorFilter::class,
+                    ApartmentGroupIdFilter::class,
+                    ApartmentPriceFilter::class,
+                    ApartmentPricePerMeterFilter::class,
+                    ApartmentPromotionalFilter::class,
+                    ApartmentRoomCountFilter::class,
+                    ApartmentStatusFilter::class
+                ])
+                ->orderBy('order')->paginate(20),
+            'commerce' => Apartment::where('type', 'commerce')
+                ->where('building_id', $building->id)
+                ->filters([
+                    ApartmentActiveFilter::class,
+                    ApartmentAreaFilter::class,
+                    ApartmentDeadlineFilter::class,
+                    ApartmentDiscountFilter::class,
+                    ApartmentEntranceFilter::class,
+                    ApartmentFinishingTypeFilter::class,
+                    ApartmentFloorFilter::class,
+                    ApartmentGroupIdFilter::class,
+                    ApartmentPriceFilter::class,
+                    ApartmentPricePerMeterFilter::class,
+                    ApartmentPromotionalFilter::class,
+                    ApartmentRoomCountFilter::class,
+                    ApartmentStatusFilter::class
+                ])
+                ->orderBy('order')->paginate(20),
+            'parking' => Apartment::where('type', 'parking')
+                ->where('building_id', $building->id)
+                ->filters([
+                    ApartmentActiveFilter::class,
+                    ApartmentAreaFilter::class,
+                    ApartmentDeadlineFilter::class,
+                    ApartmentDiscountFilter::class,
+                    ApartmentEntranceFilter::class,
+                    ApartmentFinishingTypeFilter::class,
+                    ApartmentFloorFilter::class,
+                    ApartmentGroupIdFilter::class,
+                    ApartmentPriceFilter::class,
+                    ApartmentPricePerMeterFilter::class,
+                    ApartmentPromotionalFilter::class,
+                    ApartmentRoomCountFilter::class,
+                    ApartmentStatusFilter::class
+                ])
+                ->orderBy('order')->paginate(20),
+            'storeroom' => Apartment::where('type', 'storeroom')
+                ->where('building_id', $building->id)
+                ->filters([
+                    ApartmentActiveFilter::class,
+                    ApartmentAreaFilter::class,
+                    ApartmentDeadlineFilter::class,
+                    ApartmentDiscountFilter::class,
+                    ApartmentEntranceFilter::class,
+                    ApartmentFinishingTypeFilter::class,
+                    ApartmentFloorFilter::class,
+                    ApartmentGroupIdFilter::class,
+                    ApartmentPriceFilter::class,
+                    ApartmentPricePerMeterFilter::class,
+                    ApartmentPromotionalFilter::class,
+                    ApartmentRoomCountFilter::class,
+                    ApartmentStatusFilter::class
+                ])
+                ->orderBy('order')->paginate(20),
             'name' => 'квартиры',
             'type' => 'apartment'
         ];
@@ -301,6 +383,7 @@ class ApartmentListScreen extends Screen
                 ])
             ])
                 ->applyButton('Импортировать'),
+            ApartmentSelection::class,
             Layout::tabs([
                 'Квартиры' => Layout::table('apartments', [
                     TD::make('is_active', '')
