@@ -7,7 +7,6 @@
     use Orchid\Filters\Filter;
     use Orchid\Screen\Field;
     use Orchid\Screen\Fields\Relation;
-    use Orchid\Screen\Fields\Select;
 
     class ApartmentRoomCountFilter extends Filter
     {

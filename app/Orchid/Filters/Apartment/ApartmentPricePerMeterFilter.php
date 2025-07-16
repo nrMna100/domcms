@@ -61,19 +61,12 @@
             $min = Apartment::min('price_per_meter');
             $max = Apartment::max('price_per_meter');
 
-            $value = $this->request->has('price_per_meter')
-                ? $this->request->get('price_per_meter')
-                : [
-                    'min' => $min,
-                    'max' => $max
-                ];
-
             return [
                 NumberRange::make('price_per_meter')
                     ->min($min)
                     ->max($max)
                     ->title($this->name())
-                    ->value($value)
+                    ->value($this->request->get('price_per_meter'))
             ];
         }
 

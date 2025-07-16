@@ -61,19 +61,12 @@
             $min = Apartment::min('price');
             $max = Apartment::max('price');
 
-            $value = $this->request->has('price')
-                ? $this->request->get('price')
-                : [
-                    'min' => $min,
-                    'max' => $max
-                ];
-
             return [
                 NumberRange::make('price')
                     ->min($min)
                     ->max($max)
                     ->title($this->name())
-                    ->value($value)
+                    ->value($this->request->get('price'))
             ];
         }
 

@@ -59,20 +59,10 @@ class ApartmentDeadlineFilter extends Filter
      */
     public function display(): iterable
     {
-        $start = Apartment::min('deadline');
-        $end = Apartment::max('deadline');
-
-        $value = $this->request->has('deadline')
-            ? $this->request->get('deadline')
-            : [
-                'start' => $start,
-                'end' => $end
-            ];
-
         return [
             DateRange::make('deadline')
                 ->title($this->name())
-                ->value($value)
+                ->value($this->request->get('deadline'))
         ];
     }
 

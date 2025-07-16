@@ -61,19 +61,12 @@ class ApartmentAreaFilter extends Filter
         $min = Apartment::min('area');
         $max = Apartment::max('area');
 
-        $value = $this->request->has('area')
-            ? $this->request->get('area')
-            : [
-                'min' => $min,
-                'max' => $max
-            ];
-
         return [
             NumberRange::make('area')
                 ->min($min)
                 ->max($max)
                 ->title($this->name())
-                ->value($value)
+                ->value($this->request->get('area'))
         ];
     }
 

@@ -2,11 +2,9 @@
 
 namespace App\Orchid\Filters\Apartment;
 
-use App\Models\Apartment;
 use Illuminate\Database\Eloquent\Builder;
 use Orchid\Filters\Filter;
 use Orchid\Screen\Field;
-use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
 
 class ApartmentEntranceFilter extends Filter

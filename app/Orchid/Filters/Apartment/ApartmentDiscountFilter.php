@@ -61,19 +61,12 @@ class ApartmentDiscountFilter extends Filter
         $min = Apartment::min('discount');
         $max = Apartment::max('discount');
 
-        $value = $this->request->has('discount')
-            ? $this->request->get('discount')
-            : [
-                'min' => $min,
-                'max' => $max
-            ];
-
         return [
             NumberRange::make('discount')
                 ->min($min)
                 ->max($max)
                 ->title($this->name())
-                ->value($value)
+                ->value($this->request->get('discount'))
         ];
     }
 
