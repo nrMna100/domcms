@@ -39,8 +39,8 @@
          */
         public function run(Builder $builder): Builder
         {
-            $min = isset($this->request->get('price_per_meter')['min']) ? $this->request->get('price_per_meter')['min'] : Apartment::min('price_per_meter');
-            $max = isset($this->request->get('price_per_meter')['max']) ? $this->request->get('price_per_meter')['max'] : Apartment::max('price_per_meter');
+            $min = isset($this->request->get('price_per_meter')['min']) ? (int)$this->request->get('price_per_meter')['min'] : Apartment::min('price_per_meter');
+            $max = isset($this->request->get('price_per_meter')['max']) ? (int)$this->request->get('price_per_meter')['max'] : Apartment::max('price_per_meter');
 
             return $builder
                 ->when($this->request->has('price_per_meter'), function($query) use ($min) {
