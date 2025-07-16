@@ -39,8 +39,8 @@
          */
         public function run(Builder $builder): Builder
         {
-            $min = $this->request->has('price') ? $this->request->get('price')['min'] : 0;
-            $max = $this->request->has('price') ? $this->request->get('price')['max'] : 0;
+            $min = isset($this->request->get('price')['min']) ? $this->request->get('price')['min'] : Apartment::min('price');
+            $max = isset($this->request->get('price')['max']) ? $this->request->get('price')['max'] : Apartment::max('price');
 
             return $builder
                 ->when($this->request->has('price'), function($query) use ($min) {

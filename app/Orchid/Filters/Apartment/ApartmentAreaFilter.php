@@ -39,8 +39,8 @@ class ApartmentAreaFilter extends Filter
      */
     public function run(Builder $builder): Builder
     {
-        $min = $this->request->has('area') ? $this->request->get('area')['min'] : 0;
-        $max = $this->request->has('area') ? $this->request->get('area')['max'] : 0;
+        $min = isset($this->request->get('area')['min']) ? $this->request->get('area')['min'] : Apartment::min('area');
+        $max = isset($this->request->get('area')['max']) ? $this->request->get('area')['max'] : Apartment::max('area');
 
         return $builder
             ->when($this->request->has('area'), function($query) use ($min) {
