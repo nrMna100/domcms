@@ -76,8 +76,8 @@ class ApartmentAreaFilter extends Filter
      */
     public function value(): string
     {
-        $min = $this->request->get('area')['min'] ?? 0;
-        $max = $this->request->get('area')['max'] ?? 0;
+        $min = $this->request->get('area')['min'] ?? Apartment::min('area');
+        $max = $this->request->get('area')['max'] ?? Apartment::max('area');
 
         return $this->name().': от '.$min.'м² до '.$max.'м²';
     }

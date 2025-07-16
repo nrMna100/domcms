@@ -75,8 +75,8 @@
          */
         public function value(): string
         {
-            $min = $this->request->get('price')['min'] ?? 0;
-            $max = $this->request->get('price')['max'] ?? 0;
+            $min = $this->request->get('price')['min'] ?? Apartment::min('price');
+            $max = $this->request->get('price')['max'] ?? Apartment::max('price');
 
             return $this->name().': от '.$min.'% до '.$max.'%';
         }

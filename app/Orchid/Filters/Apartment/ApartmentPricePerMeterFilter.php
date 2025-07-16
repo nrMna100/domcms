@@ -75,8 +75,8 @@
          */
         public function value(): string
         {
-            $min = $this->request->get('price_per_meter')['min'] ?? 0;
-            $max = $this->request->get('price_per_meter')['max'] ?? 0;
+            $min = $this->request->get('price_per_meter')['min'] ?? Apartment::min('price_per_meter');
+            $max = $this->request->get('price_per_meter')['max'] ?? Apartment::max('price_per_meter');
 
             return $this->name().': от '.$min.'% до '.$max.'%';
         }
