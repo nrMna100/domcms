@@ -65,6 +65,7 @@ class ApartmentAreaFilter extends Filter
             NumberRange::make('area')
                 ->min($min)
                 ->max($max)
+                ->step(0.01)
                 ->title($this->name())
                 ->value($this->request->get('area'))
         ];
