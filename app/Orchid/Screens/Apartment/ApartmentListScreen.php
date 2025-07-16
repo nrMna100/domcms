@@ -13,6 +13,7 @@ use App\Orchid\Filters\Apartment\ApartmentEntranceFilter;
 use App\Orchid\Filters\Apartment\ApartmentFinishingTypeFilter;
 use App\Orchid\Filters\Apartment\ApartmentFloorFilter;
 use App\Orchid\Filters\Apartment\ApartmentGroupIdFilter;
+use App\Orchid\Filters\Apartment\ApartmentNumberFilter;
 use App\Orchid\Filters\Apartment\ApartmentPriceFilter;
 use App\Orchid\Filters\Apartment\ApartmentPricePerMeterFilter;
 use App\Orchid\Filters\Apartment\ApartmentPromotionalFilter;
@@ -66,6 +67,7 @@ class ApartmentListScreen extends Screen
                     ApartmentFinishingTypeFilter::class,
                     ApartmentFloorFilter::class,
                     ApartmentGroupIdFilter::class,
+                    ApartmentNumberFilter::class,
                     ApartmentPriceFilter::class,
                     ApartmentPricePerMeterFilter::class,
                     ApartmentPromotionalFilter::class,
@@ -84,6 +86,7 @@ class ApartmentListScreen extends Screen
                     ApartmentFinishingTypeFilter::class,
                     ApartmentFloorFilter::class,
                     ApartmentGroupIdFilter::class,
+                    ApartmentNumberFilter::class,
                     ApartmentPriceFilter::class,
                     ApartmentPricePerMeterFilter::class,
                     ApartmentPromotionalFilter::class,
@@ -102,6 +105,7 @@ class ApartmentListScreen extends Screen
                     ApartmentFinishingTypeFilter::class,
                     ApartmentFloorFilter::class,
                     ApartmentGroupIdFilter::class,
+                    ApartmentNumberFilter::class,
                     ApartmentPriceFilter::class,
                     ApartmentPricePerMeterFilter::class,
                     ApartmentPromotionalFilter::class,
@@ -120,6 +124,7 @@ class ApartmentListScreen extends Screen
                     ApartmentFinishingTypeFilter::class,
                     ApartmentFloorFilter::class,
                     ApartmentGroupIdFilter::class,
+                    ApartmentNumberFilter::class,
                     ApartmentPriceFilter::class,
                     ApartmentPricePerMeterFilter::class,
                     ApartmentPromotionalFilter::class,
@@ -390,7 +395,6 @@ class ApartmentListScreen extends Screen
                         ->usingComponent(Boolean::class)
                         ->width(10),
                     TD::make('name', 'Название')
-                        ->filter(Input::make())
                         ->render(function ($apartment) {
                             $name = $apartment->name;
                             if ($apartment->group_id) {
@@ -403,7 +407,6 @@ class ApartmentListScreen extends Screen
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
-                        ->filter(Input::make()->type('number'))
                         ->sort()
                         ->width(150),
                     TD::make('area', 'Площадь')

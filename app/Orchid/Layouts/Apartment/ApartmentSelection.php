@@ -10,6 +10,7 @@
     use App\Orchid\Filters\Apartment\ApartmentFinishingTypeFilter;
     use App\Orchid\Filters\Apartment\ApartmentFloorFilter;
     use App\Orchid\Filters\Apartment\ApartmentGroupIdFilter;
+    use App\Orchid\Filters\Apartment\ApartmentNumberFilter;
     use App\Orchid\Filters\Apartment\ApartmentPriceFilter;
     use App\Orchid\Filters\Apartment\ApartmentPricePerMeterFilter;
     use App\Orchid\Filters\Apartment\ApartmentPromotionalFilter;
@@ -35,6 +36,7 @@
                 ApartmentFinishingTypeFilter::class,
                 ApartmentFloorFilter::class,
                 ApartmentGroupIdFilter::class,
+                ApartmentNumberFilter::class,
                 ApartmentPriceFilter::class,
                 ApartmentPricePerMeterFilter::class,
                 ApartmentPromotionalFilter::class,
