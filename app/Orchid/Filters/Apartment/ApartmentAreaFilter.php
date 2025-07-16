@@ -44,10 +44,10 @@ class ApartmentAreaFilter extends Filter
 
         return $builder
             ->when($this->request->has('area'), function($query) use ($min) {
-                $query->where('area', '>=', $min);
+                $query->whereRaw('ROUND(area, 2) >=' . $min);
             })
             ->when($this->request->has('area'), function($query) use ($max) {
-                $query->where('area', '<=', $max);
+                $query->whereRaw('ROUND(area, 2) <=' . $max);
             });
     }
 
