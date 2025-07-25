@@ -8,7 +8,7 @@
 
         <!-- Styles / Scripts -->
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/scss/app.scss', 'resources/js/app.js'])
+            @vite(['resources/css/app.scss', 'resources/js/app.js'])
         @endif
         <style>
             @import url('https://fonts.googleapis.com/css?family=Poiret+One|Source+Sans+Pro');

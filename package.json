@@ -2,20 +2,33 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "build": "vite build"
     },
     "devDependencies": {
-        "autoprefixer": "^10.4.20",
-        "axios": "^1.7.4",
+        "axios": "^1.8.4",
         "concurrently": "^9.0.1",
-        "laravel-vite-plugin": "^1.0",
-        "postcss": "^8.4.47",
+        "laravel-vite-plugin": "^1.3.0",
         "sass-embedded": "^1.80.6",
-        "tailwindcss": "^3.4.13",
-        "vite": "^5.0"
+        "vite": "^6.3.5"
     },
     "dependencies": {
-        "@fancyapps/ui": "github:fancyapps/ui"
+        "@fancyapps/ui": "github:fancyapps/ui",
+        "@inertiajs/vue3": "^2.0.17",
+        "@vitejs/plugin-vue": "^5.2.4",
+        "@vueuse/core": "^13.3.0",
+        "bootstrap": "^5.3.6",
+        "maska": "^3.1.1",
+        "pdf-vue3": "^1.0.12",
+        "prettier": "^3.5.3",
+        "quill-toggle-fullscreen-button": "^0.1.3",
+        "sass": "^1.89.1",
+        "swiper": "^11.2.10",
+        "vue": "^3.5.16",
+        "vue-collapsed": "^1.3.4",
+        "vue-loader": "^17.4.2",
+        "vue-router": "^4.5.1",
+        "vue-slider-component": "^4.1.0-beta.7",
+        "vue-yandex-maps": "^2.1.9"
     }
 }

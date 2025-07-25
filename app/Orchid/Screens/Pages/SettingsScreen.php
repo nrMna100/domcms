@@ -1,0 +1,307 @@
+<?php
+
+namespace App\Orchid\Screens\Pages;
+
+use Orchid\Screen\Action;
+use Orchid\Screen\Fields\Attach;
+use Orchid\Screen\Fields\Group;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Quill;
+use Orchid\Screen\Screen;
+use Orchid\Support\Facades\Layout;
+
+class SettingsScreen extends Screen
+{
+    /**
+     * Fetch data to be displayed on the screen.
+     *
+     * @return array
+     */
+    public function query(): iterable
+    {
+        return [];
+    }
+
+    /**
+     * The name of the screen displayed in the header.
+     *
+     * @return string|null
+     */
+    public function name(): ?string
+    {
+        return 'Настройки';
+    }
+
+    /**
+     * The screen's action buttons.
+     *
+     * @return Action[]
+     */
+    public function commandBar(): iterable
+    {
+        return [];
+    }
+
+    /**
+     * The screen's layout elements.
+     *
+     * @return Layout[]|string[]
+     */
+    public function layout(): iterable
+    {
+        return [
+            Layout::block([
+                Layout::rows([
+                    Input::make('header_height')
+                        ->help('Высота в px. Минимум 70, максимум 200')
+                        ->min(70)
+                        ->max(200)
+                        ->placeholder(70)
+                        ->title('Высота')
+                        ->type('number'),
+                    Group::make([
+                        Attach::make('header_logo')
+                            ->title('Логотип'),
+                        Input::make('header_logo_max_width')
+                            ->help('Ширина в px. Минимум 20, максимум 200')
+                            ->min(20)
+                            ->max(200)
+                            ->placeholder(20)
+                            ->title('Максимальная ширина')
+                            ->type('number'),
+                        Input::make('header_logo_max_height')
+                            ->help('Высота в px. Минимум 20, максимум 200')
+                            ->min(20)
+                            ->max(200)
+                            ->placeholder(20)
+                            ->title('Максимальная высота')
+                            ->type('number'),
+                    ])->widthColumns('180px 1fr 1fr'),
+                    Group::make([
+                        Attach::make('favicon_512')
+                            ->title('Фавикон (512*512)'),
+                        Attach::make('favicon_192')
+                            ->title('Фавикон (192*192)'),
+                        Attach::make('favicon_180')
+                            ->title('Фавикон (180*180)'),
+                        Attach::make('favicon_32')
+                            ->title('Фавикон (32*32)')
+                    ])
+                ])
+            ])->title('Шапка'),
+            Layout::block([
+                Layout::rows([
+                    Group::make([
+                        Input::make('sale_department_label')
+                            ->placeholder('Офис продаж')
+                            ->title('Лейбл'),
+                        Input::make('sale_department_address')
+                            ->placeholder('Москва, Красная площадь, 1')
+                            ->title('Адрес офиса продаж')
+                    ]),
+                    Group::make([
+                        Input::make('work_hours_label')
+                            ->placeholder('График работы')
+                            ->title('Лейбл'),
+                        Quill::make('work_hours_text')
+                            ->height('100px')
+                            ->placeholder("Будни: с 10:00 до 20:00\nВыходные: с 11:00 до 17:00")
+                            ->title('График работы')
+                            ->toolbar(['text'])
+                    ])
+                ])
+            ])->title('Общие данные'),
+            Layout::block([
+                Layout::rows([
+                    Group::make([
+                        Input::make('phone_label')
+                            ->placeholder('Телефон')
+                            ->title('Лейбл'),
+                        Input::make('phone')
+                            ->placeholder('+7 (000) 000-00-00')
+                            ->title('Телефон (основной)'),
+                    ]),
+                    Group::make([
+                        Input::make('phone_second_label')
+                            ->placeholder('Телефон')
+                            ->title('Лейбл'),
+                        Input::make('phone_second')
+                            ->placeholder('+7 (000) 000-00-00')
+                            ->title('Телефон (дополнительный)'),
+                    ]),
+                    Group::make([
+                        Attach::make('phone_icon')
+                            ->title('Иконка'),
+                        Input::make('phone_icon_color')
+                            ->type('color')
+                            ->title('Цвет иконки'),
+                    ]),
+                    Group::make([
+                        Input::make('email_label')
+                            ->placeholder('E-mail')
+                            ->title('Лейбл'),
+                        Input::make('email')
+                            ->placeholder('login@mail.ru')
+                            ->title('E-mail')
+                            ->type('email'),
+                    ]),
+                    Group::make([
+                        Attach::make('email_icon')
+                            ->title('Иконка'),
+                        Input::make('email_icon_color')
+                            ->type('color')
+                            ->title('Цвет иконки'),
+                    ]),
+                ])
+            ])->title('Контакты'),
+            Layout::block([
+                Layout::rows([
+                    Group::make([
+                        Attach::make('whatsapp_icon')
+                            ->title('WhatsApp иконка'),
+                        Input::make('whatsapp_link')
+                            ->title('WhatsApp ссылка')
+                            ->type('url'),
+                        Input::make('whatsapp_icon_color')
+                            ->title('Цвет иконки')
+                            ->type('color'),
+                    ])->widthColumns('180px 1fr 1fr'),
+                    Group::make([
+                        Attach::make('telegram_icon')
+                            ->title('Telegram иконка'),
+                        Input::make('telegram_link')
+                            ->title('Telegram ссылка')
+                            ->type('url'),
+                        Input::make('telegram_icon_color')
+                            ->title('Цвет иконки')
+                            ->type('color'),
+                    ])->widthColumns('180px 1fr 1fr')
+                ])
+            ])->title('Социальные сети'),
+            Layout::block([
+                Layout::rows([
+                    Quill::make('cookie_text')
+                        ->title('Текст об использовании Cookie на сайте')
+                        ->toolbar(['text', 'color', 'list', 'format']),
+                    Group::make([
+                        Input::make('cookie_button_label')
+                            ->title('Лейбл кнопки "Принять"'),
+                        Input::make('cookie_border_color')
+                            ->title('Цвет рамки блока')
+                            ->type('color'),
+                    ]),
+                    Group::make([
+                        Input::make('cookie_button_label_color')
+                            ->title('Цвет текст кнопки (Default)')
+                            ->type('color'),
+                        Input::make('cookie_button_bg_color')
+                            ->title('Цвет фона кнопки')
+                            ->type('color')
+                    ]),
+                    Group::make([
+                        Input::make('cookie_button_border_color')
+                            ->title('Цвет рамки')
+                            ->type('color'),
+                        Input::make('cookie_button_icon_fill')
+                            ->title('Цвет фона иконки')
+                            ->type('color'),
+                        Input::make('cookie_button_icon_stroke')
+                            ->title('Цвет рамки иконки')
+                            ->type('color')
+                    ]),
+                    Group::make([
+                        Input::make('cookie_button_hover_label_color')
+                            ->title('Цвет текст кнопки (Hover)')
+                            ->type('color'),
+                        Input::make('cookie_button_hover_bg_color')
+                            ->title('Цвет фона кнопки')
+                            ->type('color')
+                    ]),
+                    Group::make([
+                        Input::make('cookie_button_hover_border_color')
+                            ->title('Цвет рамки')
+                            ->type('color'),
+                        Input::make('cookie_button_hover_icon_fill')
+                            ->title('Цвет фона иконки')
+                            ->type('color'),
+                        Input::make('cookie_button_hover_icon_stroke')
+                            ->title('Цвет рамки иконки')
+                            ->type('color')
+                    ]),
+                ])
+            ])->title('Cookie'),
+            Layout::block([
+                Layout::rows([
+                    Quill::make('footer_description')
+                        ->height('100px')
+                        ->title('Описание')
+                        ->toolbar(['text', 'color', 'list', 'format']),
+                    Input::make('footer_bg_color')
+                        ->title('Цвет фона')
+                        ->type('color'),
+                    Input::make('copyright_text')
+                        ->placeholder('ООО "Ваша компания" @ Все права защищены')
+                        ->title('Текст копирайта'),
+                    Input::make('policy_link_text')
+                        ->placeholder('Я принимаю')
+                        ->title('Политика конфиденциальности'),
+                    Input::make('agreement_text')
+                        ->placeholder('Я принимаю')
+                        ->title('Текст согласия на обработку персональных данных'),
+                    Input::make('agreement_link_text')
+                        ->placeholder('политику конфиденциальности и даю согласие на обработку персональных данных')
+                        ->title('Текст ссылки'),
+                ])
+            ])->title('Подвал'),
+            Layout::block([
+                Layout::rows([
+                    Input::make('leadgets')
+                        ->title('ID проекта в LeadGets'),
+                    Group::make([
+                        Input::make('yandex_counter')
+                            ->title('Номер счётчика в Яндекс.Метрике'),
+                        Input::make('yandex_default_goal')
+                            ->title('ID стандартной цели'),
+                    ]),
+                    Input::make('yandex_map_api_key')
+                        ->title('API ключ для Яндекс.Карты'),
+                ])
+            ])->title('Интеграции'),
+            Layout::block([
+                Layout::rows([
+                    Group::make([
+                        Input::make('input_name_placeholder')
+                            ->placeholder('Ваше имя')
+                            ->title('Плейсхолдер поля с именем'),
+                        Input::make('input_phone_placeholder')
+                            ->placeholder('Ваш телефон')
+                            ->title('Плейсхолдер поля с телефоном'),
+                        Input::make('input_email_placeholder')
+                            ->placeholder('Ваш E-mail')
+                            ->title('Плейсхолдер поля с E-mail')
+                    ]),
+                    Group::make([
+                        Input::make('form_success_title')
+                            ->placeholder('Спасибо за заявку')
+                            ->title('Успешная отправка (заголовок)'),
+                        Input::make('form_success_text')
+                            ->placeholder('Наш менеджер свяжется с вами в ближайшее время')
+                            ->title('Успешная отправка (текст)'),
+                    ])
+                ])
+            ])->title('Настройки форм'),
+            Layout::block([
+                Layout::rows([
+                    Quill::make('error_404_text')
+                        ->height('120px')
+                        ->placeholder("Страница, которую вы ищете, не существует либо устарела.\nВы можете перейти на главную страницу")
+                        ->title('Текст')
+                        ->toolbar(['text', 'color', 'list', 'format']),
+                    Input::make('error_404_link_text')
+                        ->placeholder('Вернуться на главную')
+                        ->title('Текст ссылки')
+                ])
+            ])->title('404')
+        ];
+    }
+}
