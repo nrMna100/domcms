@@ -7,8 +7,10 @@ use App\Orchid\Screens\Apartment\ApartmentEditScreen;
 use App\Orchid\Screens\Apartment\ApartmentListScreen;
 use App\Orchid\Screens\Building\BuildingListScreen;
 use App\Orchid\Screens\Label\LabelListScreen;
+use App\Orchid\Screens\Pages\MainScreen;
+    use App\Orchid\Screens\Pages\SettingsScreen;
     use App\Orchid\Screens\ResidentialComplex\ResidentialComplexConfigScreen;
-    use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
+use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
 use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
 use App\Orchid\Screens\Tag\TagListScreen;
@@ -28,6 +30,18 @@ use Tabuna\Breadcrumbs\Trail;
 | contains the need "dashboard" middleware group. Now create something great!
 |
 */
+
+// Pages -> Main
+Route::screen('/pages/main', MainScreen::class)
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Главная', route('platform.pages.main')))
+    ->name('platform.pages.main');
+
+// Pages -> Settings
+Route::screen('/pages/settings', SettingsScreen::class)
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Настройки', route('platform.pages.settings')))
+    ->name('platform.pages.settings');
 
 // Apartment edit
 Route::screen('/residential_complexes/{residential_complex}/buildings/{building}/apartments/{apartment}/edit', ApartmentEditScreen::class)

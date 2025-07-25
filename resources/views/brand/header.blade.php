@@ -4,8 +4,8 @@
         id="icon"
         rel="icon"
     >
-    @vite(['resources/scss/app.scss'])
-    @vite(['resources/js/app.js'])
+    @vite(['resources/css/admin.scss'])
+    @vite(['resources/js/admin.js'])
 @endpush
 
 <p class="h2 n-m font-thin v-center">

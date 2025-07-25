@@ -1,5 +1,17 @@
 @use "./modules/copy-to-clipboard";
 
+.attach-file-uploader {
+    min-width: 200px;
+}
+[data-target="attach.preview"] > .pip {
+    min-width: 200px;
+}
+
+.mb-3.rounded.shadow-sm.overflow-hidden {
+    background-color: white;
+}
+
+
 input {
     &.form-control {
         max-width: 100%;
@@ -18,9 +30,9 @@ form {
     text-shadow: none;
 }
 .badge {
-  &.bg-light {
-      color: black;
-  }
+    &.bg-light {
+        color: black;
+    }
 }
 .bootstrap-tagsinput,
 .chosen-choices,

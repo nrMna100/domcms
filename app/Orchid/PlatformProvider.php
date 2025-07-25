@@ -34,16 +34,25 @@ class PlatformProvider extends OrchidServiceProvider
     public function menu(): array
     {
         return [
+            Menu::make('Список страниц')
+                ->icon('files-alt')
+                ->list([
+                    Menu::make('Главная')
+                        ->route('platform.pages.main')
+                ])
+                ->title('Navigation'),
             Menu::make('Список ЖК')
                 ->icon('buildings')
-                ->title('Navigation')
                 ->route(config('platform.index')),
             Menu::make('Список лейблов')
                 ->icon('bookmarks')
                 ->route('platform.label.list'),
             Menu::make('Список тегов')
                 ->icon('tags')
-                ->route('platform.tag.list')
+                ->route('platform.tag.list'),
+            Menu::make('Настройки')
+                ->icon('gear')
+                ->route('platform.pages.settings')
                 ->divider(),
 
             Menu::make(__('Users'))
