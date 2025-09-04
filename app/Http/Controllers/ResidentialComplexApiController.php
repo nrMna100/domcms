@@ -11,7 +11,7 @@
     use Illuminate\Support\Facades\Cache;
     use Illuminate\Support\Facades\Log;
 
-    class ResidentialComplexController
+    class ResidentialComplexApiController
 	{
         public function get(Request $request): JsonResponse
         {

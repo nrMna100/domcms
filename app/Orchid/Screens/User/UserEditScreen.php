@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Orchid\Screens\User;
 
-use App\Models\ResidentialComplex;
 use App\Models\UserResidentialComplex;
 use App\Orchid\Layouts\Role\RolePermissionLayout;
 use App\Orchid\Layouts\User\UserEditLayout;
 use App\Orchid\Layouts\User\UserPasswordLayout;
 use App\Orchid\Layouts\User\UserResidentialComplexLayout;
 use App\Orchid\Layouts\User\UserRoleLayout;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -39,12 +40,10 @@ class UserEditScreen extends Screen
     public function query(User $user): iterable
     {
         $user->load(['roles']);
-        $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)->pluck('residential_complex_id')->toArray();
 
         return [
             'user'       => $user,
             'permission' => $user->getStatusPermission(),
-            'residential_complex' => ResidentialComplex::whereIn('id', $residential_complex_ids)->get(),
         ];
     }
 
@@ -115,17 +114,6 @@ class UserEditScreen extends Screen
                         ->method('save')
                 ),
 
-            Layout::block(UserResidentialComplexLayout::class)
-                ->title(__('Residential Complex Management'))
-                ->description('Список ЖК, которыми может управлять данный пользователь')
-                ->commands(
-                    Button::make(__('Save'))
-                        ->type(Color::BASIC)
-                        ->icon('bs.check-circle')
-                        ->canSee($this->user->exists)
-                        ->method('save')
-                ),
-
             Layout::block(UserPasswordLayout::class)
                 ->title(__('Password'))
                 ->description(__('Ensure your account is using a long, random password to stay secure.'))
@@ -163,9 +151,11 @@ class UserEditScreen extends Screen
     }
 
     /**
-     * @return \Illuminate\Http\RedirectResponse
+     * @param User $user
+     * @param Request $request
+     * @return RedirectResponse
      */
-    public function save(User $user, Request $request)
+    public function save(User $user, Request $request): RedirectResponse
     {
         $request->validate([
             'user.email' => [
@@ -190,27 +180,17 @@ class UserEditScreen extends Screen
 
         $user->replaceRoles($request->input('user.roles'));
 
-        UserResidentialComplex::where('user_id', $user->id)->get()->each->delete();
-        if ($request->get('residential_complex')) {
-            foreach ($request->get('residential_complex') as $residential_complex) {
-                UserResidentialComplex::Create([
-                    'user_id' => $user->id,
-                    'residential_complex_id' => $residential_complex,
-                ]);
-            }
-        }
-
         Toast::info(__('User was saved.'));
 
         return redirect()->route('platform.systems.users');
     }
 
     /**
-     * @throws \Exception
-     *
-     * @return \Illuminate\Http\RedirectResponse
+     * @param User $user
+     * @return RedirectResponse
+     * @throws Exception
      */
-    public function remove(User $user)
+    public function remove(User $user): RedirectResponse
     {
         $user->delete();
 
@@ -220,9 +200,10 @@ class UserEditScreen extends Screen
     }
 
     /**
-     * @return \Illuminate\Http\RedirectResponse
+     * @param User $user
+     * @return RedirectResponse
      */
-    public function loginAs(User $user)
+    public function loginAs(User $user): RedirectResponse
     {
         Impersonation::loginAs($user);
 

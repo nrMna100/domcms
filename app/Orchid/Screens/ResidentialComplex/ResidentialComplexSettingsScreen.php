@@ -3,17 +3,16 @@
 namespace App\Orchid\Screens\ResidentialComplex;
 
 use App\Models\ResidentialComplex;
-use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
-use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
-class ResidentialComplexConfigScreen extends Screen
+class ResidentialComplexSettingsScreen extends Screen
 {
     public $residential_complex;
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -22,8 +21,7 @@ class ResidentialComplexConfigScreen extends Screen
     public function query(ResidentialComplex $residential_complex): iterable
     {
         return [
-            'config' => $residential_complex->config()->first(),
-            'residential_complex' => $residential_complex
+            'residential_complex' => $residential_complex,
         ];
     }
 
@@ -34,7 +32,7 @@ class ResidentialComplexConfigScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Настройки';
+        return 'Настройки ' . $this->residential_complex->name;
     }
 
     /**
@@ -45,9 +43,7 @@ class ResidentialComplexConfigScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Button::make('Сохранить')
-                ->icon('save')
-                ->method('save'),
+            Button::make('Сохранить')->icon('save')
         ];
     }
 
@@ -59,22 +55,14 @@ class ResidentialComplexConfigScreen extends Screen
     public function layout(): iterable
     {
         return [
-            Layout::split([
+            Layout::block(
                 Layout::rows([
                     Input::make('config.price_prefix')
                         ->title('Текст до цены'),
                     Input::make('config.price_postfix')
                         ->title('Текст после цены')
                 ])
-            ])->ratio('50/50')
+            )->title('Общие')
         ];
-    }
-
-    public function save(Request $request): void
-    {
-        $config = $this->residential_complex->config()->firstOrNew();
-        $config->fill($request->get('config'))->save();
-
-        Alert::success('Настройки ЖК успешно обновлены');
     }
 }

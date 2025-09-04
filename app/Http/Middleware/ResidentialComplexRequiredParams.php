@@ -19,7 +19,7 @@
          */
         public function handle(Request $request, Closure $next): Response|RedirectResponse|JsonResponse
         {
-            if ( $request->get('id')) {
+            if ( $request->get('id') ) {
                 return $next($request);
             } else {
                 return response()->json([

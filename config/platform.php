@@ -99,7 +99,7 @@ return [
      |
      */
 
-    'index' => 'platform.residential_complex.list',
+    'index' => 'catalog.residential_complex.list',
 
     /*
      |--------------------------------------------------------------------------

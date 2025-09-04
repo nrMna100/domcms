@@ -3,12 +3,8 @@
 namespace App\Orchid\Screens\ResidentialComplex;
 
 use App\Models\ResidentialComplex;
-use App\Models\User;
-use App\Models\UserResidentialComplex;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Orchid\Screen\Action;
-use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Input;
@@ -26,17 +22,8 @@ class ResidentialComplexListScreen extends Screen
      */
     public function query(): iterable
     {
-        $user = User::find(Auth::id());
-        $is_admin = $user->hasAccess('platform.access.admin');
-        if (!$is_admin) {
-            $residential_complex_ids = UserResidentialComplex::where('user_id', Auth::id())->pluck('residential_complex_id')->toArray();
-            $residential_complexes = ResidentialComplex::whereIn('id', $residential_complex_ids)->sorted()->get();
-        } else {
-            $residential_complexes = ResidentialComplex::sorted()->get();
-        }
-
         return [
-            'residential_complexes' => $residential_complexes
+            'residential_complexes' => ResidentialComplex::get()
         ];
     }
 
@@ -95,7 +82,7 @@ class ResidentialComplexListScreen extends Screen
                     ->render(function ($residential_complex) {
                         return Link::make($residential_complex->name . ' (' . $residential_complex->buildings()->count() . ' д.)')
                             ->icon('box-arrow-in-right')
-                            ->route('platform.building.list', $residential_complex->id)
+                            ->route('catalog.building.list', $residential_complex->id)
                             ->style('text-decoration: none');
                     }),
                 Sight::make('')
@@ -127,13 +114,6 @@ class ResidentialComplexListScreen extends Screen
             'name' => $request->get('name'),
             'order' => $request->get('order'),
             'external_id' => $request->get('external_id'),
-        ])->save();
-
-        $user_residential_complex = UserResidentialComplex::where('user_id', Auth::id())
-            ->where('residential_complex_id', $complex->id)->firstOrNew();
-        $user_residential_complex->fill([
-            'residential_complex_id' => $complex->id,
-            'user_id' => Auth::id(),
         ])->save();
 
         $message = $request->has('id') ? $request->get('name') . ' успешно обновлён' : $request->get('name') . ' успешно добавлен';

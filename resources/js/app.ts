@@ -3,7 +3,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { createYmapsOptions, initYmaps, YandexMap } from "vue-yandex-maps";
 
 createInertiaApp({
-    title: (title) => `${title} - Ecocups`,
+    title: (title) => `${title}`,
     progress: {
         delay: 250,
         color: '#052d2a',

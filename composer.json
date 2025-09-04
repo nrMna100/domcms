@@ -10,7 +10,7 @@
         "intervention/image": "^3.11.3",
         "laravel/framework": "^11.45.1",
         "laravel/horizon": "^5.33.1",
-        "laravel/sanctum": "^4.1.2",
+        "laravel/sanctum": "^4.2.0",
         "laravel/tinker": "^2.10.1",
         "orchid/platform": "^14.52.3",
         "phpoffice/phpspreadsheet": "^3.9.2",
