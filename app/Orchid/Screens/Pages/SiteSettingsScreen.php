@@ -3,6 +3,7 @@
 namespace App\Orchid\Screens\Pages;
 
 use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Attach;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
@@ -10,7 +11,7 @@ use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Screen;
 use Orchid\Support\Facades\Layout;
 
-class SettingsScreen extends Screen
+class SiteSettingsScreen extends Screen
 {
     /**
      * Fetch data to be displayed on the screen.
@@ -32,6 +33,11 @@ class SettingsScreen extends Screen
         return 'Настройки';
     }
 
+    public function permission(): ?iterable
+    {
+        return ['platform.access.admin', 'site.settings'];
+    }
+
     /**
      * The screen's action buttons.
      *
@@ -39,7 +45,11 @@ class SettingsScreen extends Screen
      */
     public function commandBar(): iterable
     {
-        return [];
+        return [
+            Button::make('Сохранить')
+                ->canSee(auth()->user()->hasAnyAccess(['platform.access.admin', 'site.settings']))
+                ->icon('save'),
+        ];
     }
 
     /**

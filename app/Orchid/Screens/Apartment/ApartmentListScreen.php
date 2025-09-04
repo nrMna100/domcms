@@ -403,7 +403,7 @@ class ApartmentListScreen extends Screen
                             }
                             return Link::make($name)
                                 ->icon('box-arrow-in-right')
-                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -444,7 +444,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -459,7 +459,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -474,7 +474,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('platform.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()

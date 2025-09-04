@@ -53,7 +53,7 @@ class BuildingListScreen extends Screen
         return [
             Link::make('Настройки')
                 ->icon('gear')
-                ->route('platform.residential_complex.config', $this->residential_complex),
+                ->route('catalog.residential_complex.settings', $this->residential_complex),
             ModalToggle::make('Добавить')
                 ->icon('plus-square')
                 ->method('addOrEditBuilding')
@@ -91,7 +91,7 @@ class BuildingListScreen extends Screen
                     ->render(function ($building) {
                         return Link::make('Дом №' . $building->number . ' (' . $building->apartments()->count() . ' кв.)')
                             ->icon('box-arrow-in-right')
-                            ->route('platform.apartment.list', [$this->residential_complex->id, $building->id])
+                            ->route('catalog.apartment.list', [$this->residential_complex->id, $building->id])
                             ->style('text-decoration: none');
                     }),
                 Sight::make('actions')

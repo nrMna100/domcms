@@ -38,21 +38,26 @@ class PlatformProvider extends OrchidServiceProvider
                 ->icon('files-alt')
                 ->list([
                     Menu::make('Главная')
-                        ->route('platform.pages.main')
+                        ->permission(['platform.access.admin', 'site.view'])
+                        ->route('site.pages.main')
                 ])
-                ->title('Navigation'),
-            Menu::make('Список ЖК')
-                ->icon('buildings')
-                ->route(config('platform.index')),
-            Menu::make('Список лейблов')
-                ->icon('bookmarks')
-                ->route('platform.label.list'),
-            Menu::make('Список тегов')
-                ->icon('tags')
-                ->route('platform.tag.list'),
+                ->title('Сайт'),
             Menu::make('Настройки')
                 ->icon('gear')
-                ->route('platform.pages.settings')
+                ->route('site.pages.settings')
+                ->permission(['platform.access.admin', 'site.settings'])
+                ->divider(),
+
+            Menu::make('Список ЖК')
+                ->icon('buildings')
+                ->route(config('platform.index'))
+                ->title('Цифровой каталог'),
+            Menu::make('Список лейблов')
+                ->icon('bookmarks')
+                ->route('catalog.label.list'),
+            Menu::make('Список тегов')
+                ->icon('tags')
+                ->route('catalog.tag.list')
                 ->divider(),
 
             Menu::make(__('Users'))
@@ -78,6 +83,14 @@ class PlatformProvider extends OrchidServiceProvider
         return [
             ItemPermission::group(__('Access control'))
                 ->addPermission('platform.access.admin', __('Admin')),
+            ItemPermission::group('Сайт')
+                ->addPermission('site.settings', 'Настройки')
+                ->addPermission('site.edit', 'Редактирование')
+                ->addPermission('site.view', 'Просмотр'),
+            ItemPermission::group('Цифровой каталог')
+                ->addPermission('site.settings', 'Настройки')
+                ->addPermission('site.edit', 'Редактирование')
+                ->addPermission('site.view', 'Просмотр'),
             ItemPermission::group(__('System'))
                 ->addPermission('platform.systems.roles', __('Roles'))
                 ->addPermission('platform.systems.users', __('Users')),

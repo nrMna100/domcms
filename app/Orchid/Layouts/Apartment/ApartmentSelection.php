@@ -21,10 +21,11 @@
 
     class ApartmentSelection extends Selection
 	{
+        public $template = self::TEMPLATE_LINE;
+
         /**
          * @return Filter[]
          */
-
         public function filters(): iterable
         {
             return [

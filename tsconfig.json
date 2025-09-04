@@ -1,0 +1,33 @@
+{
+    "compilerOptions": {
+        "allowJs":true,
+        "baseUrl": ".",
+        "esModuleInterop":true,
+        "forceConsistentCasingInFileNames":true,
+        "jsx":"preserve",
+        "isolatedModules":true,
+        "module":"ESNext",
+        "moduleResolution":"Node",
+        "noEmit":true,
+        "skipLibCheck":true,
+        "strict":true,
+        "target":"esnext",
+        "types": ["vite/client"],
+        "paths": {
+            "@/*": [
+                "resources/js/src/*"
+            ]
+        },
+        "typeRoots": [
+            "./node_modules/@types",
+            "./node_modules/@yandex/ymaps3-types"
+        ]
+    },
+    "include":[
+        "resources/js/**/*.ts",
+        "resources/js/**/*.d.ts",
+        "resources/js/**/*.vue",
+        "auto-imports.d.ts",
+        "components.d.ts",
+    ]
+}
