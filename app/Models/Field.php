@@ -15,6 +15,8 @@ class Field extends Model
         'text_value',
         'model',
         'field_id',
+        'model_id',
+        'page'
     ];
 
     protected $casts = [

@@ -22,6 +22,8 @@ return new class extends Migration
             $table->text('text_value')->nullable();
             $table->string('model')->nullable();
             $table->foreignId('field_id')->nullable()->constrained('fields')->onDelete('cascade');
+            $table->unsignedBigInteger('model_id')->nullable();
+            $table->string('page')->nullable();
         });
     }
 
