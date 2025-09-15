@@ -21,7 +21,7 @@ class ShareCommonData
      */
     public function handle($request, Closure $next): Response
     {
-        $fields = Field::where('parent', 'page_settings')->get();
+        $fields = Field::where('page', 'page_settings')->get();
         $settings = Settings::query();
         $headerData = $footerData = [];
 
