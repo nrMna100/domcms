@@ -6,7 +6,6 @@ declare(strict_types=1);
     use App\Orchid\Screens\Apartment\ApartmentListScreen;
     use App\Orchid\Screens\Building\BuildingListScreen;
     use App\Orchid\Screens\Label\LabelListScreen;
-    use App\Orchid\Screens\Pages\MainScreen;
     use App\Orchid\Screens\Pages\SiteSettingsScreen;
     use App\Orchid\Screens\ResidentialComplex\ResidentialComplexConfigScreen;
     use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
@@ -32,16 +31,100 @@ declare(strict_types=1);
     */
 
 // Site -> Pages -> Main
-Route::screen('/pages/main', MainScreen::class)
+Route::screen('/pages/main', App\Orchid\Screens\Pages\MainScreen::class)
     ->breadcrumbs(fn (Trail $trail) => $trail
         ->push('Главная', route('site.pages.main')))
-    ->name('site.pages.main');
+        ->name('site.pages.main');
+
+// Site -> Pages -> Main -> Main
+Route::screen('/pages/main/main', App\Orchid\Screens\Pages\Main\MainScreen::class)
+    ->name('site.pages.main.main')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Главный экран', route('site.pages.main.main')));
+
+// Site -> Pages -> Main -> About project
+Route::screen('/pages/main/about_project', App\Orchid\Screens\Pages\Main\AboutProjectScreen::class)
+    ->name('site.pages.main.about_project')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('О проекте', route('site.pages.main.about_project')));
+
+// Site -> Pages -> Main -> Apartments
+Route::screen('/pages/main/apartments', App\Orchid\Screens\Pages\Main\ApartmentsScreen::class)
+    ->name('site.pages.main.apartments')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Квартиры', route('site.pages.main.apartments')));
+
+// Site -> Pages -> Main -> Gallery
+Route::screen('/pages/main/gallery', App\Orchid\Screens\Pages\Main\GalleryScreen::class)
+    ->name('site.pages.main.gallery')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Галерея', route('site.pages.main.gallery')));
+
+// Site -> Pages -> Main -> Infrastructure
+Route::screen('/pages/main/infrastructure', App\Orchid\Screens\Pages\Main\InfrastructureScreen::class)
+    ->name('site.pages.main.infrastructure')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Инфраструктура', route('site.pages.main.infrastructure')));
+
+// Site -> Pages -> Main -> Payment types
+Route::screen('/pages/main/payment_types', App\Orchid\Screens\Pages\Main\PaymentTypesScreen::class)
+    ->name('site.pages.main.payment_types')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Способы покупки', route('site.pages.main.payment_types')));
+
+// Site -> Pages -> Main -> Banks
+Route::screen('/pages/main/banks', App\Orchid\Screens\Pages\Main\BanksScreen::class)
+    ->name('site.pages.main.banks')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Банки партнеры', route('site.pages.main.banks')));
+
+// Site -> Pages -> Main -> Non residential
+Route::screen('/pages/main/non_residential', App\Orchid\Screens\Pages\Main\NonResidentialScreen::class)
+    ->name('site.pages.main.non_residential')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Нежилые помещения', route('site.pages.main.non_residential')));
+
+// Site -> Pages -> Main -> Building steps
+Route::screen('/pages/main/building_steps', App\Orchid\Screens\Pages\Main\BuildingStepsScreen::class)
+    ->name('site.pages.main.building_steps')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Ход строительства', route('site.pages.main.building_steps')));
+
+// Site -> Pages -> Main -> About developer
+Route::screen('/pages/main/about_developer', App\Orchid\Screens\Pages\Main\AboutDeveloperScreen::class)
+    ->name('site.pages.main.about_developer')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('О застройщике', route('site.pages.main.about_developer')));
+
+// Site -> Pages -> Main -> Contacts
+Route::screen('/pages/main/contacts', App\Orchid\Screens\Pages\Main\ContactsScreen::class)
+    ->name('site.pages.main.contacts')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Контакты', route('site.pages.main.contacts')));
+
+// Site -> Pages -> Main -> Form
+Route::screen('/pages/main/form', App\Orchid\Screens\Pages\Main\FormScreen::class)
+    ->name('site.pages.main.form')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->parent('site.pages.main')
+        ->push('Полноразмерная форма', route('site.pages.main.form')));
 
 // Site -> Pages -> Settings
 Route::screen('/pages/settings', SiteSettingsScreen::class)
     ->breadcrumbs(fn (Trail $trail) => $trail
         ->push('Настройки', route('site.pages.settings')))
-    ->name('site.pages.settings');
+        ->name('site.pages.settings');
 
 
 // Catalog -> Residential complex -> Building -> Apartment -> edit

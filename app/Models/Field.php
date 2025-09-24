@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Orchid\Platform\Concerns\Sortable;
+use Orchid\Screen\AsSource;
 
 class Field extends Model
 {
+	use AsSource, Sortable;
+
     protected $fillable = [
         'name',
         'bool_value',
@@ -16,7 +20,8 @@ class Field extends Model
         'model',
         'field_id',
         'model_id',
-        'page'
+        'page',
+        'order'
     ];
 
     protected $casts = [
