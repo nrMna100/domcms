@@ -1,0 +1,23 @@
+@use '../abstracts' as *;
+
+.section {
+  &__content {
+    @include ui-section-title-offset;
+  }
+
+  &__title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--color {
+      &--black {
+        @include ui-title-size(var(--ui-c-black, #151515));
+      }
+
+      &--white {
+        @include ui-title-size(var(--ui-c-white, #fff));
+      }
+    }
+  }
+}

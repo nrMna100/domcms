@@ -1,0 +1,19 @@
+@use '../abstracts' as *;
+
+.main-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    &__has-bottom-offset {
+        @include ui-section-offset('bottom');
+    }
+
+    &__contacts {
+        &:not(.main-content__has-bottom-offset) {
+            @include mq('desktops') {
+                @include ui-section-offset('bottom');
+            }
+        }
+    }
+}

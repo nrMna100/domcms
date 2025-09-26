@@ -1,0 +1,19 @@
+$line-height-for-font-sizes: (
+  '4.8rem': 5.6rem,
+  '3.6rem': 4.8rem,
+  '2.8rem': 3.6rem,
+  '2.4rem': 3.2rem,
+  '2rem': 2.8rem,
+  '1.8rem': 2.4rem,
+  '1.6rem': 2.4rem,
+  '1.4rem': 2rem,
+  '1.2rem': 1.8rem,
+);
+
+$breakpoints: (
+  'small-phones': 400px,
+  'phones': 576px,
+  'tablets': 768px,
+  'desktops': 992px,
+  'large-desktops': 1376px,
+);

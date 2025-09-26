@@ -1,0 +1,108 @@
+@use '../abstracts' as *;
+
+.main-footer {
+    background-color: var(--footer-background-color);
+
+    &__wrapper {
+        display: grid;
+        gap: count-step(5);
+        align-items: center;
+        justify-content: space-between;
+        padding-top: count-step(4);
+        padding-bottom: count-step(5);
+        border-top: 1px solid var(--footer-elements-color);
+
+        @include mq('large-desktops') {
+            padding-top: count-step(6);
+            padding-bottom: count-step(6);
+        }
+
+        @include mq('phones') {
+            padding-top: count-step(5);
+        }
+
+        &:has(.main-footer__descr) {
+            grid-template-areas: 'el-group descr development-company';
+            grid-template-columns: auto minmax(auto, 54rem) auto;
+
+            @include mq('large-desktops') {
+                grid-template-areas:
+          'descr descr'
+          'el-group development-company';
+                grid-template-columns: repeat(2, auto);
+            }
+
+            @media (get-device-width('tablets') < width < get-device-width('large-desktops')) {
+                & .main-footer__development-company {
+                    justify-content: end;
+                }
+            }
+
+            @include mq('tablets') {
+                grid-template-areas:
+          'descr'
+          'el-group'
+          'development-company';
+                grid-template-columns: auto;
+            }
+        }
+
+        &:not(:has(.main-footer__descr)) {
+            grid-template-areas: 'el-group development-company';
+            grid-template-columns: repeat(2, auto);
+
+            @include mq('phones') {
+                grid-template-areas:
+          'el-group'
+          'development-company';
+                grid-template-columns: auto;
+            }
+        }
+    }
+
+    &__el-group {
+        display: flex;
+        flex-flow: column nowrap;
+        grid-area: el-group;
+        gap: count-step(2);
+
+        @media (get-device-width('tablets') < width < get-device-width('large-desktops')) {
+            flex-direction: row;
+            gap: count-step(5);
+        }
+    }
+
+    &__text {
+        @include font-source(1.2rem, 'auto', 500, var(--footer-elements-color));
+    }
+
+    &__privacy-policy {
+        text-decoration: none;
+    }
+
+    &__descr {
+        grid-area: descr;
+
+        @include ui-wp-editor('small', var(--footer-elements-color));
+    }
+
+    &__development-company {
+        display: flex;
+        flex-wrap: nowrap;
+        grid-area: development-company;
+        gap: count-step(2);
+        align-items: center;
+        text-decoration: none;
+
+        & svg path {
+            fill: var(--footer-elements-color);
+            transition: 0.2s fill;
+        }
+
+        @include active-state {
+            & svg path {
+                fill: var(--ui-c-red, #e7220c);
+            }
+        }
+    }
+}

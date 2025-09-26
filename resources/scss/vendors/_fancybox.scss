@@ -1,0 +1,69 @@
+@use '../abstracts' as *;
+@use '@node/@fancyapps/ui/dist/fancybox/fancybox.css';
+
+.fancybox__container {
+    --fancybox-bg: rgb(0 0 0 / 40%);
+}
+
+.fancybox__slide {
+    justify-content: center;
+
+    &::before,
+    &::after {
+        display: none;
+    }
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &.has-close-btn {
+        padding-top: 0 !important;
+    }
+
+    &.iframe-video {
+        padding: 0 calc(var(--container-side-padding));
+
+        & .fancybox__content {
+            padding: 0;
+        }
+
+        @media (width <= 1000px) {
+            & .fancybox__content {
+                max-height: 0;
+                padding-top: 56%;
+            }
+
+            & .fancybox__iframe {
+                position: absolute;
+                top: 0;
+            }
+        }
+    }
+}
+
+.fancybox__content {
+    max-height: 80%;
+
+    @include flat-section-svg;
+
+    &.demo-modal > .f-button.is-close-btn {
+        --f-button-width: 4rem;
+        --f-button-height: 4rem;
+        --f-button-svg-width: 3rem;
+        --f-button-svg-height: 3rem;
+        --f-button-svg-stroke-width: 0.2rem;
+        top: count-step(10);
+        right: count-step(10);
+        opacity: 1;
+
+        & svg {
+            stroke: #747b8f;
+        }
+
+        @include mq('tablets') {
+            top: count-step(6);
+            right: count-step(6);
+        }
+    }
+}

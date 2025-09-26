@@ -1,0 +1,19 @@
+@use '../abstracts' as *;
+
+html {
+    font-size: 10px; /* stylelint-disable-line */
+}
+
+body {
+    margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+    @include reset-text-margin;
+}

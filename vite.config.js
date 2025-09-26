@@ -9,8 +9,8 @@ export default defineConfig({
             input: [
                 'resources/js/admin.js',
                 'resources/js/app.ts',
-                'resources/css/admin.scss',
-                'resources/css/app.scss'
+                'resources/scss/admin.scss',
+                'resources/scss/app.scss'
             ],
             refresh: true,
         }),
@@ -21,6 +21,7 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'resources/js/src'),
             '@fonts': path.resolve(__dirname, 'resources/fonts'),
             '@images': path.resolve(__dirname, 'resources/images'),
+            '@node': path.resolve(__dirname, 'node_modules'),
         },
     },
     server: {

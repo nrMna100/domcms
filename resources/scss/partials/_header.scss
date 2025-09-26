@@ -1,0 +1,162 @@
+@use '../abstracts' as *;
+
+.main-header {
+    position: fixed;
+    width: calc(100vw - var(--default-scrollbar-width, 0.4rem));
+
+    &:has(~ .main-content > .main-screen--is-full-size:first-child) {
+        & .main-header__wrapper {
+            background-color: var(--ui-c-light-grey, #f4f4f4);
+            border-bottom: 1px solid var(--ui-c-light-grey, #f4f4f4);
+        }
+
+        & .main-header__content {
+            @include container;
+        }
+
+        &.js-is-scrolled {
+            & .main-header__wrapper {
+                border-color: var(--ui-c-mercury, #e8e8e8);
+            }
+        }
+
+        & ~ .main-content {
+            margin-top: calc(var(--header-height, 7rem) + var(--full-size-demo-banner, 0px));
+
+            @include mq('large-desktops') {
+                margin-top: calc(
+                    var(--header-height, 7rem) + var(--header-content-offset, 2rem) +
+                    var(--full-size-demo-banner, 0px)
+                );
+            }
+        }
+    }
+
+    &:not(:has(~ .main-content > .main-screen--is-full-size:first-child)) {
+        & .main-header__demo-banner {
+            --border-radius: 0 0 4.2rem 4.2rem;
+            border-radius: var(--border-radius, 0 0 4.2rem 4.2rem);
+
+            &::before {
+                border-radius: var(--border-radius, 0 0 4.2rem 4.2rem);
+            }
+        }
+
+        & .main-header__wrapper {
+            @include container;
+        }
+
+        & .main-header__content {
+            padding-right: count-step(8);
+            padding-left: count-step(8);
+            margin-top: var(--header-margin-top, 2rem);
+            background-color: var(--ui-c-light-grey, #f4f4f4);
+            border: 1px solid var(--ui-c-light-grey, #f4f4f4);
+            border-radius: var(--ui-border-8, 0.8rem);
+
+            @include mq('large-desktops') {
+                padding-right: count-step(3);
+                padding-left: count-step(3);
+            }
+
+            @include mq('phones') {
+                padding-right: count-step(2);
+                padding-left: count-step(2);
+            }
+        }
+
+        &.js-is-scrolled {
+            & .main-header__content {
+                border-color: var(--ui-c-mercury, #e8e8e8);
+            }
+        }
+
+        & ~ .main-content {
+            margin-top: calc(
+                var(--header-height, 7rem) + var(--header-margin-top, 2rem) +
+                var(--header-content-offset, 2rem) + var(--full-size-demo-banner, 0px)
+            );
+        }
+    }
+
+    &__content {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: count-step(4);
+        align-items: center;
+        justify-content: space-between;
+        height: var(--header-height, 7rem);
+        padding-top: count-step(3);
+        padding-bottom: count-step(3);
+        overflow: hidden;
+        transition: 0.2s border-color;
+    }
+
+    &__logo-hamburger-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: count-step(4);
+        align-items: center;
+        height: 100%;
+
+        @include mq('phones') {
+            gap: count-step(2);
+        }
+    }
+
+    &__hamburger {
+        @include mq('large-desktops', min) {
+            display: none;
+        }
+    }
+
+    &__logo {
+        height: 100%;
+    }
+
+    &__anchor-menu {
+        @include reset-list-styles;
+
+        display: flex;
+        flex-wrap: wrap;
+        gap: count-step(5);
+        justify-content: center;
+
+        @include mq('large-desktops') {
+            display: none;
+        }
+    }
+
+    &__contacts {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: count-step(2);
+    }
+
+    &__contact {
+        @include center-background-icon;
+        @include steel-size(3.4rem);
+
+        background-size: 1.8rem;
+        border-radius: 50%;
+        transition: 0.2s filter;
+
+        @include active-state {
+            filter: brightness(0.9);
+        }
+    }
+}
+
+.anchor-menu {
+    &__item {
+        @include font-source(1.4rem);
+
+        text-decoration: none;
+        transition: 0.2s color;
+
+        @include active-state {
+            color: var(--active-link-color);
+        }
+    }
+}

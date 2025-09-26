@@ -1,0 +1,546 @@
+@use 'sass:string';
+@use 'sass:map';
+@use 'variables' as *;
+
+/* Reseting */
+@mixin reset-list-styles($margin-top: true, $margin-bottom: true, $padding-left: true) {
+  list-style: none;
+
+  @if $margin-top {
+    margin-top: 0;
+  }
+
+  @if $margin-bottom {
+    margin-bottom: 0;
+  }
+
+  @if $padding-left {
+    padding-left: 0;
+  }
+}
+
+@mixin reset-checkbox {
+  /* These styles are set for Firefox */
+  position: absolute;
+  left: -9999px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+@mixin reset-text-margin {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+@mixin reset-input($outline: true, $border: true, $background-color: true, $padding: true) {
+  @if $outline {
+    outline: none;
+  }
+
+  @if $border {
+    border: none;
+  }
+
+  @if $background-color {
+    background-color: transparent;
+  }
+
+  @if $padding {
+    padding: 0;
+  }
+}
+
+@mixin reset-btn-styles(
+  $cursor: true,
+  $border: true,
+  $padding: true,
+  $background-color: true,
+  $outline: true
+) {
+  @if $cursor {
+    &:not([disabled]) {
+      cursor: pointer;
+    }
+  }
+
+  @if $border {
+    border: none;
+  }
+
+  @if $padding {
+    padding: 0;
+  }
+
+  @if $background-color {
+    background-color: transparent;
+  }
+
+  @if $outline {
+    outline: none;
+  }
+}
+
+/* active state */
+@mixin active-state($hover: true, $active: true, $focus-visible: true) {
+  @if $hover {
+    &:hover {
+      @include hover {
+        @content;
+      }
+    }
+  }
+
+  @if $active {
+    &:active {
+      @content;
+    }
+  }
+
+  @if $focus-visible {
+    &:focus-visible {
+      @content;
+    }
+  }
+}
+
+/* Icons */
+@mixin steel-size($size) {
+  @if $size {
+    width: $size;
+    min-width: $size;
+    height: $size;
+  }
+}
+
+@mixin center-tag-icon {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin center-background-icon($position-is-absolute: false) {
+  background-repeat: no-repeat;
+  background-position: center;
+
+  @if $position-is-absolute {
+    position: absolute;
+
+    @include absolute-positioning;
+  }
+}
+
+@mixin absolute-positioning {
+  inset: 0;
+  margin: auto;
+}
+
+/* Count ui steps */
+@function count-step($value) {
+  $ui-step: 0.5rem;
+
+  @return calc($value * $ui-step);
+}
+
+@mixin align($text-line-height, $el-size, $el-selector, $text-selector) {
+  display: flex;
+  flex-wrap: nowrap;
+
+  @if $text-line-height > $el-size {
+    & > #{$el-selector} {
+      margin-top: calc(($text-line-height - $el-size) / 2);
+    }
+  } @else {
+    & > #{$text-selector} {
+      margin-top: calc(($el-size - $text-line-height) / 2);
+    }
+  }
+}
+
+/* https://engageinteractive.co.uk/blog/top-10-scss-mixins */
+
+@mixin push-auto {
+  margin: {
+    right: auto;
+    left: auto;
+  }
+}
+
+@mixin pseudo($display: block, $pos: absolute, $content: '') {
+  position: $pos;
+  display: $display;
+  content: $content;
+}
+
+@mixin responsive-ratio($x, $y, $pseudo: false) {
+  $padding: string.unquote(($y / $x) * 100 + '%');
+
+  @if $pseudo {
+    &::before {
+      @include pseudo($pos: relative);
+
+      width: 100%;
+      padding-top: $padding;
+    }
+  } @else {
+    padding-top: $padding;
+  }
+}
+
+@mixin triangle($color, $direction, $size: 6px, $position: absolute, $round: false) {
+  @include pseudo($pos: $position);
+
+  width: 0;
+  height: 0;
+
+  @if $round {
+    border-radius: 3px;
+  }
+
+  @if $direction == down {
+    border-left: $size solid transparent;
+    border-right: $size solid transparent;
+    border-top: $size solid $color;
+    margin-top: 0 - round($size / 2.5);
+  } @else if $direction == up {
+    border-left: $size solid transparent;
+    border-right: $size solid transparent;
+    border-bottom: $size solid $color;
+    margin-bottom: 0 - round($size / 2.5);
+  } @else if $direction == right {
+    border-top: $size solid transparent;
+    border-bottom: $size solid transparent;
+    border-left: $size solid $color;
+    margin-right: -$size;
+  } @else if $direction == left {
+    border-top: $size solid transparent;
+    border-bottom: $size solid transparent;
+    border-right: $size solid $color;
+    margin-left: -$size;
+  }
+}
+
+@mixin font-size($size: false, $lh: 'auto') {
+  @if $size {
+    font-size: $size;
+  }
+  @if $lh {
+    @if $lh == 'auto' {
+      line-height: map.get($line-height-for-font-sizes, #{$size});
+    } @else {
+      line-height: $lh;
+    }
+  }
+}
+
+@mixin font-source($size: false, $lh: 'auto', $weight: 500, $color: var(--ui-c-black)) {
+  @include font-size($size, $lh);
+
+  font-family: 'Wix Madefor Display', sans-serif;
+
+  @if $weight {
+    font-weight: $weight;
+  }
+
+  @if $color {
+    color: $color;
+  }
+}
+
+@mixin input-placeholder {
+  &:-moz-placeholder {
+    @content;
+  }
+  &::-moz-placeholder {
+    @content;
+  }
+  &:-ms-input-placeholder {
+    @content;
+  }
+  &::-webkit-input-placeholder {
+    @content;
+  }
+}
+
+@mixin truncate($overflow: ellipsis) {
+  overflow: hidden;
+  text-overflow: $overflow;
+  white-space: nowrap;
+}
+
+@mixin mq($width, $type: max) {
+  @if map.has-key($breakpoints, $width) {
+    $width: map.get($breakpoints, $width);
+    @if $type == max {
+      /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
+      $width: $width - 0.02px;
+    }
+    @media only screen and (#{$type}-width: $width) {
+      @content;
+    }
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}
+
+@function get-device-width($width, $type: max) {
+  @if map.has-key($breakpoints, $width) {
+    $width: map.get($breakpoints, $width);
+    @if $type == max {
+      /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
+      $width: $width - 0.02px;
+    }
+
+    @return $width;
+  }
+}
+
+@function get-max-width($width) {
+  @return $width - 0.02px;
+}
+
+@mixin container-width($subtract-padding: false) {
+  @if ($subtract-padding) {
+    max-width: calc(get-device-width('large-desktops') - var(--container-side-padding, 2.8rem) * 2);
+
+    @include mq('large-desktops') {
+      max-width: calc(get-device-width('desktops') - var(--container-side-padding, 2.8rem) * 2);
+    }
+
+    @include mq('desktops') {
+      max-width: calc(get-device-width('tablets') - var(--container-side-padding, 2.8rem) * 2);
+    }
+
+    @include mq('tablets') {
+      max-width: calc(get-device-width('phones') - var(--container-side-padding, 2.8rem) * 2);
+    }
+  } @else {
+    max-width: get-device-width('large-desktops');
+
+    @include mq('large-desktops') {
+      max-width: get-device-width('desktops');
+    }
+
+    @include mq('desktops') {
+      max-width: get-device-width('tablets');
+    }
+
+    @include mq('tablets') {
+      max-width: get-device-width('phones');
+    }
+  }
+}
+
+@mixin container($has-padding: true) {
+  @include push-auto;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+
+  @if $has-padding {
+    padding-right: var(--container-side-padding, 2.8rem);
+    padding-left: var(--container-side-padding, 2.8rem);
+  }
+
+  @include container-width();
+}
+
+/*
+We expand swiper left and right sides, to prevent slides with borders go outside of them.
+You can look at the same example on saunelis.ru.
+*/
+@mixin prevent-border-slides-go-outside($free-space: 0.5rem) {
+  box-sizing: border-box;
+  width: calc(100% + $free-space);
+  padding: calc($free-space / 2);
+  margin-top: calc($free-space / -2);
+  margin-bottom: calc($free-space / -2);
+  margin-left: calc($free-space / -2);
+}
+
+@mixin ui-section-offset($direction: 'top') {
+  @if $direction == 'top' {
+    margin-top: count-step(24);
+
+    @include mq('desktops') {
+      margin-top: count-step(16);
+    }
+
+    @include mq('phones') {
+      margin-top: count-step(13);
+    }
+  } @else if $direction == 'bottom' {
+    margin-bottom: count-step(24);
+
+    @include mq('desktops') {
+      margin-bottom: count-step(16);
+    }
+
+    @include mq('phones') {
+      margin-bottom: count-step(13);
+    }
+  }
+}
+
+/* Lines */
+@mixin ui-line($from: left, $offset: 3, $color: var(--ui-c-light-grey, f4f4f4)) {
+  @if $from == left {
+    margin-left: count-step($offset);
+    padding-left: count-step($offset);
+    border-left: 1px solid $color;
+  } @else if $from == top {
+    margin-top: count-step($offset);
+    padding-top: count-step($offset);
+    border-top: 1px solid $color;
+  } @else if $from == bottom {
+    margin-bottom: count-step($offset);
+    padding-bottom: count-step($offset);
+    border-bottom: 1px solid $color;
+  } @else if $from == right {
+    margin-right: count-step($offset);
+    padding-right: count-step($offset);
+    border-right: 1px solid $color;
+  }
+}
+
+@mixin ui-section-title-offset {
+  margin-top: count-step(8);
+
+  @include mq('phones') {
+    margin-top: count-step(5);
+  }
+}
+
+@mixin ui-title-size($color) {
+  @include font-source(3.6rem, 'auto', 600, false);
+
+  color: $color;
+
+  @include mq('phones') {
+    @include font-size(2.4rem);
+  }
+}
+
+@mixin ui-checkbox($size: false) {
+  & {
+    @include center-tag-icon;
+  }
+
+  @if $size {
+    & {
+      @include steel-size($size);
+    }
+  }
+
+  & {
+    box-sizing: border-box;
+    transition: 0.2s ease background-color,
+    0.2s ease border-color;
+  }
+
+  & svg {
+    transition: 0.2s ease opacity;
+  }
+}
+
+@mixin ui-checkbox-theme-state-default {
+  & {
+    background-color: var(--ui-c-white, #fff);
+    border: 1px solid var(--ui-c-dark-grey, #787878);
+  }
+
+  & svg {
+    opacity: 0;
+  }
+}
+
+@mixin ui-checkbox-theme-state-active {
+  & {
+    background-color: var(--ui-c-black, #151515);
+    border: 1px solid var(--ui-c-black, #151515);
+  }
+
+  & svg {
+    opacity: 1;
+  }
+}
+
+@mixin ui-checkbox-theme-state-hovered {
+  & {
+    background-color: var(--ui-c-white, #fff);
+    border: 1px solid var(--ui-c-black, #151515);
+  }
+
+  & svg {
+    opacity: 0;
+  }
+}
+
+@mixin ui-wp-editor($size: 'default', $color: #151515) {
+  & ul,
+  & ol {
+    padding-left: count-step(4);
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  & a {
+    color: $color;
+  }
+
+  & strong {
+    font-weight: 600;
+  }
+
+  @if $size == 'default' {
+    & ul,
+    & ol {
+      & > * + * {
+        margin-top: count-step(2);
+      }
+    }
+
+    & p,
+    li {
+      @include font-source(1.6rem, 'auto', 500, $color);
+
+      @include mq('small-phones') {
+        @include font-size(1.4rem);
+      }
+    }
+
+    & > * + *:is(ol, ul, p) {
+      margin-top: count-step(4);
+    }
+  } @else if $size == 'small' {
+    & ul,
+    & ol {
+      & > * + * {
+        margin-top: count-step(1);
+      }
+    }
+
+    & p,
+    li {
+      @include font-source(1.2rem, 'auto', 500, $color);
+    }
+
+    & > * + *:is(ol, ul, p) {
+      margin-top: count-step(2);
+    }
+  }
+}
+
+@mixin flat-section-svg {
+  &:is(svg) {
+    path {
+      fill: var(--ui-c-dark-grey);
+      opacity: 0.5;
+    }
+  }
+}

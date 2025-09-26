@@ -1,0 +1,16 @@
+@use '../abstracts' as *;
+
+/* Scrollbar */
+*::-webkit-scrollbar {
+    width: var(--default-scrollbar-width, 0.6rem) !important;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--scroll-color) !important;
+    border-radius: 0.3rem !important;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+    background-color: var(--ui-c-light-gray, #f0f0f0) !important;
+}

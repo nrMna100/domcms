@@ -1,0 +1,63 @@
+{
+  "extends": [
+    "stylelint-config-standard-scss",
+    "stylelint-config-recess-order",
+    "stylelint-group-selectors"
+  ],
+  "plugins": [
+    "stylelint-scales",
+    "stylelint-rem-over-px",
+    "stylelint-group-selectors",
+    "stylelint-plugin-defensive-css",
+    "stylelint-high-performance-animation",
+    "stylelint-selector-tag-no-without-class",
+    "stylelint-value-no-unknown-custom-properties",
+    "stylelint-declaration-block-no-ignored-properties"
+  ],
+  "rules": {
+    "color-named": "never",
+    "plugin/stylelint-group-selectors": true,
+    "csstools/value-no-unknown-custom-properties": true,
+    "plugin/declaration-block-no-ignored-properties": true,
+    "plugin/no-low-performance-animation-properties": true,
+    "plugin/selector-tag-no-without-class": [
+      "div",
+      "span"
+    ],
+    "scales/font-weights": [
+      500,
+      600
+    ],
+    "rem-over-px/rem-over-px": [
+      true,
+      {
+        "ignore": [
+          "1px",
+          "2px",
+          "4px",
+          "10px"
+        ],
+        "fontSize": 10
+      }
+    ],
+    "plugin/use-defensive-css": [
+      true,
+      {
+        "flex-wrapping": true,
+        "scroll-chaining": true,
+        "scrollbar-gutter": true,
+        "accidental-hover": true,
+        "background-repeat": true,
+        "vendor-prefix-grouping": true,
+        "custom-property-fallbacks": [
+          true,
+          {
+            "ignore": [
+              "ui-"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

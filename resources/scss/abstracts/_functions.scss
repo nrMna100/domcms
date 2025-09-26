@@ -1,0 +1,107 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'variables' as *;
+
+/* Z-index */
+@function prepand($list, $el) {
+    $list: list.join($el, $list);
+
+    @return $list;
+}
+
+@function set-z-index($list, $element) {
+    $z-index: list.index($list, $element);
+
+    @if $z-index {
+        @return $z-index;
+    }
+
+    @warn 'There is no item "#{$element}" in this list; choose one of: #{$list}';
+    @return null;
+}
+
+@function insert-before($list, $anchor, $elToPut) {
+    $list-length: list.length($list);
+
+    @if $list-length == 0 {
+        @warn "$list is empty";
+        @return null;
+    }
+
+    $anchor-ind: list.index($list, $anchor);
+
+    @if not $anchor-ind {
+        @warn 'There is no item "#{$anchor}" in this list; choose one of: #{$list}';
+        @return null;
+    }
+
+    $first-part: ();
+    $second-part: ();
+
+    @for $i from 1 through $anchor-ind {
+        $first-part: list.append($first-part, list.nth($list, $i));
+    }
+
+    @for $i from $anchor-ind through $list-length {
+        $second-part: list.append($second-part, list.nth($list, $i));
+    }
+
+    $result: list.join(list.set-nth($first-part, -1, $elToPut), $second-part);
+
+    @return $result;
+}
+
+@function insert-after($list, $anchor, $elToPut) {
+    $list-length: list.length($list);
+
+    @if $list-length == 0 {
+        @warn "$list is empty";
+        @return null;
+    }
+
+    $anchor-ind: list.index($list, $anchor);
+
+    @if not $anchor-ind {
+        @warn 'There is no item "#{$anchor}" in this list; choose one of: #{$list}';
+        @return null;
+    }
+
+    $first-part: ();
+    $second-part: ();
+
+    @for $i from 1 through $anchor-ind {
+        $first-part: list.append($first-part, list.nth($list, $i));
+    }
+
+    @for $i from $anchor-ind through $list-length {
+        $second-part: list.append($second-part, list.nth($list, $i));
+    }
+
+    $result: list.join($first-part, list.set-nth($second-part, 1, $elToPut));
+
+    @return $result;
+}
+
+/* /Z-index */
+
+/* Other */
+@function abs-container-position($size) {
+    $breakpoint-width: map.get($breakpoints, $size);
+
+    @return calc(50vw - (($breakpoint-width - (var(--container-side-padding, 2.8rem) * 2)) / 2));
+}
+
+@function calc-slide-width-before-swiper-initialization($slides-per-view, $space-between) {
+    $gap-total: ($slides-per-view - 1) * $space-between;
+
+    @return 0 0 calc((100% - $gap-total) / $slides-per-view);
+}
+
+/* flex: 0 0 calc((100% - (1.8 - 1) * 10px) / 1.8);
+   Explanation:
+   - (1.8 - 1) = 0.8 gaps between slides (since 2 slides = 1 gap, 3 slides = 2 gaps, etc.)
+   - Subtract total gap space: 0.8 * 10px = 8px
+   - Divide remaining space by 1.8
+*/
+
+/* /Other */

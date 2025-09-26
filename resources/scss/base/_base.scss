@@ -1,0 +1,58 @@
+@use '../abstracts' as *;
+
+/* Reset transitions on start */
+.preload-transitions * {
+    $null-transition: none !important;
+
+    transition: $null-transition;
+}
+
+html {
+    &:not(.with-fancybox) {
+        scrollbar-gutter: stable;
+    }
+
+    &:has(.main-content > .main-screen--is-full-size:first-child) {
+        scroll-padding-block-start: calc(
+            var(--header-height, 7rem) + var(--header-content-offset, 2rem)
+        );
+    }
+
+    &:not(:has(.main-content > .main-screen--is-full-size:first-child)) {
+        scroll-padding-block-start: calc(
+            var(--header-height, 7rem) + var(--header-margin-top, 2rem) +
+            var(--header-content-offset, 2rem)
+        );
+    }
+}
+
+body {
+    @include font-source(1.6rem, 'auto');
+
+    background-color: var(--ui-c-white, #fff);
+    scroll-behavior: smooth;
+    text-rendering: optimizespeed;
+
+    /* Font size in tables differs if not set */
+    text-size-adjust: none;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* https://doka.guide/html/inert/ */
+[inert],
+[inert] * {
+    pointer-events: none;
+    cursor: default;
+    user-select: none;
+}
+
+a[href^='tel:'] {
+    white-space: nowrap;
+}
+
+

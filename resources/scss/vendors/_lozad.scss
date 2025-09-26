@@ -1,0 +1,14 @@
+.lozad,
+section[data-loaded],
+footer[data-loaded] {
+  opacity: 0;
+  transition: 0.2s ease opacity;
+
+  &[data-loaded='true'] {
+    opacity: 1;
+  }
+}
+
+*[data-loaded='false'] {
+  overflow-x: hidden;
+}
