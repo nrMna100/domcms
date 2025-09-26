@@ -9,7 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class HeaderData extends Data
 {
     public function __construct(
-        public string $siteName,
-        public array $favicons,
+        public ?string $logo,
+        public ?array $menu,
+        public ?array $contacts
     ) {}
 }

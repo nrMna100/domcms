@@ -9,6 +9,7 @@ import FooterData = App.Data.FooterData;
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
+    seoData: Object as PropType<SeoData>,
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
 });
@@ -21,38 +22,37 @@ const title = props.headData?.title ?? "Главная";
 <template>
     <Head>
         <title>{{ title }}</title>
-        <meta v-if="headData?.title" name="title" :content="headData?.title" />
         <meta
-            v-if="headData?.description"
+            v-if="seoData?.description"
             name="description"
-            :content="headData?.description"
+            :content="seoData?.description"
         />
         <meta
-            v-if="headData?.keywords"
+            v-if="seoData?.keywords"
             name="keywords"
-            :content="headData?.keywords"
+            :content="seoData?.keywords"
         />
         <meta
-            v-if="headData?.ogTitle"
+            v-if="seoData?.ogTitle"
             property="og:title"
-            :content="headData?.ogTitle"
+            :content="seoData?.ogTitle"
         />
         <meta
-            v-if="headData?.ogDescription"
+            v-if="seoData?.ogDescription"
             property="og:description"
-            :content="headData?.ogDescription"
+            :content="seoData?.ogDescription"
         />
         <meta
-            v-if="headData?.ogImage"
+            v-if="seoData?.ogImage"
             property="og:image"
-            :content="headData?.ogImage"
+            :content="seoData?.ogImage"
         />
         <meta property="og:url" :content="origin" />
         <meta property="og:locale" content="ru_RU" />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" :content="headerData?.siteName" />
+        <meta property="og:site_name" :content="headData?.siteName" />
         <link rel="canonical" :href="canonical" />
-        <template v-for="icon in headerData?.favicons">
+        <template v-for="icon in headData?.favicons">
             <link rel="icon" :href="icon" />
         </template>
     </Head>

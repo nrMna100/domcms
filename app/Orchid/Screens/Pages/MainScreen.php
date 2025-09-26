@@ -2,13 +2,13 @@
 
 namespace App\Orchid\Screens\Pages;
 
+use App\Helpers\SeoHelper;
 use App\Models\Field;
+use App\Orchid\Layouts\Page\SeoRows;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\Link;
-use Orchid\Screen\Fields\RadioButtons;
-use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Layout;
@@ -23,8 +23,11 @@ class MainScreen extends Screen
      */
     public function query(): iterable
     {
+        $seo_fields = Field::where('page', 'main_seo')->get();
+
         return [
-            'fields' => Field::where('page', 'main')->sorted()->get()
+            'fields' => Field::where('page', 'main')->sorted()->get(),
+            'seo_fields' => SeoHelper::seoFields($seo_fields)
         ];
     }
 
@@ -49,6 +52,7 @@ class MainScreen extends Screen
             Button::make('Создать стандартные блоки')
                 ->icon('plus-square-dotted')
                 ->method('createDefaultStructure'),
+            Button::make('Сохранить')->icon('save')->method('save')
         ];
     }
 
@@ -60,25 +64,41 @@ class MainScreen extends Screen
     public function layout(): iterable
     {
         return [
-            Layout::sortable('fields', [
-                Sight::make('name')->render(function ($field) {
-                    return Link::make($field->name)
-                        ->route('site.pages.main.' . $field->string_value)
-                        ->style('text-decoration: none');
-                }),
-                Sight::make('status')->render(function ($field) {
-                    $label = $field->bool_value ? 'Выключить' : 'Включить';
-                    $icon = $field->bool_value ? 'toggle-on' : 'toggle-off';
+            Layout::split([
+                Layout::sortable('fields', [
+                    Sight::make('name')->render(function ($field) {
+                        return Link::make($field->name)
+                            ->route('site.pages.main.' . $field->string_value)
+                            ->style('text-decoration: none');
+                    }),
+                    Sight::make('show_in_menu')->render(function ($field) {
+                        $label = $field->int_value ? 'Показан в меню' : 'Не показан в меню';
+                        $icon = $field->int_value ? 'toggle-on' : 'toggle-off';
 
-                    return Button::make($label)
-                        ->icon($icon)
-                        ->class('btn border gap-2')
-                        ->method('changeBlockStatus')
-                        ->parameters([
-                            'id' => $field->id,
-                        ]);
-                })
-            ])->title('Список блоков')
+                        return Button::make($label)
+                            ->icon($icon)
+                            ->class('btn border gap-2')
+                            ->method('showInMenu')
+                            ->parameters([
+                                'id' => $field->id,
+                            ]);
+                    }),
+                    Sight::make('status')->render(function ($field) {
+                        $label = $field->bool_value ? 'Включен' : 'Выключен';
+                        $icon = $field->bool_value ? 'toggle-on' : 'toggle-off';
+
+                        return Button::make($label)
+                            ->icon($icon)
+                            ->class('btn border gap-2')
+                            ->method('changeBlockStatus')
+                            ->parameters([
+                                'id' => $field->id,
+                            ]);
+                    })
+                ])->title('Список блоков'),
+                SeoRows::class
+            ])->ratio('70/30'),
+
         ];
     }
 
@@ -143,6 +163,7 @@ class MainScreen extends Screen
                 Field::create([
                     'page' => 'main',
                     'string_value' => $key,
+                    'bool_value' => true,
                     'name' =>   $field->name,
                     'order' => $field->order,
                 ]);
@@ -157,5 +178,21 @@ class MainScreen extends Screen
         $field->update(['bool_value' => !$field->bool_value]);
 
         Toast::warning('Статус изменен успешно');
+    }
+
+    public function showInMenu(Request $request):void
+    {
+        $field = Field::find($request->get('id'));
+
+        $field->update(['int_value' => !$field->int_value]);
+
+        Toast::warning('Статус изменен успешно');
+    }
+
+    public function save(Request $request):void
+    {
+        SeoHelper::save($request, 'main_seo');
+
+        Toast::success('Информация успешно сохранена');
     }
 }
