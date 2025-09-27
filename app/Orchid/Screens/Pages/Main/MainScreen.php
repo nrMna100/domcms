@@ -2,13 +2,19 @@
 
 namespace App\Orchid\Screens\Pages\Main;
 
+use App\Models\Field;
+use Illuminate\Http\Request;
+use Orchid\Attachment\Models\Attachment;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
+use Orchid\Support\Facades\Toast;
 
 class MainScreen extends Screen
 {
@@ -19,7 +25,15 @@ class MainScreen extends Screen
      */
     public function query(): iterable
     {
-        return [];
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => 'main'
+        ])->first();
+
+        return [
+            'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get(),
+            'add_bottom_margin' => $parent->fields()->where('name', 'add_bottom_margin')->first()?->bool_value
+        ];
     }
 
     /**
@@ -65,17 +79,101 @@ class MainScreen extends Screen
             ])
                 ->title('Добавление слайда')
                 ->applyButton('Сохранить')
+                ->async('asyncGetSlide')
                 ->withoutCloseButton(),
             Layout::split([
-                Layout::sortable('slides', [])
+                Layout::sortable('slides', [
+                    Sight::make('image')->render(function ($slide) {
+                        $url = $slide->attachments()->first()?->url();
+
+                        return "<img src='{$url}' alt='Слайд' class='img-thumbnail' style='max-height: 50px'/>";
+                    }),
+                    Sight::make('')->render(function ($slide) {
+                       return ModalToggle::make('')
+                           ->class('btn border gap-2')
+                           ->icon('pencil')
+                           ->method('addOrEditSlide')
+                           ->modal('addOrEditSlideModal')->parameters([
+                               'id' => $slide->id
+                           ]);
+                    }),
+                    Sight::make('')->render(function ($slide) {
+                        return Button::make('')->class('btn border gap-2')
+                            ->icon('trash')
+                            ->method('deleteSlide')
+                            ->parameters([
+                                'id' => $slide->id
+                            ]);
+                    }),
+                ])
                     ->title('Слайды'),
                 Layout::rows([
-                    Switcher::make('show_in_menu')
-                        ->placeholder('Показывать в меню'),
                     Switcher::make('add_bottom_margin')
-                        ->placeholder('Добавлять нижний отступ'),
+                        ->placeholder('Добавлять нижний отступ')
+                        ->sendTrueOrFalse(),
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
+    }
+
+    public function asyncGetSlide(Request $request):array
+    {
+        return $request->has('id')
+            ? ['image' => Field::find($request->get('id'))?->attachments()->first()?->id]
+            : [];
+    }
+
+    public function addOrEditSlide(Request $request): void
+    {
+        if ($request->has('image')) {
+            $parent = Field::where([
+                'page' => 'main',
+                'string_value' => 'main'
+            ])->first();
+            $slide = $request->has('id')
+                ? Field::find($request->get('id'))
+                : new Field();
+
+            $slide->fill([
+                'field_id' => $parent->id,
+                'name' => 'slide_image',
+                'page' => 'main',
+            ])->save();
+            $slide->attachments()->sync($request->input('image', []));
+
+            Toast::success('Информация успешно сохранена');
+        } else {
+            if ($request->has('id')) {
+                Field::find($request->get('id'))->delete();
+            }
+            Alert::error('Картинка обязательна');
+        }
+     }
+
+    public function deleteSlide(Request $request): void
+    {
+        $field = Field::find($request->get('id'));
+        Attachment::destroy($field->int_value);
+        $field->delete();
+
+        Toast::success('Слайд успешно удален');
+    }
+
+    public function save(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => 'main'
+        ])->first();
+
+        Field::updateOrCreate([
+            'field_id' => $parent->id,
+            'page' => 'main',
+            'name' => 'add_bottom_margin',
+        ], [
+            'bool_value' => $request->get('add_bottom_margin')
+        ]);
+
+        Toast::success('Информация успешно сохранена');
     }
 }

@@ -26,7 +26,7 @@ class MainScreen extends Screen
         $seo_fields = Field::where('page', 'main_seo')->get();
 
         return [
-            'fields' => Field::where('page', 'main')->sorted()->get(),
+            'fields' => Field::where(['page' => 'main', 'field_id' => null])->sorted()->get(),
             'seo_fields' => SeoHelper::seoFields($seo_fields)
         ];
     }
@@ -195,4 +195,5 @@ class MainScreen extends Screen
 
         Toast::success('Информация успешно сохранена');
     }
+
 }
