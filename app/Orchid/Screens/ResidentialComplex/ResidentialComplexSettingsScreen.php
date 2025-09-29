@@ -45,7 +45,7 @@ class ResidentialComplexSettingsScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Button::make('Сохранить')->icon('save')
+            Button::make('Сохранить')->icon('save')->method('save'),
         ];
     }
 
