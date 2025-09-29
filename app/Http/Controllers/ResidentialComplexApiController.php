@@ -117,8 +117,8 @@
 
                     $apartments = [
                         'config' => [
-                            'price_prefix' => $residential_complex->config()->first()?->price_prefix ?? null,
-                            'price_postfix' => $residential_complex->config()->first()?->price_postfix ?? null,
+                            'price_prefix' => $residential_complex->price_prefix ?? null,
+                            'price_postfix' => $residential_complex->price_postfix ?? null,
                         ],
                         'items' => $this->processApartments($apartments_query, $request, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                         'filters' => $this->processFilters($filter_query, $request),
@@ -181,8 +181,8 @@
          * Process apartments query
          *
          * @param Builder $query
+         * @param Request $request
          * @param int $limit
-         * @param int $page
          * @return array
          */
         private function processApartments(Builder $query, Request $request, int $limit = 10):array
@@ -191,7 +191,7 @@
             if ($query->count()) {
                 $apartments = [];
                 $query->when($request->has('sort'), function($query) use($request) {
-                    if (in_array($request->get('sort'), ['area', 'price'])) {
+                    if (in_array($request->get('sort'), ['area', 'price', 'room_count'])) {
                         $query->orderBy($request->get('sort', 'area'), $request->get('order') == 'desc' ? 'desc' : 'asc');
                     }
                 });

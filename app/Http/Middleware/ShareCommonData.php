@@ -3,15 +3,45 @@
 namespace App\Http\Middleware;
 
 use App\Data\FooterData;
+use App\Data\HeadData;
 use App\Data\HeaderData;
 use App\Models\Field;
 use App\Models\Settings;
 use Closure;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
+use Orchid\Attachment\Models\Attachment;
 use Symfony\Component\HttpFoundation\Response;
 
 class ShareCommonData
 {
+    // Ключи для кэширования
+    private const CACHE_KEY = 'common_data';
+    private const CACHE_TTL = 86400; // 24 часа
+    private const FAVICON_SIZES = [
+        'favicon_32',
+        'favicon_180',
+        'favicon_192',
+        'favicon_512',
+    ];
+    private const CONTACT_TYPES = [
+        'phone' => [
+            'value' => 'phone',
+            'icon_color' => 'phone_icon_color',
+            'icon' => 'phone_icon'
+        ],
+        'whatsapp' => [
+            'value' => 'whatsapp_link',
+            'icon_color' => 'whatsapp_icon_color',
+            'icon' => 'whatsapp_icon'
+        ],
+        'telegram' => [
+            'value' => 'telegram_link',
+            'icon_color' => 'telegram_icon_color',
+            'icon' => 'telegram_icon'
+        ]
+    ];
+
     /**
      * Handle an incoming request.
      *
@@ -21,21 +51,96 @@ class ShareCommonData
      */
     public function handle($request, Closure $next): Response
     {
-        $fields = Field::where('page', 'page_settings')->get();
-        $settings = Settings::query();
-        $headerData = $footerData = [];
-
-        $headerData['siteName'] = config('app.name');
-        $headerData['favicons'] = [];
-        foreach ($settings->whereIn('name', ['favicon_512', 'favicon_192', 'favicon_180', 'favicon_32'])->get() as $s) {
-            $headerData['favicons'][] = $s->attachments()->first()->url();
-        }
+        $data = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+            return $this->getCommonData();
+        });
 
         Inertia::share([
-            'headerData' => HeaderData::from($headerData),
-            'footerData' => FooterData::from($footerData),
+            'headData' => HeadData::from($data['headData']),
+            'headerData' => HeaderData::from($data['headerData']),
+            'footerData' => FooterData::from($data['footerData']),
         ]);
 
         return $next($request);
+    }
+
+    private function getCommonData(): array
+    {
+        $settings = Settings::all()->keyBy('name');
+        $fields = Field::where('page', 'main')
+            ->where('int_value', 1)
+            ->orderBy('order')
+            ->get();
+
+        return [
+            'headData' => $this->prepareHeadData($settings),
+            'headerData' => $this->prepareHeaderData($settings, $fields),
+            'footerData' => [],
+        ];
+    }
+
+    private function prepareHeadData($settings): array
+    {
+        $headData = [
+            'siteName' => config('app.name'),
+            'favicons' => []
+        ];
+
+        foreach (self::FAVICON_SIZES as $settingName) {
+            if ($settings->has($settingName) && $settings[$settingName]->int_value) {
+                $size = filter_var($settingName, FILTER_SANITIZE_NUMBER_INT);
+                $headData['favicons'][$size] = Attachment::find($settings[$settingName]->int_value)?->url();
+            }
+        }
+
+        return $headData;
+    }
+
+    private function prepareHeaderData($settings, $fields): array
+    {
+        return [
+            'logo' => $this->getAttachmentUrl($settings, 'header_logo'),
+            'menu' => $this->prepareMenu($fields),
+            'contacts' => $this->prepareContacts($settings)
+        ];
+    }
+
+    private function prepareMenu($fields): array
+    {
+        return $fields->map(function ($field) {
+            return [
+                'label' => $field->name,
+                'url' => $field->string_value,
+            ];
+        })->toArray();
+    }
+
+    private function prepareContacts($settings): array
+    {
+        $contacts = [];
+
+        foreach (self::CONTACT_TYPES as $type => $keys) {
+            $contacts[$type] = [
+                'value' => $settings->has($keys['value']) ? $settings[$keys['value']]->string_value : null,
+                'background_color' => $settings->has($keys['icon_color']) ? $settings[$keys['icon_color']]->string_value : null,
+                'icon' => $this->getAttachmentUrl($settings, $keys['icon'])
+            ];
+        }
+
+        return $contacts;
+    }
+
+    private function getAttachmentUrl($settings, string $settingName): ?string
+    {
+        if (!$settings->has($settingName) || !$settings[$settingName]->int_value) {
+            return null;
+        }
+
+        return Attachment::find($settings[$settingName]->int_value)?->url();
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
     }
 }

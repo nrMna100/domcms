@@ -16,7 +16,9 @@ class ResidentialComplex extends Model
     protected $fillable = [
         'name',
         'external_id',
-        'order'
+        'order',
+        'price_prefix',
+        'price_postfix'
     ];
 
     public function apartments(): HasMany
@@ -27,10 +29,5 @@ class ResidentialComplex extends Model
     public function buildings(): HasMany
     {
         return $this->hasMany(Building::class);
-    }
-
-    public function config(): HasMany
-    {
-        return $this->hasMany(Config::class);
     }
 }
