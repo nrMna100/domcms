@@ -27,8 +27,6 @@
             return [
                 Input::make('seo_fields.title')
                     ->title('Заголовок'),
-                Input::make('seo_fields.title')
-                    ->title('Заголовок'),
                 TextArea::make('seo_fields.description')
                     ->rows(5)
                     ->title('Описание (meta)'),
@@ -36,7 +34,7 @@
                     ->rows(3)
                     ->title('Ключевые слова (meta)'),
                 Input::make('seo_fields.og_title')
-                    ->title('OG:Заголовок'),
+                    ->title('OG:Заголовок (meta)'),
                 TextArea::make('seo_fields.og_description')
                     ->rows(5)
                     ->title('OG:Описание (meta)'),
