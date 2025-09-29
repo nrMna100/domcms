@@ -1,0 +1,15 @@
+@use '../abstracts' as *;
+
+.contact {
+  @include center-background-icon;
+  @include steel-size(3.4rem);
+
+  display: block;
+  background-size: 1.8rem;
+  border-radius: 50%;
+  transition: 0.2s filter;
+
+  @include active-state {
+    filter: brightness(0.9);
+  }
+}

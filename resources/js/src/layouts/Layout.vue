@@ -4,6 +4,7 @@ import Footer from "@/components/Footer.vue";
 import { Head } from "@inertiajs/vue3";
 import { PropType } from "vue";
 import HeadData = App.Data.HeadData;
+import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
 
