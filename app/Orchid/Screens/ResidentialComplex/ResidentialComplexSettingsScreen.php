@@ -68,9 +68,9 @@ class ResidentialComplexSettingsScreen extends Screen
         ];
     }
 
-    public function save(ResidentialComplex $residential_complex, Request $request):void
+    public function save(Request $request):void
     {
-        $residential_complex->fill($request->get('residential_complex'))->save();
+        $this->residential_complex->fill($request->get('residential_complex'))->save();
 
         Alert::success('Настройки успешно сохранены');
     }
