@@ -3,10 +3,12 @@
 namespace App\Orchid\Screens\ResidentialComplex;
 
 use App\Models\ResidentialComplex;
+use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Screen;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 
 class ResidentialComplexSettingsScreen extends Screen
@@ -32,7 +34,7 @@ class ResidentialComplexSettingsScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Настройки ' . $this->residential_complex->name;
+        return 'Настройки "' . $this->residential_complex->name . '"';
     }
 
     /**
@@ -57,12 +59,19 @@ class ResidentialComplexSettingsScreen extends Screen
         return [
             Layout::block(
                 Layout::rows([
-                    Input::make('config.price_prefix')
+                    Input::make('residential_complex.price_prefix')
                         ->title('Текст до цены'),
-                    Input::make('config.price_postfix')
+                    Input::make('residential_complex.price_postfix')
                         ->title('Текст после цены')
                 ])
             )->title('Общие')
         ];
+    }
+
+    public function save(ResidentialComplex $residential_complex, Request $request):void
+    {
+        $residential_complex->fill($request->get('residential_complex'))->save();
+
+        Alert::success('Настройки успешно сохранены');
     }
 }

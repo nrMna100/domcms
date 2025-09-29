@@ -117,8 +117,8 @@
 
                     $apartments = [
                         'config' => [
-                            'price_prefix' => $residential_complex->config()->first()?->price_prefix ?? null,
-                            'price_postfix' => $residential_complex->config()->first()?->price_postfix ?? null,
+                            'price_prefix' => $residential_complex->price_prefix ?? null,
+                            'price_postfix' => $residential_complex->price_postfix ?? null,
                         ],
                         'items' => $this->processApartments($apartments_query, $request, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                         'filters' => $this->processFilters($filter_query, $request),
