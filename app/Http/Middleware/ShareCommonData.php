@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Data\FooterData;
 use App\Data\HeadData;
-use App\Data\HeaderData;
+use App\Data\Header;
 use App\Models\Field;
 use App\Models\Settings;
 use Closure;
