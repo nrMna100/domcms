@@ -1,11 +1,14 @@
 @use '../abstracts' as *;
 
-/* Reset transitions on start */
 .preload-transitions * {
-    $null-transition: none !important;
-
-    transition: $null-transition;
+     animation: none !important;
+     transform: none !important;
 }
+/*
+https://css-tricks.com/transitions-only-after-page-load/
+При загрузке: все элементы статичны, без анимаций
+После загрузки: анимации работают нормально при взаимодействии
+*/
 
 html {
     &:not(.with-fancybox) {

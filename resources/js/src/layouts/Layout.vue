@@ -57,7 +57,9 @@ const title = props.headData?.title ?? "Главная";
             <link rel="icon" :href="icon" />
         </template>
     </Head>
-    <Header :headerData="headerData" />
+    <Header :headerData="headerData"
+            :headData="headData"
+    />
     <main id="main-content" class="main-content">
         <slot></slot>
     </main>

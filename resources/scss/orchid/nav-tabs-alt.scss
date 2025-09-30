@@ -1,0 +1,13 @@
+.nav-tabs-alt {
+    margin-left: 7px;
+
+    .nav-tabs  {
+        .nav-item {
+            .nav-link {
+                &.active {
+                    border-bottom-color: #e82a6d !important;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+form {
+    .d-md-flex {
+        background-color: white;
+    }
+}
+
+.form-check-input {
+    &:checked {
+        background-color: #e82a6d;
+        border-color: #e82a6d
+    }
+    &:focus {
+        border-color: #e7477f;
+        box-shadow: 0 0 0 .25rem rgba(232,43,109,.25);
+        outline: 0
+    }
+}
+
+.form-switch {
+    .form-check-input {
+        &:focus {
+            --bs-form-switch-bg: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='%23e7477f'/%3E%3C/svg%3E");
+        }
+        &:checked {
+            &:focus {
+                --bs-form-switch-bg: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='%23FFFFFF'/%3E%3C/svg%3E");
+            }
+        }
+    }
+}

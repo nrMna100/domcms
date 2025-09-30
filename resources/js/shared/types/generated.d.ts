@@ -9,6 +9,8 @@ favicons: Array<any>;
 };
 export type HeaderData = {
 logo: string | null;
+menu: Array<any> | null;
+contacts: Record<string, any> | null
 };
 export type MainData = {
 };

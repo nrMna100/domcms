@@ -1,6 +1,6 @@
 @use '../abstracts' as *;
 
-.main-footer {
+.footer {
     background-color: var(--footer-background-color);
 
     &__wrapper {
@@ -21,7 +21,7 @@
             padding-top: count-step(5);
         }
 
-        &:has(.main-footer__descr) {
+        &:has(.footer__descr) {
             grid-template-areas: 'el-group descr development-company';
             grid-template-columns: auto minmax(auto, 54rem) auto;
 
@@ -33,7 +33,7 @@
             }
 
             @media (get-device-width('tablets') < width < get-device-width('large-desktops')) {
-                & .main-footer__development-company {
+                & .footer__development-company {
                     justify-content: end;
                 }
             }
@@ -47,7 +47,7 @@
             }
         }
 
-        &:not(:has(.main-footer__descr)) {
+        &:not(:has(.footer__descr)) {
             grid-template-areas: 'el-group development-company';
             grid-template-columns: repeat(2, auto);
 

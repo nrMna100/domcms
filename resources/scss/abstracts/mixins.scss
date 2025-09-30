@@ -1,6 +1,6 @@
 @use 'sass:string';
 @use 'sass:map';
-@use 'variables' as *;
+@use 'variables';
 
 /* Reseting */
 @mixin reset-list-styles($margin-top: true, $margin-bottom: true, $padding-left: true) {
@@ -226,7 +226,7 @@
   }
   @if $lh {
     @if $lh == 'auto' {
-      line-height: map.get($line-height-for-font-sizes, #{$size});
+      line-height: map.get(variables.$line-height-for-font-sizes, #{$size});
     } @else {
       line-height: $lh;
     }
@@ -269,8 +269,8 @@
 }
 
 @mixin mq($width, $type: max) {
-  @if map.has-key($breakpoints, $width) {
-    $width: map.get($breakpoints, $width);
+  @if map.has-key(variables.$breakpoints, $width) {
+    $width: map.get(variables.$breakpoints, $width);
     @if $type == max {
       /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
       $width: $width - 0.02px;
@@ -288,8 +288,8 @@
 }
 
 @function get-device-width($width, $type: max) {
-  @if map.has-key($breakpoints, $width) {
-    $width: map.get($breakpoints, $width);
+  @if map.has-key(variables.$breakpoints, $width) {
+    $width: map.get(variables.$breakpoints, $width);
     @if $type == max {
       /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
       $width: $width - 0.02px;

@@ -1,19 +1,19 @@
 <script lang="ts" setup></script>
 
 <template>
-    <footer id="main-footer" class="main-footer">
+    <footer id="footer" class="footer">
         <div class="container">
-            <div class="main-footer__wrapper">
-                <div class="main-footer__el-group">
-                    <p class="main-footer__text">Копирайт</p>
+            <div class="footer__wrapper">
+                <div class="footer__el-group">
+                    <p class="footer__text">Копирайт</p>
 
-                    <a class="main-footer__privacy-policy main-footer__text" href="#"> Текст </a>
+                    <a class="footer__privacy-policy footer__text" href="#"> Текст </a>
                 </div>
 
-                <div class="main-footer__descr">Описание</div>
+                <div class="footer__descr">Описание</div>
 
                 <a
-                    class="main-footer__development-company main-footer__text"
+                    class="footer__development-company footer__text"
                     href="#"
                     target="_blank"
                 >

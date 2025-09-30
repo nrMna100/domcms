@@ -1,6 +1,6 @@
 @use 'sass:list';
 @use 'sass:map';
-@use 'variables' as *;
+@use 'variables';
 
 /* Z-index */
 @function prepand($list, $el) {
@@ -86,7 +86,7 @@
 
 /* Other */
 @function abs-container-position($size) {
-    $breakpoint-width: map.get($breakpoints, $size);
+    $breakpoint-width: map.get(variables.$breakpoints, $size);
 
     @return calc(50vw - (($breakpoint-width - (var(--container-side-padding, 2.8rem) * 2)) / 2));
 }

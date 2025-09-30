@@ -7,9 +7,9 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
-                'resources/js/admin.js',
+                'resources/js/orchid.js',
                 'resources/js/app.ts',
-                'resources/scss/admin.scss',
+                'resources/scss/orchid.scss',
                 'resources/scss/app.scss'
             ],
             refresh: true,

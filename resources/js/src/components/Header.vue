@@ -1,27 +1,29 @@
 <script lang="ts" setup>
 import HeaderData = App.Data.HeaderData;
+import HeadData = App.Data.HeadData;
 import { PropType } from 'vue';
-import getPhoneLink from '@/utils/getPhoneLink';
+import { getPhoneLink } from '@/utils/helpers';
+import ContactIcon from '@/components/ContactIcon.vue';
 
 const props = defineProps({
     headerData: Object as PropType<HeaderData>,
+    headData: Object as PropType<HeadData>,
 });
 
-const hasPhoneVal = Boolean(props.headerData?.contacts?.phone?.value);
-const phoneLink = hasPhoneVal ? getPhoneLink(props.headerData!.contacts.phone.value) : null;
-const socials = ['whatsapp', 'telegram']
-        .filter(social => props.headerData?.contacts?.[social]?.value)
-        .map(social => props.headerData!.contacts[social])
+const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone?.value);
+const socials: string[] = ['whatsapp', 'telegram']
+        .filter(social => props?.headerData?.contacts?.[social]?.value)
+        .map(social => props.headerData!.contacts![social])
 </script>
 
 <template>
-    <header id="main-header" class="main-header">
-        <div class="main-header__wrapper">
-            <div class="main-header__content">
-                <div class="main-header__logo-hamburger-wrapper">
+    <header id="header" class="header">
+        <div class="header__wrapper">
+            <div class="header__content">
+                <div class="header__logo-hamburger-wrapper">
                     <button
                         aria-label="Открыть меню"
-                        class="main-header__hamburger hamburger js-open-full-size-anchor-menu-btn"
+                        class="header__hamburger hamburger"
                         type="button"
                     >
                         <span class="hamburger__content">
@@ -32,37 +34,35 @@ const socials = ['whatsapp', 'telegram']
                         </span>
                     </button>
 
-                    <a class="logo main-header__logo" href="/">
-                        <img class="logo__image" :src="headerData?.logo" width="" height="" alt="" />
+                    <a class="logo header__logo" href="/">
+                        <img class="logo__image" :src="headerData?.logo" width="" height="" :alt="`Логотип сайта ${headData?.siteName}`" />
                     </a>
                 </div>
 
                 <nav v-if="headerData?.menu?.length > 0">
-                    <ul class="anchor-menu main-header__anchor-menu">
-                        <li>
-                            <a class="anchor-menu__item js-anchor-menu-item" href="#"> Элемент </a>
+                    <ul class="anchor-menu header__anchor-menu">
+                        <li v-for="menuEl in headerData!.menu">
+                            <a class="anchor-menu__item" :href="`#${menuEl.url}`">
+                                {{ menuEl.label }}
+                            </a>
                         </li>
                     </ul>
                 </nav>
 
-                <div class="main-header__contacts">
-                    <a v-if="hasPhoneVal"
-                       class="contact"
-                       :href="phoneLink"
-                       :style="{
-                           backgroundImage: `url('${headerData.contacts.phone.icon}')`,
-                           backgroundColor: headerData.contacts.phone.background_color
-                       }"
-                    ></a>
+                <div class="header__contacts">
+                    <ContactIcon
+                        v-if="headerData?.contacts?.phone?.value"
+                        :href="phoneLink"
+                        :icon="headerData!.contacts!.phone!.icon"
+                        :backgroundColor="headerData!.contacts!.phone!.background_color"
+                    ></ContactIcon>
 
-                    <a v-for="social in socials"
-                       class="contact"
-                       :href="social.value"
-                       :style="{
-                           backgroundImage: `url('${social.icon}')`,
-                           backgroundColor: social.background_color
-                       }"
-                    ></a>
+                    <ContactIcon
+                        v-for="social in socials"
+                        :href="social.value"
+                        :icon="social.icon"
+                        :backgroundColor="social.background_color"
+                    ></ContactIcon>
                 </div>
             </div>
         </div>
