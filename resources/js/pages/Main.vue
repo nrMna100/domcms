@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Layout from "@/layouts/Layout.vue";
-import { PropType } from "vue";
+import Layout from '@/layouts/Layout.vue';
+import { PropType } from 'vue';
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
@@ -17,10 +17,5 @@ const props = defineProps({
 </script>
 
 <template>
-    <Layout
-        :headData="headData"
-        :headerData="headerData"
-        :footerData="footerData"
-    >
-    </Layout>
+    <Layout :headData="headData" :headerData="headerData" :footerData="footerData"> </Layout>
 </template>

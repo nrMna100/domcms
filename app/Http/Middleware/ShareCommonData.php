@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Data\FooterData;
 use App\Data\HeadData;
-use App\Data\Header;
+use App\Data\Header\HeaderContactsData;
+use App\Data\Header\HeaderSettingsData;
+use App\Data\HeaderData;
 use App\Models\Field;
 use App\Models\Settings;
 use Closure;
@@ -100,12 +102,12 @@ class ShareCommonData
         return [
             'logo' => $settings->where('name', 'header_logo')->first()?->attachments()->first()?->url(),
             'menu' => $this->prepareMenu($fields),
-            'contacts' => $this->prepareContacts($settings),
-            'settings' => [
-                'header_height' => $settings->where('name', 'header_logo')->first()?->int_value,
-                'header_logo_max_width' => $settings->where('name', 'header_logo')->first()?->int_value,
-                'header_logo_max_height' => $settings->where('name', 'header_logo')->first()?->int_value,
-            ]
+            'contacts' => HeaderContactsData::from($this->prepareContacts($settings)),
+            'settings' => HeaderSettingsData::from([
+                'header_height' => $settings->where('name', 'header_height')->first()?->int_value,
+                'header_logo_max_width' => $settings->where('name', 'header_logo_max_width')->first()?->int_value,
+                'header_logo_max_height' => $settings->where('name', 'header_logo_max_height')->first()?->int_value,
+            ])
         ];
     }
 

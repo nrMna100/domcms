@@ -13,9 +13,7 @@ class HeaderData extends Data
     public function __construct(
         public ?string $logo,
         public ?array $menu,
-        /** @var HeaderContactsData[] */
-        public ?object $contacts,
-        /** @var HeaderSettingsData[] */
-        public ?object $settings
+        public ?HeaderContactsData $contacts,
+        public ?HeaderSettingsData $settings
     ) {}
 }

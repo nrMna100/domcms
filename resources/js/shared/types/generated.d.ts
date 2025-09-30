@@ -10,8 +10,8 @@ favicons: Array<any>;
 export type HeaderData = {
 logo: string | null;
 menu: Array<any> | null;
-contacts: Array<App.Data.Header.HeaderContactsData> | null;
-settings: Array<App.Data.Header.HeaderSettingsData> | null;
+contacts: App.Data.Header.HeaderContactsData | null;
+settings: App.Data.Header.HeaderSettingsData | null;
 };
 export type MainData = {
 };
@@ -27,14 +27,19 @@ ogImage: string | null;
 };
 }
 declare namespace App.Data.Header {
-export type HeaderContactsData = {
+export type ContactItemData = {
 value: string | null;
 background_color: string | null;
 icon: string | null;
 };
+export type HeaderContactsData = {
+phone: App.Data.Header.ContactItemData | null;
+whatsapp: App.Data.Header.ContactItemData | null;
+telegram: App.Data.Header.ContactItemData | null;
+};
 export type HeaderSettingsData = {
-header_height: string | null;
-header_logo_max_width: string | null;
-header_logo_max_height: string | null;
+header_height: number | null;
+header_logo_max_width: number | null;
+header_logo_max_height: number | null;
 };
 }

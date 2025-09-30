@@ -9,8 +9,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class HeaderSettingsData extends Data
 {
     public function __construct(
-        public ?string $header_height,
-        public ?string $header_logo_max_width,
-        public ?string $header_logo_max_height
+        public ?int $header_height,
+        public ?int $header_logo_max_width,
+        public ?int $header_logo_max_height
     ) {}
 }
