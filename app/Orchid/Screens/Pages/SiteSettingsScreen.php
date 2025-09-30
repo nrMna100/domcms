@@ -27,13 +27,13 @@ class SiteSettingsScreen extends Screen
 
         return [
             'header_height' => $settings->where('name', 'header_height')->first()?->int_value,
-            'header_logo' => $settings->where('name', 'header_logo')->first()?->int_value,
+            'header_logo' => $settings->where('name', 'header_logo')->first()?->attachments()->first()?->id,
             'header_logo_max_width' => $settings->where('name', 'header_logo_max_width')->first()?->int_value,
             'header_logo_max_height' => $settings->where('name', 'header_logo_max_height')->first()?->int_value,
-            'favicon_512' => $settings->where('name', 'favicon_512')->first()?->int_value,
-            'favicon_192' => $settings->where('name', 'favicon_192')->first()?->int_value,
-            'favicon_180' => $settings->where('name', 'favicon_180')->first()?->int_value,
-            'favicon_32' => $settings->where('name', 'favicon_32')->first()?->int_value,
+            'favicon_512' => $settings->where('name', 'favicon_512')->first()?->attachments()->first()?->id,
+            'favicon_192' => $settings->where('name', 'favicon_192')->first()?->attachments()->first()?->id,
+            'favicon_180' => $settings->where('name', 'favicon_180')->first()?->attachments()->first()?->id,
+            'favicon_32' => $settings->where('name', 'favicon_32')->first()?->attachments()->first()?->id,
             'sale_department_label' => $settings->where('name', 'sale_department_label')->first()?->string_value,
             'sale_department_address' => $settings->where('name', 'sale_department_address')->first()?->string_value,
             'work_hours_label' => $settings->where('name', 'work_hours_label')->first()?->string_value,
@@ -42,16 +42,16 @@ class SiteSettingsScreen extends Screen
             'phone' => $settings->where('name', 'phone')->first()?->string_value,
             'phone_second_label' => $settings->where('name', 'phone_second_label')->first()?->string_value,
             'phone_second' => $settings->where('name', 'phone_second')->first()?->string_value,
-            'phone_icon' => $settings->where('name', 'phone_icon')->first()?->int_value,
+            'phone_icon' => $settings->where('name', 'phone_icon')->first()?->attachments()->first()?->id,
             'phone_icon_color' => $settings->where('name', 'phone_icon_color')->first()?->string_value,
             'email_label' => $settings->where('name', 'email_label')->first()?->string_value,
             'email' => $settings->where('name', 'email')->first()?->string_value,
-            'email_icon' => $settings->where('name', 'email_icon')->first()?->int_value,
+            'email_icon' => $settings->where('name', 'email_icon')->first()?->attachments()->first()?->id,
             'email_icon_color' => $settings->where('name', 'email_icon_color')->first()?->string_value,
-            'whatsapp_icon' => $settings->where('name', 'whatsapp_icon')->first()?->int_value,
+            'whatsapp_icon' => $settings->where('name', 'whatsapp_icon')->first()?->attachments()->first()?->id,
             'whatsapp_link' => $settings->where('name', 'whatsapp_link')->first()?->string_value,
             'whatsapp_icon_color' => $settings->where('name', 'whatsapp_icon_color')->first()?->string_value,
-            'telegram_icon' => $settings->where('name', 'telegram_icon')->first()?->int_value,
+            'telegram_icon' => $settings->where('name', 'telegram_icon')->first()?->attachments()->first()?->id,
             'telegram_link' => $settings->where('name', 'telegram_link')->first()?->string_value,
             'telegram_icon_color' => $settings->where('name', 'telegram_icon_color')->first()?->string_value,
             'cookie_text' => $settings->where('name', 'cookie_text')->first()?->text_value,
@@ -388,10 +388,14 @@ class SiteSettingsScreen extends Screen
         foreach ($settingsData as $name => $value) {
             $setting = Settings::firstOrNew(['name' => $name]);
 
-            $setting->fill([
-                'name' => $name,
-                $this->getSettingsType($name) => $value
-            ])->save();
+            if ($this->getSettingsType($name) === 'attachment') {
+                $setting->attachments()->sync($request->input($name, []));
+            } else {
+                $setting->fill([
+                    'name' => $name,
+                    $this->getSettingsType($name) => $value
+                ])->save();
+            }
         }
 
         ShareCommonData::clearCache();
@@ -401,13 +405,13 @@ class SiteSettingsScreen extends Screen
     {
         $types = [
             'header_height' => 'int_value',
-            'header_logo' => 'int_value',
+            'header_logo' => 'attachment',
             'header_logo_max_width' => 'int_value',
             'header_logo_max_height' => 'int_value',
-            'favicon_512' => 'int_value',
-            'favicon_192' => 'int_value',
-            'favicon_180' => 'int_value',
-            'favicon_32' => 'int_value',
+            'favicon_512' => 'attachment',
+            'favicon_192' => 'attachment',
+            'favicon_180' => 'attachment',
+            'favicon_32' => 'attachment',
             'sale_department_label' => 'string_value',
             'sale_department_address' => 'string_value',
             'work_hours_label' => 'string_value',
@@ -416,16 +420,16 @@ class SiteSettingsScreen extends Screen
             'phone' => 'string_value',
             'phone_second_label' => 'string_value',
             'phone_second' => 'string_value',
-            'phone_icon' => 'int_value',
+            'phone_icon' => 'attachment',
             'phone_icon_color' => 'string_value',
             'email_label' => 'string_value',
             'email' => 'string_value',
-            'email_icon' => 'int_value',
+            'email_icon' => 'attachment',
             'email_icon_color' => 'string_value',
-            'whatsapp_icon' => 'int_value',
+            'whatsapp_icon' => 'attachment',
             'whatsapp_link' => 'string_value',
             'whatsapp_icon_color' => 'string_value',
-            'telegram_icon' => 'int_value',
+            'telegram_icon' => 'attachment',
             'telegram_link' => 'string_value',
             'telegram_icon_color' => 'string_value',
             'cookie_text' => 'text_value',

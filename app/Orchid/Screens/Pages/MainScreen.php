@@ -3,6 +3,7 @@
 namespace App\Orchid\Screens\Pages;
 
 use App\Helpers\SeoHelper;
+use App\Http\Middleware\ShareCommonData;
 use App\Models\Field;
 use App\Orchid\Layouts\Page\SeoRows;
 use Illuminate\Http\Request;
@@ -177,6 +178,8 @@ class MainScreen extends Screen
 
         $field->update(['bool_value' => !$field->bool_value]);
 
+        ShareCommonData::clearCache();
+
         Toast::warning('Статус изменен успешно');
     }
 
@@ -186,12 +189,16 @@ class MainScreen extends Screen
 
         $field->update(['int_value' => !$field->int_value]);
 
+        ShareCommonData::clearCache();
+
         Toast::warning('Статус изменен успешно');
     }
 
     public function save(Request $request):void
     {
         SeoHelper::save($request, 'main_seo');
+
+        ShareCommonData::clearCache();
 
         Toast::success('Информация успешно сохранена');
     }

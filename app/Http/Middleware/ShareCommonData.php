@@ -10,7 +10,6 @@ use App\Models\Settings;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
-use Orchid\Attachment\Models\Attachment;
 use Symfony\Component\HttpFoundation\Response;
 
 class ShareCommonData
@@ -87,9 +86,9 @@ class ShareCommonData
         ];
 
         foreach (self::FAVICON_SIZES as $settingName) {
-            if ($settings->has($settingName) && $settings[$settingName]->int_value) {
+            if ($settings->has($settingName)) {
                 $size = filter_var($settingName, FILTER_SANITIZE_NUMBER_INT);
-                $headData['favicons'][$size] = Attachment::find($settings[$settingName]->int_value)?->url();
+                $headData['favicons'][$size] = $settings[$settingName]?->attachments()->first()?->url();
             }
         }
 
@@ -99,9 +98,14 @@ class ShareCommonData
     private function prepareHeaderData($settings, $fields): array
     {
         return [
-            'logo' => $this->getAttachmentUrl($settings, 'header_logo'),
+            'logo' => $settings->where('name', 'header_logo')->first()?->attachments()->first()?->url(),
             'menu' => $this->prepareMenu($fields),
-            'contacts' => $this->prepareContacts($settings)
+            'contacts' => $this->prepareContacts($settings),
+            'settings' => [
+                'header_height' => $settings->where('name', 'header_logo')->first()?->int_value,
+                'header_logo_max_width' => $settings->where('name', 'header_logo')->first()?->int_value,
+                'header_logo_max_height' => $settings->where('name', 'header_logo')->first()?->int_value,
+            ]
         ];
     }
 
@@ -123,20 +127,11 @@ class ShareCommonData
             $contacts[$type] = [
                 'value' => $settings->has($keys['value']) ? $settings[$keys['value']]->string_value : null,
                 'background_color' => $settings->has($keys['icon_color']) ? $settings[$keys['icon_color']]->string_value : null,
-                'icon' => $this->getAttachmentUrl($settings, $keys['icon'])
+                'icon' => $settings->where('name', $keys['icon'])->first()?->attachments()->first()?->url()
             ];
         }
 
         return $contacts;
-    }
-
-    private function getAttachmentUrl($settings, string $settingName): ?string
-    {
-        if (!$settings->has($settingName) || !$settings[$settingName]->int_value) {
-            return null;
-        }
-
-        return Attachment::find($settings[$settingName]->int_value)?->url();
     }
 
     public static function clearCache(): void
