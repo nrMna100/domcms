@@ -1,5 +1,5 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
 
 .container {
-  @include container;
+  @include mixins.container;
 }

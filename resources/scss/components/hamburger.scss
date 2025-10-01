@@ -1,13 +1,15 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
+@use '../abstracts/variables';
+@use '../abstracts/functions';
 
 .hamburger {
-    @include steel-size(5rem);
-    @include center-tag-icon;
-    @include reset-btn-styles;
+    @include mixins.square-size(5rem);
+    @include mixins.flex-center;
+    @include mixins.reset-btn;
 
     &__content {
         position: relative;
-        gap: count-step(4);
+        gap: functions.spacing-step(4);
         width: 1.4rem;
         height: 1.1rem;
         padding: 0;
@@ -22,7 +24,7 @@
         display: block;
         width: 100%;
         height: 0.15rem;
-        background-color: var(--ui-c-black, #151515);
+        background-color: var(--#{variables.$prefix}-black, #151515);
         border-radius: 2px;
         opacity: 1;
         transform: rotate(0deg);

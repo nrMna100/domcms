@@ -1,6 +1,5 @@
-@use '../abstracts' as *;
-
-$z-ajax-content-elements: content, ajax-placeholder;
+@use '../abstracts/mixins';
+@use '../abstracts/variables';
 
 .js-ajax-content-placeholder {
     position: relative;
@@ -8,28 +7,28 @@ $z-ajax-content-elements: content, ajax-placeholder;
     &--background {
         &--light {
             &::after {
-                background-color: var(--ui-c-white, #fff);
+                background-color: var(--#{variables.$prefix}-c-white, #fff);
             }
         }
 
         &--dark {
             &::after {
-                background-color: var(--ui-c-light-grey, #f4f4f4);
+                background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
             }
         }
     }
 
     & > * {
         position: relative;
-        z-index: set-z-index($z-ajax-content-elements, content);
+        z-index: 0;
     }
 
     &::after {
-        @include pseudo;
+        @include mixins.pseudo-element;
 
         top: 0;
         left: 0;
-        z-index: set-z-index($z-ajax-content-elements, ajax-placeholder);
+        z-index: 1;
         visibility: hidden;
         width: 100%;
         height: 100%;

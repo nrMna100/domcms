@@ -1,4 +1,4 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
 
 html {
     font-size: 10px; /* stylelint-disable-line */
@@ -15,5 +15,5 @@ h4,
 h5,
 h6,
 p {
-    @include reset-text-margin;
+    @include mixins.reset-text;
 }

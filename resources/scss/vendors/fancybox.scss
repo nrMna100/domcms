@@ -1,4 +1,6 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
 @use '@node/@fancyapps/ui/dist/fancybox/fancybox.css';
 
 .fancybox__container {
@@ -22,7 +24,7 @@
     }
 
     &.iframe-video {
-        padding: 0 calc(var(--container-side-padding));
+        padding: 0 calc(var(--#{variables.$prefix}-container-side-padding));
 
         & .fancybox__content {
             padding: 0;
@@ -45,7 +47,7 @@
 .fancybox__content {
     max-height: 80%;
 
-    @include flat-section-svg;
+    @include mixins.property-plan-svg-path;
 
     &.demo-modal > .f-button.is-close-btn {
         --f-button-width: 4rem;
@@ -53,17 +55,17 @@
         --f-button-svg-width: 3rem;
         --f-button-svg-height: 3rem;
         --f-button-svg-stroke-width: 0.2rem;
-        top: count-step(10);
-        right: count-step(10);
+        top: functions.spacing-step(10);
+        right: functions.spacing-step(10);
         opacity: 1;
 
         & svg {
             stroke: #747b8f;
         }
 
-        @include mq('tablets') {
-            top: count-step(6);
-            right: count-step(6);
+        @include mixins.breakpoint('tablets') {
+            top: functions.spacing-step(6);
+            right: functions.spacing-step(6);
         }
     }
 }

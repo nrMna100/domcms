@@ -1,8 +1,9 @@
-@use '../abstracts' as *;
+@use '../abstracts/variables';
+@use '../abstracts/mixins';
 
 .section {
   &__content {
-    @include ui-section-title-offset;
+    @include mixins.section-title-spacing;
   }
 
   &__title {
@@ -12,11 +13,11 @@
 
     &--color {
       &--black {
-        @include ui-title-size(var(--ui-c-black, #151515));
+        @include mixins.section-title(var(--#{variables.$prefix}-black, #151515));
       }
 
       &--white {
-        @include ui-title-size(var(--ui-c-white, #fff));
+        @include mixins.section-title(var(--#{variables.$prefix}-c-white, #fff));
       }
     }
   }

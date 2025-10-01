@@ -1,8 +1,8 @@
-@use '../abstracts' as *;
+@use '../abstracts/variables';
 
 /* Scrollbar */
 *::-webkit-scrollbar {
-    width: var(--default-scrollbar-width, 0.6rem) !important;
+    width: var(--#{variables.$prefix}-default-scrollbar-width, 0.6rem) !important;
 }
 
 *::-webkit-scrollbar-thumb {
@@ -12,5 +12,5 @@
 
 *::-webkit-scrollbar-track,
 *::-webkit-scrollbar-corner {
-    background-color: var(--ui-c-light-gray, #f0f0f0) !important;
+    background-color: var(--#{variables.$prefix}-light-gray, #f0f0f0) !important;
 }

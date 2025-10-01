@@ -1,44 +1,46 @@
-@use '../abstracts' as *;
+@use '../abstracts/variables';
+@use '../abstracts/mixins';
 
 :root {
   /* Colors */
-  --ui-c-white: #fff;
-  --ui-c-light-grey: #f4f4f4;
-  --ui-c-mercury: #e8e8e8;
-  --ui-c-medium-grey: #c2c2c2;
-  --ui-c-silver: #c6c6c6;
-  --ui-c-dark-grey: #787878;
-  --ui-c-black: #151515;
-  --ui-c-red: #fa2727;
-  --ui-c-transparent-gray: rgb(50 50 50 / 60%);
-  --ui-c-red-pink-gradient: linear-gradient(225deg, #f700a1 0%, #f02d13 100%);
+  --#{variables.$prefix}-c-white: #fff;
+  --#{variables.$prefix}-light-grey: #f4f4f4;
+  --#{variables.$prefix}-mercury: #e8e8e8;
+  --#{variables.$prefix}-medium-grey: #c2c2c2;
+  --#{variables.$prefix}-silver: #c6c6c6;
+  --#{variables.$prefix}-dark-grey: #787878;
+  --#{variables.$prefix}-black: #151515;
+  --#{variables.$prefix}-red: #fa2727;
+  --#{variables.$prefix}-transparent-gray: rgb(50 50 50 / 60%);
+  --#{variables.$prefix}-red-pink-gradient: linear-gradient(225deg, #f700a1 0%, #f02d13 100%);
 
   /* Scroll */
-  --current-scrollbar-width: 0px;
-  --default-scrollbar-width: 0.6rem;
-  --viewport-width-without-scrollbar: calc(100vw - var(--current-scrollbar-width));
+  --#{variables.$prefix}-current-scrollbar-width: 0px;
+  --#{variables.$prefix}-default-scrollbar-width: 0.6rem;
+  --#{variables.$prefix}-viewport-width-without-scrollbar: calc(100vw - var(--#{variables.$prefix}-current-scrollbar-width));
 
   /* Borders */
-  --ui-border-8: 8px;
-  --ui-border-4: 4px;
+  --#{variables.$prefix}-b-8: 8px;
+  --#{variables.$prefix}-b-4: 4px;
 
   /* Container */
-  --container-side-padding: 2.8rem;
+  --#{variables.$prefix}-container-side-padding: 2.8rem;
 
   /* Header */
-  --header-height: var(--header-base-height, 7rem);
-  --header-margin-top: 2rem;
-  --header-content-offset: 2rem;
-  --full-size-demo-banner: 0rem;
+  --#{variables.$prefix}-header-height: var(--#{variables.$prefix}-header-base-height, 7rem);
+  --#{variables.$prefix}-header-margin-top: 2rem;
+  --#{variables.$prefix}-header-content-offset: 2rem;
+  --#{variables.$prefix}-full-size-demo-banner: 0rem;
 
   /* Swiper */
-  --swiper-pagination-height: 1.2rem;
+  --#{variables.$prefix}-swiper-pagination-height: 1.2rem;
 
-  @include mq('large-desktops') {
-    --header-height: calc(var(--header-base-height, 7rem) - 0.5rem);
+  /* Media */
+  @include mixins.breakpoint('large-desktops') {
+    --#{variables.$prefix}-header-height: calc(var(--#{variables.$prefix}-header-base-height, 7rem) - 0.5rem);
   }
 
-  @include mq('tablets') {
-    --container-side-padding: 1.6rem;
+  @include mixins.breakpoint('tablets') {
+    --#{variables.$prefix}-container-side-padding: 1.6rem;
   }
 }

@@ -1,9 +1,9 @@
-@use 'sass:string';
 @use 'sass:map';
 @use 'variables';
+@use 'functions';
 
-/* Reseting */
-@mixin reset-list-styles($margin-top: true, $margin-bottom: true, $padding-left: true) {
+/* List style reset */
+@mixin reset-list($margin-top: true, $margin-bottom: true, $padding-left: true) {
   list-style: none;
 
   @if $margin-top {
@@ -19,19 +19,21 @@
   }
 }
 
+/* Checkbox styles reset. Must be used in Firefox */
 @mixin reset-checkbox {
-  /* These styles are set for Firefox */
   position: absolute;
   left: -9999px;
   cursor: pointer;
   opacity: 0;
 }
 
-@mixin reset-text-margin {
+/* Text styles reset */
+@mixin reset-text {
   margin-top: 0;
   margin-bottom: 0;
 }
 
+/* Input styles reset */
 @mixin reset-input($outline: true, $border: true, $background-color: true, $padding: true) {
   @if $outline {
     outline: none;
@@ -50,7 +52,8 @@
   }
 }
 
-@mixin reset-btn-styles(
+/* Btn styles reset */
+@mixin reset-btn (
   $cursor: true,
   $border: true,
   $padding: true,
@@ -80,11 +83,11 @@
   }
 }
 
-/* active state */
-@mixin active-state($hover: true, $active: true, $focus-visible: true) {
+/* Providing a reusable way to add interactive states with conditional control over which states to include. */
+@mixin interactive-states($hover: true, $active: true, $focus-visible: true) {
   @if $hover {
     &:hover {
-      @include hover {
+      @include hover-only {
         @content;
       }
     }
@@ -103,8 +106,15 @@
   }
 }
 
-/* Icons */
-@mixin steel-size($size) {
+/* Preventing hover styles from affecting touch devices where hover states can cause usability issues. */
+@mixin hover-only {
+    @media (hover: hover) and (pointer: fine) {
+        @content;
+    }
+}
+
+/* Creating a square element with equal width and height. */
+@mixin square-size($size) {
   @if $size {
     width: $size;
     min-width: $size;
@@ -112,37 +122,34 @@
   }
 }
 
-@mixin center-tag-icon {
+/* Flex centering */
+@mixin flex-center {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
 }
 
-@mixin center-background-icon($position-is-absolute: false) {
+/* Absolute center */
+@mixin absolute-center {
+    inset: 0;
+    margin: auto;
+}
+
+/* Background icon center */
+@mixin background-icon-center($position-is-absolute: false) {
   background-repeat: no-repeat;
   background-position: center;
 
   @if $position-is-absolute {
     position: absolute;
 
-    @include absolute-positioning;
+    @include absolute-center;
   }
 }
 
-@mixin absolute-positioning {
-  inset: 0;
-  margin: auto;
-}
-
-/* Count ui steps */
-@function count-step($value) {
-  $ui-step: 0.5rem;
-
-  @return calc($value * $ui-step);
-}
-
-@mixin align($text-line-height, $el-size, $el-selector, $text-selector) {
+/* Ensuring vertical alignment between text and icons/buttons in flex layouts */
+@mixin vertical-align-flex($text-line-height, $el-size, $el-selector, $text-selector) {
   display: flex;
   flex-wrap: nowrap;
 
@@ -157,70 +164,23 @@
   }
 }
 
-/* https://engageinteractive.co.uk/blog/top-10-scss-mixins */
-
-@mixin push-auto {
+/* Applying auto margins to center a block-level element within its parent container */
+@mixin center-block {
   margin: {
     right: auto;
     left: auto;
   }
 }
 
-@mixin pseudo($display: block, $pos: absolute, $content: '') {
+/* Pseudo-element setup */
+@mixin pseudo-element($display: block, $pos: absolute, $content: '') {
   position: $pos;
   display: $display;
   content: $content;
 }
 
-@mixin responsive-ratio($x, $y, $pseudo: false) {
-  $padding: string.unquote(($y / $x) * 100 + '%');
-
-  @if $pseudo {
-    &::before {
-      @include pseudo($pos: relative);
-
-      width: 100%;
-      padding-top: $padding;
-    }
-  } @else {
-    padding-top: $padding;
-  }
-}
-
-@mixin triangle($color, $direction, $size: 6px, $position: absolute, $round: false) {
-  @include pseudo($pos: $position);
-
-  width: 0;
-  height: 0;
-
-  @if $round {
-    border-radius: 3px;
-  }
-
-  @if $direction == down {
-    border-left: $size solid transparent;
-    border-right: $size solid transparent;
-    border-top: $size solid $color;
-    margin-top: 0 - round($size / 2.5);
-  } @else if $direction == up {
-    border-left: $size solid transparent;
-    border-right: $size solid transparent;
-    border-bottom: $size solid $color;
-    margin-bottom: 0 - round($size / 2.5);
-  } @else if $direction == right {
-    border-top: $size solid transparent;
-    border-bottom: $size solid transparent;
-    border-left: $size solid $color;
-    margin-right: -$size;
-  } @else if $direction == left {
-    border-top: $size solid transparent;
-    border-bottom: $size solid transparent;
-    border-right: $size solid $color;
-    margin-left: -$size;
-  }
-}
-
-@mixin font-size($size: false, $lh: 'auto') {
+/* Setting text size by mapping it to a font-size and line-height */
+@mixin text-scale($size: false, $lh: 'auto') {
   @if $size {
     font-size: $size;
   }
@@ -233,8 +193,9 @@
   }
 }
 
-@mixin font-source($size: false, $lh: 'auto', $weight: 500, $color: var(--ui-c-black)) {
-  @include font-size($size, $lh);
+/* Setting all text styles */
+@mixin text-style($size: false, $lh: 'auto', $weight: 500, $color: var(--#{variables.$prefix}-black)) {
+  @include text-scale($size, $lh);
 
   font-family: 'Wix Madefor Display', sans-serif;
 
@@ -247,7 +208,8 @@
   }
 }
 
-@mixin input-placeholder {
+/* Cross-browser placeholder styling */
+@mixin cross-browser-placeholder {
   &:-moz-placeholder {
     @content;
   }
@@ -262,99 +224,79 @@
   }
 }
 
-@mixin truncate($overflow: ellipsis) {
+/* Truncates text to one line with ellipsis, preventing wrap and hiding overflow */
+@mixin text-truncate($overflow: ellipsis) {
   overflow: hidden;
   text-overflow: $overflow;
   white-space: nowrap;
 }
 
-@mixin mq($width, $type: max) {
+/* Generating responsive media queries using predefined breakpoints, with support for min/max-width and automatic offset calculations.*/
+@mixin breakpoint($width, $type: max) {
   @if map.has-key(variables.$breakpoints, $width) {
     $width: map.get(variables.$breakpoints, $width);
+
     @if $type == max {
-      /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
-      $width: $width - 0.02px;
+        $width: functions.get-offset-max-width($width);
     }
+
     @media only screen and (#{$type}-width: $width) {
       @content;
     }
   }
 }
 
-@mixin hover {
-  @media (hover: hover) and (pointer: fine) {
-    @content;
-  }
-}
-
-@function get-device-width($width, $type: max) {
-  @if map.has-key(variables.$breakpoints, $width) {
-    $width: map.get(variables.$breakpoints, $width);
-    @if $type == max {
-      /* Why is 0.02px — https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/ */
-      $width: $width - 0.02px;
-    }
-
-    @return $width;
-  }
-}
-
-@function get-max-width($width) {
-  @return $width - 0.02px;
-}
-
-@mixin container-width($subtract-padding: false) {
+/* Responsive container width system */
+@mixin responsive-container-width($subtract-padding: false) {
   @if ($subtract-padding) {
-    max-width: calc(get-device-width('large-desktops') - var(--container-side-padding, 2.8rem) * 2);
+      max-width: calc(#{functions.get-breakpoint('large-desktops')} - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
 
-    @include mq('large-desktops') {
-      max-width: calc(get-device-width('desktops') - var(--container-side-padding, 2.8rem) * 2);
+    @include breakpoint('large-desktops') {
+        max-width: calc(#{functions.get-breakpoint('desktops')} - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
     }
 
-    @include mq('desktops') {
-      max-width: calc(get-device-width('tablets') - var(--container-side-padding, 2.8rem) * 2);
+    @include breakpoint('desktops') {
+        max-width: calc(#{functions.get-breakpoint('tablets')} - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
     }
 
-    @include mq('tablets') {
-      max-width: calc(get-device-width('phones') - var(--container-side-padding, 2.8rem) * 2);
+    @include breakpoint('tablets') {
+        max-width: calc(#{functions.get-breakpoint('phones')} - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
     }
   } @else {
-    max-width: get-device-width('large-desktops');
+    max-width: functions.get-breakpoint('large-desktops');
 
-    @include mq('large-desktops') {
-      max-width: get-device-width('desktops');
+    @include breakpoint('large-desktops') {
+      max-width: functions.get-breakpoint('desktops');
     }
 
-    @include mq('desktops') {
-      max-width: get-device-width('tablets');
+    @include breakpoint('desktops') {
+      max-width: functions.get-breakpoint('tablets');
     }
 
-    @include mq('tablets') {
-      max-width: get-device-width('phones');
+    @include breakpoint('tablets') {
+      max-width: functions.get-breakpoint('phones');
     }
   }
 }
 
+/* Settings container styles */
 @mixin container($has-padding: true) {
-  @include push-auto;
+  @include center-block;
 
   position: relative;
   box-sizing: border-box;
   width: 100%;
 
   @if $has-padding {
-    padding-right: var(--container-side-padding, 2.8rem);
-    padding-left: var(--container-side-padding, 2.8rem);
+    padding-right: var(--#{variables.$prefix}-container-side-padding, 2.8rem);
+    padding-left: var(--#{variables.$prefix}-container-side-padding, 2.8rem);
   }
 
-  @include container-width();
+  @include responsive-container-width();
 }
 
-/*
-We expand swiper left and right sides, to prevent slides with borders go outside of them.
-You can look at the same example on saunelis.ru.
-*/
-@mixin prevent-border-slides-go-outside($free-space: 0.5rem) {
+/* Expanding swiper container boundaries to prevent slides with borders from being cut off or creating visual gaps at the edges */
+@mixin swiper-border-compensation($free-space: 0.5rem) {
   box-sizing: border-box;
   width: calc(100% + $free-space);
   padding: calc($free-space / 2);
@@ -363,77 +305,81 @@ You can look at the same example on saunelis.ru.
   margin-left: calc($free-space / -2);
 }
 
-@mixin ui-section-offset($direction: 'top') {
+/* Applying consistent vertical margins to layout sections with responsive breakpoints. */
+@mixin section-spacing($direction: 'top') {
   @if $direction == 'top' {
-    margin-top: count-step(24);
+    margin-top: functions.spacing-step(24);
 
-    @include mq('desktops') {
-      margin-top: count-step(16);
+    @include breakpoint('desktops') {
+      margin-top: functions.spacing-step(16);
     }
 
-    @include mq('phones') {
-      margin-top: count-step(13);
+    @include breakpoint('phones') {
+      margin-top: functions.spacing-step(13);
     }
   } @else if $direction == 'bottom' {
-    margin-bottom: count-step(24);
+    margin-bottom: functions.spacing-step(24);
 
-    @include mq('desktops') {
-      margin-bottom: count-step(16);
+    @include breakpoint('desktops') {
+      margin-bottom: functions.spacing-step(16);
     }
 
-    @include mq('phones') {
-      margin-bottom: count-step(13);
+    @include breakpoint('phones') {
+      margin-bottom: functions.spacing-step(13);
     }
   }
 }
 
-/* Lines */
-@mixin ui-line($from: left, $offset: 3, $color: var(--ui-c-light-grey, f4f4f4)) {
+/* Adding decorative border lines to elements with spacing. Supports all four directions with customizable color and offset */
+@mixin separator-line($from: left, $offset: 3, $color: var(--#{variables.$prefix}-light-grey, #f4f4f4)) {
   @if $from == left {
-    margin-left: count-step($offset);
-    padding-left: count-step($offset);
+    margin-left: functions.spacing-step($offset);
+    padding-left: functions.spacing-step($offset);
     border-left: 1px solid $color;
   } @else if $from == top {
-    margin-top: count-step($offset);
-    padding-top: count-step($offset);
+    margin-top: functions.spacing-step($offset);
+    padding-top: functions.spacing-step($offset);
     border-top: 1px solid $color;
   } @else if $from == bottom {
-    margin-bottom: count-step($offset);
-    padding-bottom: count-step($offset);
+    margin-bottom: functions.spacing-step($offset);
+    padding-bottom: functions.spacing-step($offset);
     border-bottom: 1px solid $color;
   } @else if $from == right {
-    margin-right: count-step($offset);
-    padding-right: count-step($offset);
+    margin-right: functions.spacing-step($offset);
+    padding-right: functions.spacing-step($offset);
     border-right: 1px solid $color;
   }
 }
 
-@mixin ui-section-title-offset {
-  margin-top: count-step(8);
+/* Applying top spacing to section titles */
+@mixin section-title-spacing {
+  margin-top: functions.spacing-step(8);
 
-  @include mq('phones') {
-    margin-top: count-step(5);
+  @include breakpoint('phones') {
+    margin-top: functions.spacing-step(5);
   }
 }
 
-@mixin ui-title-size($color) {
-  @include font-source(3.6rem, 'auto', 600, false);
+/* Setting section title styles */
+@mixin section-title($color) {
+  @include text-style(3.6rem, 'auto', 600, false);
 
   color: $color;
 
-  @include mq('phones') {
-    @include font-size(2.4rem);
+  @include breakpoint('phones') {
+    @include text-scale(2.4rem);
   }
 }
 
-@mixin ui-checkbox($size: false) {
+/* Setting checkbox styles */
+@mixin checkbox-base($size: false) {
   & {
-    @include center-tag-icon;
+    @include flex-center;
   }
 
   @if $size {
     & {
-      @include steel-size($size);
+      @include square-size($size);
     }
   }
 
@@ -448,43 +394,11 @@ You can look at the same example on saunelis.ru.
   }
 }
 
-@mixin ui-checkbox-theme-state-default {
-  & {
-    background-color: var(--ui-c-white, #fff);
-    border: 1px solid var(--ui-c-dark-grey, #787878);
-  }
-
-  & svg {
-    opacity: 0;
-  }
-}
-
-@mixin ui-checkbox-theme-state-active {
-  & {
-    background-color: var(--ui-c-black, #151515);
-    border: 1px solid var(--ui-c-black, #151515);
-  }
-
-  & svg {
-    opacity: 1;
-  }
-}
-
-@mixin ui-checkbox-theme-state-hovered {
-  & {
-    background-color: var(--ui-c-white, #fff);
-    border: 1px solid var(--ui-c-black, #151515);
-  }
-
-  & svg {
-    opacity: 0;
-  }
-}
-
-@mixin ui-wp-editor($size: 'default', $color: #151515) {
+/* Setting markdown editor styles */
+@mixin markdown-editor($size: 'default', $color: #151515) {
   & ul,
   & ol {
-    padding-left: count-step(4);
+    padding-left: functions.spacing-step(4);
     margin-top: 0;
     margin-bottom: 0;
   }
@@ -501,46 +415,45 @@ You can look at the same example on saunelis.ru.
     & ul,
     & ol {
       & > * + * {
-        margin-top: count-step(2);
+        margin-top: functions.spacing-step(2);
       }
     }
 
     & p,
     li {
-      @include font-source(1.6rem, 'auto', 500, $color);
+      @include text-style(1.6rem, 'auto', 500, $color);
 
-      @include mq('small-phones') {
-        @include font-size(1.4rem);
+      @include breakpoint('small-phones') {
+        @include text-scale(1.4rem);
       }
     }
 
     & > * + *:is(ol, ul, p) {
-      margin-top: count-step(4);
+      margin-top: functions.spacing-step(4);
     }
   } @else if $size == 'small' {
     & ul,
     & ol {
       & > * + * {
-        margin-top: count-step(1);
+        margin-top: functions.spacing-step(1);
       }
     }
 
     & p,
     li {
-      @include font-source(1.2rem, 'auto', 500, $color);
+      @include text-style(1.2rem, 'auto', 500, $color);
     }
 
     & > * + *:is(ol, ul, p) {
-      margin-top: count-step(2);
+      margin-top: functions.spacing-step(2);
     }
   }
 }
 
-@mixin flat-section-svg {
-  &:is(svg) {
-    path {
-      fill: var(--ui-c-dark-grey);
-      opacity: 0.5;
+/* Setting property plan svg path styles */
+@mixin property-plan-svg-path {
+    &:is(svg) path {
+        fill: var(--ui-c-dark-grey);
+        opacity: 0.5;
     }
-  }
 }

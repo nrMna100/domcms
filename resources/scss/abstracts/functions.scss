@@ -1,107 +1,38 @@
-@use 'sass:list';
 @use 'sass:map';
 @use 'variables';
 
-/* Z-index */
-@function prepand($list, $el) {
-    $list: list.join($el, $list);
-
-    @return $list;
-}
-
-@function set-z-index($list, $element) {
-    $z-index: list.index($list, $element);
-
-    @if $z-index {
-        @return $z-index;
-    }
-
-    @warn 'There is no item "#{$element}" in this list; choose one of: #{$list}';
-    @return null;
-}
-
-@function insert-before($list, $anchor, $elToPut) {
-    $list-length: list.length($list);
-
-    @if $list-length == 0 {
-        @warn "$list is empty";
-        @return null;
-    }
-
-    $anchor-ind: list.index($list, $anchor);
-
-    @if not $anchor-ind {
-        @warn 'There is no item "#{$anchor}" in this list; choose one of: #{$list}';
-        @return null;
-    }
-
-    $first-part: ();
-    $second-part: ();
-
-    @for $i from 1 through $anchor-ind {
-        $first-part: list.append($first-part, list.nth($list, $i));
-    }
-
-    @for $i from $anchor-ind through $list-length {
-        $second-part: list.append($second-part, list.nth($list, $i));
-    }
-
-    $result: list.join(list.set-nth($first-part, -1, $elToPut), $second-part);
-
-    @return $result;
-}
-
-@function insert-after($list, $anchor, $elToPut) {
-    $list-length: list.length($list);
-
-    @if $list-length == 0 {
-        @warn "$list is empty";
-        @return null;
-    }
-
-    $anchor-ind: list.index($list, $anchor);
-
-    @if not $anchor-ind {
-        @warn 'There is no item "#{$anchor}" in this list; choose one of: #{$list}';
-        @return null;
-    }
-
-    $first-part: ();
-    $second-part: ();
-
-    @for $i from 1 through $anchor-ind {
-        $first-part: list.append($first-part, list.nth($list, $i));
-    }
-
-    @for $i from $anchor-ind through $list-length {
-        $second-part: list.append($second-part, list.nth($list, $i));
-    }
-
-    $result: list.join($first-part, list.set-nth($second-part, 1, $elToPut));
-
-    @return $result;
-}
-
-/* /Z-index */
-
-/* Other */
+/* Centers a container of a specific breakpoint width within the viewport, considering its padding. */
 @function abs-container-position($size) {
     $breakpoint-width: map.get(variables.$breakpoints, $size);
 
-    @return calc(50vw - (($breakpoint-width - (var(--container-side-padding, 2.8rem) * 2)) / 2));
+    @return calc(50vw - (($breakpoint-width - (var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2)) / 2));
 }
 
-@function calc-slide-width-before-swiper-initialization($slides-per-view, $space-between) {
-    $gap-total: ($slides-per-view - 1) * $space-between;
+/* Maintaining consistent spacing scale across the project */
+@function spacing-step($value) {
+    $step: 0.5rem;
 
-    @return 0 0 calc((100% - $gap-total) / $slides-per-view);
+    @return calc($value * $step);
 }
 
-/* flex: 0 0 calc((100% - (1.8 - 1) * 10px) / 1.8);
-   Explanation:
-   - (1.8 - 1) = 0.8 gaps between slides (since 2 slides = 1 gap, 3 slides = 2 gaps, etc.)
-   - Subtract total gap space: 0.8 * 10px = 8px
-   - Divide remaining space by 1.8
-*/
+/* Get offset max width
+If you must you max-width, be sure to offset it by at least 0.02px. That is, use max-width: 479.98px instead of max-width: 480px, since the latter will have a small overlap with min-width: 480px.
+- https://weekendprojects.dev/posts/which-responsive-media-query-breakpoints-should-you-use/#why-are-we-offsetting-002px
+- https://dev.to/rstacruz/what-media-query-breakpoints-should-i-use-292c
+ */
+@function get-offset-max-width($max-width) {
+    @return $max-width - 0.02px;
+}
 
-/* /Other */
+/* Get breakpoint widths from a configuration map, with optional conversion to max-width values. */
+@function get-breakpoint($width, $type: max) {
+    @if map.has-key(variables.$breakpoints, $width) {
+        $width: map.get(variables.$breakpoints, $width);
+
+        @if $type == max {
+            $width: get-offset-max-width($width);
+        }
+
+        @return $width;
+    }
+}

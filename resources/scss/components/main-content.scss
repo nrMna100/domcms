@@ -1,4 +1,4 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
 
 .main-content {
     display: flex;
@@ -6,14 +6,12 @@
     flex-direction: column;
 
     &__has-bottom-offset {
-        @include ui-section-offset('bottom');
+        @include mixins.section-spacing('bottom');
     }
 
-    &__contacts {
-        &:not(.main-content__has-bottom-offset) {
-            @include mq('desktops') {
-                @include ui-section-offset('bottom');
-            }
+    &__contacts:not(.main-content__has-bottom-offset) {
+        @include mixins.breakpoint('desktops') {
+            @include mixins.section-spacing('bottom');
         }
     }
 }

@@ -1,48 +1,50 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
 
 .footer {
     background-color: var(--footer-background-color);
 
     &__wrapper {
         display: grid;
-        gap: count-step(5);
+        gap: functions.spacing-step(5);
         align-items: center;
         justify-content: space-between;
-        padding-top: count-step(4);
-        padding-bottom: count-step(5);
+        padding-top: functions.spacing-step(4);
+        padding-bottom: functions.spacing-step(5);
         border-top: 1px solid var(--footer-elements-color);
 
-        @include mq('large-desktops') {
-            padding-top: count-step(6);
-            padding-bottom: count-step(6);
+        @include mixins.breakpoint('large-desktops') {
+            padding-top: functions.spacing-step(6);
+            padding-bottom: functions.spacing-step(6);
         }
 
-        @include mq('phones') {
-            padding-top: count-step(5);
+        @include mixins.breakpoint('phones') {
+            padding-top: functions.spacing-step(5);
         }
 
         &:has(.footer__descr) {
             grid-template-areas: 'el-group descr development-company';
             grid-template-columns: auto minmax(auto, 54rem) auto;
 
-            @include mq('large-desktops') {
+            @include mixins.breakpoint('large-desktops') {
                 grid-template-areas:
-          'descr descr'
-          'el-group development-company';
+                  'descr descr'
+                  'el-group development-company';
                 grid-template-columns: repeat(2, auto);
             }
 
-            @media (get-device-width('tablets') < width < get-device-width('large-desktops')) {
+            @media (functions.get-breakpoint('tablets') < width < functions.get-breakpoint('large-desktops')) {
                 & .footer__development-company {
                     justify-content: end;
                 }
             }
 
-            @include mq('tablets') {
+            @include mixins.breakpoint('tablets') {
                 grid-template-areas:
-          'descr'
-          'el-group'
-          'development-company';
+                  'descr'
+                  'el-group'
+                  'development-company';
                 grid-template-columns: auto;
             }
         }
@@ -51,10 +53,10 @@
             grid-template-areas: 'el-group development-company';
             grid-template-columns: repeat(2, auto);
 
-            @include mq('phones') {
+            @include mixins.breakpoint('phones') {
                 grid-template-areas:
-          'el-group'
-          'development-company';
+                  'el-group'
+                  'development-company';
                 grid-template-columns: auto;
             }
         }
@@ -64,16 +66,16 @@
         display: flex;
         flex-flow: column nowrap;
         grid-area: el-group;
-        gap: count-step(2);
+        gap: functions.spacing-step(2);
 
-        @media (get-device-width('tablets') < width < get-device-width('large-desktops')) {
+        @media (functions.get-breakpoint('tablets') < width < functions.get-breakpoint('large-desktops')) {
             flex-direction: row;
-            gap: count-step(5);
+            gap: functions.spacing-step(5);
         }
     }
 
     &__text {
-        @include font-source(1.2rem, 'auto', 500, var(--footer-elements-color));
+        @include mixins.text-style(1.2rem, 'auto', 500, var(--footer-elements-color));
     }
 
     &__privacy-policy {
@@ -83,14 +85,14 @@
     &__descr {
         grid-area: descr;
 
-        @include ui-wp-editor('small', var(--footer-elements-color));
+        @include mixins.markdown-editor('small', var(--footer-elements-color));
     }
 
     &__development-company {
         display: flex;
         flex-wrap: nowrap;
         grid-area: development-company;
-        gap: count-step(2);
+        gap: functions.spacing-step(2);
         align-items: center;
         text-decoration: none;
 
@@ -99,9 +101,9 @@
             transition: 0.2s fill;
         }
 
-        @include active-state {
+        @include mixins.interactive-states {
             & svg path {
-                fill: var(--ui-c-red, #e7220c);
+                fill: var(--#{variables.$prefix}-red, #e7220c);
             }
         }
     }

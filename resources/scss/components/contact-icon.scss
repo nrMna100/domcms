@@ -1,15 +1,15 @@
-@use '../abstracts' as *;
+@use '../abstracts/mixins';
 
 .contact-icon {
-  @include center-background-icon;
-  @include steel-size(3.4rem);
+  @include mixins.background-icon-center;
+  @include mixins.square-size(3.4rem);
 
   display: block;
   background-size: 1.8rem;
   border-radius: 50%;
   transition: 0.2s filter;
 
-  @include active-state {
+  @include mixins.interactive-states {
     filter: brightness(0.9);
   }
 }
