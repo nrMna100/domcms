@@ -25,7 +25,7 @@
         & ~ .main-content {
             margin-top: calc(var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-full-size-demo-banner, 0px));
 
-            @include mixins.interactive-states('large-desktops') {
+            @include mixins.breakpoint('large-desktops') {
                 margin-top: calc(
                     var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-header-content-offset, 2rem) +
                     var(--#{variables.$prefix}-full-size-demo-banner, 0px)
@@ -56,12 +56,12 @@
             border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
             border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
-            @include mixins.interactive-states('large-desktops') {
+            @include mixins.breakpoint('large-desktops') {
                 padding-right: functions.spacing-step(3);
                 padding-left: functions.spacing-step(3);
             }
 
-            @include mixins.interactive-states('phones') {
+            @include mixins.breakpoint('phones') {
                 padding-right: functions.spacing-step(2);
                 padding-left: functions.spacing-step(2);
             }
@@ -102,13 +102,13 @@
         align-items: center;
         height: 100%;
 
-        @include mixins.interactive-states('phones') {
+        @include mixins.breakpoint('phones') {
             gap: functions.spacing-step(2);
         }
     }
 
     &__hamburger {
-        @include mixins.interactive-states('large-desktops', min) {
+        @include mixins.breakpoint('large-desktops', min) {
             display: none;
         }
     }
@@ -125,7 +125,7 @@
         gap: functions.spacing-step(5);
         justify-content: center;
 
-        @include mixins.interactive-states('large-desktops') {
+        @include mixins.breakpoint('large-desktops') {
             display: none;
         }
     }
@@ -144,7 +144,7 @@
         text-decoration: none;
         transition: 0.2s color;
 
-        @include mixins.interactive-states() {
+        @include mixins.interactive-states {
             color: var(--active-link-color);
         }
     }
