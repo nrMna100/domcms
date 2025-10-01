@@ -335,13 +335,15 @@ class SliderScreen extends Screen
             'string_value' => 'slider'
         ])->first();
 
-        Field::updateOrCreate([
-            'field_id' => $parent->id,
-            'page' => 'slider',
-            'name' => 'add_bottom_margin',
-        ], [
-            'bool_value' => $request->get('add_bottom_margin')
-        ]);
+        foreach (self::$controller_fields as $name) {
+            Field::updateOrCreate([
+                'field_id' => $parent->id,
+                'page' => 'slider',
+                'name' => $name,
+            ], [
+                'string_value' => $request->get($name)
+            ]);
+        }
 
         Toast::success('Информация успешно сохранена');
     }
