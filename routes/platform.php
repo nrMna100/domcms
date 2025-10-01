@@ -39,9 +39,9 @@ Route::screen('/pages/main', App\Orchid\Screens\Pages\MainScreen::class)
 // Site -> Pages -> Main -> Blocks
 $mainPages = [
     [
-        'slug' => 'main',
-        'title' => 'Главный экран',
-        'screen' => App\Orchid\Screens\Pages\Main\MainScreen::class
+        'slug' => 'slider',
+        'title' => 'Слайдер',
+        'screen' => App\Orchid\Screens\Pages\Main\SliderScreen::class
     ],
     [
         'slug' => 'about_project',

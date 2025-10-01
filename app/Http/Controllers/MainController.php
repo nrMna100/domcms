@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\Main\SlideData;
+use App\Data\Main\SliderData;
 use App\Data\SeoData;
 use App\Helpers\SeoHelper;
 use App\Models\Field;
+use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 
 class MainController extends Controller
@@ -21,14 +24,39 @@ class MainController extends Controller
         ])->orderBy('order')->get();
         foreach ($blocks as $block) {
             if ($block->page == 'main') {
-                $slides = [];
+                $additionalFields = $slides = [];
                 foreach ($block->fields()->where('name', 'slide_image')->get() as $slide) {
-                    $slides[] = $slide->attachments()->first()?->url();
+                    $resizes = [];
+
+                    foreach ($slide->media()->where('parent_id', null)->where('extension', '!=', 'webp')->get() as $media) {
+                        foreach ($slide->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
+                            if ($children->extension == 'webp') {
+                                $resizes["{$children->group}"]['webp'] = $children?->url();
+                            } else {
+                                $resizes["{$children->group}"]['original'] = $children?->url();
+                            }
+                        }
+
+                        $slides[] = SlideData::from([
+                            'original' => $media?->url(),
+                            'webp' => $slide->media()
+                                ->where('extension', 'webp')
+                                ->where('group', 'original')
+                                ->where('parent_id', $media->id)
+                                ->first()?->url(),
+                            'resizes' => $resizes
+                        ]);
+                    }
                 }
-                $page_data['main'] = [
+                foreach (SliderScreen::getControllerFields() as $field) {
+                    $additionalFields[$field] = $block->fields()->where('name', $field)->first()?->string_value;
+                }
+
+                $page_data['slider'] = SliderData::from([
                     'slides' => $slides,
-                    'add_bottom_margin' => $block->where('name', 'add_bottom_margin')->first()?->bool_value,
-                ];
+                    'order' => $block->order,
+                    'fields' => $additionalFields
+                ]);
             }
         }
 

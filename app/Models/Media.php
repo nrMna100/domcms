@@ -35,7 +35,8 @@ class Media extends Model
         'hash',
         'group',
         'apartment_id',
-        'parent_id'
+        'parent_id',
+        'field_id'
     ];
 
     /**
@@ -87,9 +88,20 @@ class Media extends Model
      *
      * @return bool|null
      */
-    public function delete()
+    public function delete(): ?bool
     {
-        if ($this->exists) Storage::disk('public')->delete($this->physicalPath($this->group));
+        if ($this->children()->exists()) {
+            $this->children()->each(function (Media $media) {
+                $media->delete();
+            });
+        }
+        if ($this->exists && !$this->parent_id) {
+            $path = $this->field_id
+                ? "slides/{$this->field_id}"
+                : "slides/{$this->appartment_id}";
+
+            Storage::disk('public')->deleteDirectory($path);
+        }
 
         return parent::delete();
     }

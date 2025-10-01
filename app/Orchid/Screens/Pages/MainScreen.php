@@ -106,8 +106,8 @@ class MainScreen extends Screen
     public function createDefaultStructure(): void
     {
         $fields = [
-            'main' => (object)[
-                'name' => 'Главный экран',
+            'slider' => (object)[
+                'name' => 'Слайдер',
                 'order' => 0,
             ],
             'about_project' => (object)[

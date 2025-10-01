@@ -12,8 +12,10 @@ const props = defineProps({
     seoData: Object as PropType<SeoData>,
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
-    mainData: Object as PropType<MainData>,
+    pageData: Object as PropType<MainData>,
 });
+
+console.log(props.pageData);
 </script>
 
 <template>

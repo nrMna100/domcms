@@ -2,24 +2,66 @@
 
 namespace App\Orchid\Screens\Pages\Main;
 
+use App\Jobs\ConvertSlideImages;
 use App\Models\Field;
+use App\Models\Media;
 use Illuminate\Http\Request;
-use Orchid\Attachment\Models\Attachment;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Switcher;
-use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 
-class MainScreen extends Screen
+class SliderScreen extends Screen
 {
+    /**
+     * Список полей, которые передаются в контроллер для Vue
+     * При добавлении в экран новых полей обязательно добавить их в этот массив
+     * @var array|string[]
+     */
+    public static array $controller_fields = [
+        'add_bottom_margin',
+        'slides',
+        'label_value',
+        'label_color',
+        'label_background_color',
+        'title_value',
+        'title_color',
+        'subtitle_value',
+        'subtitle_color',
+        'button_value',
+        'button_background_color',
+        'button_label_color',
+        'button_border_color',
+        'button_icon_fill_color',
+        'button_icon_border_color',
+        'button_background_hover_color',
+        'button_label_hover_color',
+        'button_border_hover_color',
+        'button_icon_fill_hover_color',
+        'button_icon_border_hover_color',
+        'modal_title',
+        'modal_subtitle',
+        'modal_submit_label',
+        'modal_submit_yandex_goal',
+        'widget_left_title',
+        'widget_left_subtitle',
+        'widget_right_title',
+        'widget_right_subtitle',
+        'widget_text_color',
+        'widget_background_color',
+        'widget_background_transparency',
+    ];
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -29,7 +71,7 @@ class MainScreen extends Screen
     {
         $parent = Field::where([
             'page' => 'main',
-            'string_value' => 'main'
+            'string_value' => 'slider'
         ])->first();
 
         return [
@@ -76,7 +118,10 @@ class MainScreen extends Screen
         return [
             Layout::modal('addOrEditSlideModal', [
                 Layout::rows([
-                    Upload::make('image')->title('Картинка')
+                    Input::make('media')
+                        ->accept('image/*')
+                        ->help('Максимальный вес 10мб.')
+                        ->type('file'),
                 ])
             ])
                 ->title('Добавление слайда')
@@ -87,7 +132,7 @@ class MainScreen extends Screen
                 Layout::tabs([
                     'Слайды' => Layout::sortable('slides', [
                         Sight::make('image')->render(function ($slide) {
-                            $url = $slide->attachments()->first()?->url();
+                            $url = $slide->media()->first()?->url();
 
                             return "<img src='{$url}' alt='Слайд' class='img-thumbnail' style='max-height: 50px'/>";
                         }),
@@ -230,25 +275,45 @@ class MainScreen extends Screen
 
     public function addOrEditSlide(Request $request): void
     {
-        if ($request->has('image')) {
+        if ($request->has('media')) {
             $parent = Field::where([
                 'page' => 'main',
-                'string_value' => 'main'
+                'string_value' => 'slider'
             ])->first();
             $slide = $request->has('id')
                 ? Field::find($request->get('id'))
                 : new Field();
-
             $slide->fill([
                 'field_id' => $parent->id,
                 'name' => 'slide_image',
                 'page' => 'main',
             ])->save();
-            $slide->attachments()->sync($request->input('image', []));
+
+            $file = $request->file('media');
+
+            if (!$slide->media()->where('hash', md5_file($file->getRealPath()))->exists()) {
+                $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+
+                Storage::putFileAs('slides/'.$slide->id.'/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
+                $media = Media::create([
+                    'name' => $file_name,
+                    'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
+                    'mime' => $file->getClientMimeType(),
+                    'extension' => $file->getClientOriginalExtension(),
+                    'size' => $file->getSize(),
+                    'path' => 'slides/'.$slide->id.'/original/',
+                    'user_id' => Auth::id(),
+                    'hash' => md5_file($file->getRealPath()),
+                    'field_id' => $slide->id,
+                    'group' => 'original'
+                ]);
+
+                if ($media->extension !== 'svg') ConvertSlideImages::dispatch($media->id);
+            }
 
             Toast::success('Информация успешно сохранена');
         } else {
-            if ($request->has('id')) {
+            if ($request->has('media')) {
                 Field::find($request->get('id'))->delete();
             }
             Alert::error('Картинка обязательна');
@@ -258,7 +323,6 @@ class MainScreen extends Screen
     public function deleteSlide(Request $request): void
     {
         $field = Field::find($request->get('id'));
-        Attachment::destroy($field->int_value);
         $field->delete();
 
         Toast::success('Слайд успешно удален');
@@ -268,17 +332,22 @@ class MainScreen extends Screen
     {
         $parent = Field::where([
             'page' => 'main',
-            'string_value' => 'main'
+            'string_value' => 'slider'
         ])->first();
 
         Field::updateOrCreate([
             'field_id' => $parent->id,
-            'page' => 'main',
+            'page' => 'slider',
             'name' => 'add_bottom_margin',
         ], [
             'bool_value' => $request->get('add_bottom_margin')
         ]);
 
         Toast::success('Информация успешно сохранена');
+    }
+
+    public static function getControllerFields():array
+    {
+        return self::$controller_fields;
     }
 }

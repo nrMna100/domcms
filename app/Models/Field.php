@@ -33,7 +33,12 @@ class Field extends Model
 
     public function delete(): ?bool
     {
-        $this->attachments()->delete();
+        $this->attachments()->each(function ($attachment) {
+            $attachment->delete();
+        });
+        $this->media()->each(function (Media $media) {
+            $media->delete();
+        });
 
         return parent::delete();
     }
@@ -41,5 +46,10 @@ class Field extends Model
     public function fields(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Field::class);
+    }
+
+    public function media(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Media::class);
     }
 }

@@ -13,8 +13,6 @@ menu: Array<any> | null;
 contacts: App.Data.Header.HeaderContactsData | null;
 settings: App.Data.Header.HeaderSettingsData | null;
 };
-export type MainData = {
-};
 export type PolicyData = {
 };
 export type SeoData = {
@@ -41,5 +39,17 @@ export type HeaderSettingsData = {
 header_height: number | null;
 header_logo_max_width: number | null;
 header_logo_max_height: number | null;
+};
+}
+declare namespace App.Data.Main {
+export type SlideData = {
+original: string | null;
+webp: string | null;
+resizes: Array<any> | null;
+};
+export type SliderData = {
+order: boolean;
+slides: Array<App.Data.Main.SlideData> | null;
+fields: Array<any>;
 };
 }
