@@ -30,7 +30,6 @@ class SliderScreen extends Screen
      */
     public static array $controller_fields = [
         'add_bottom_margin',
-        'slides',
         'label_value',
         'label_color',
         'label_background_color',
@@ -74,10 +73,18 @@ class SliderScreen extends Screen
             'string_value' => 'slider'
         ])->first();
 
-        return [
-            'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get(),
-            'add_bottom_margin' => $parent->fields()->where('name', 'add_bottom_margin')->first()?->bool_value
+        // Базовые данные
+        $data = [
+            'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get()
         ];
+
+        // Динамически добавляем поля из controller_fields
+        foreach (self::$controller_fields as $name) {
+            $field = $parent->fields()->where('name', $name)->first();
+            $data[$name] = $field?->string_value;
+        }
+
+        return $data;
     }
 
     /**
