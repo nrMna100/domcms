@@ -9,7 +9,7 @@
     class SliderData extends Data
 	{
         public function __construct(
-            public bool $order,
+            public int $order,
             /** @var SlideData[] */
             public ?array $slides,
             public array $fields

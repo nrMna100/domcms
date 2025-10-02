@@ -16,6 +16,67 @@ use Orchid\Support\Facades\Layout;
 
 class SiteSettingsScreen extends Screen
 {
+    public array $types = [
+        'header_height' => 'int_value',
+        'header_logo' => 'attachment',
+        'header_logo_max_width' => 'int_value',
+        'header_logo_max_height' => 'int_value',
+        'favicon_512' => 'attachment',
+        'favicon_192' => 'attachment',
+        'favicon_180' => 'attachment',
+        'favicon_32' => 'attachment',
+        'sale_department_label' => 'string_value',
+        'sale_department_address' => 'string_value',
+        'work_hours_label' => 'string_value',
+        'work_hours_text' => 'string_value',
+        'phone_label' => 'string_value',
+        'phone' => 'string_value',
+        'phone_second_label' => 'string_value',
+        'phone_second' => 'string_value',
+        'phone_icon' => 'attachment',
+        'phone_icon_color' => 'string_value',
+        'email_label' => 'string_value',
+        'email' => 'string_value',
+        'email_icon' => 'attachment',
+        'email_icon_color' => 'string_value',
+        'whatsapp_icon' => 'attachment',
+        'whatsapp_link' => 'string_value',
+        'whatsapp_icon_color' => 'string_value',
+        'telegram_icon' => 'attachment',
+        'telegram_link' => 'string_value',
+        'telegram_icon_color' => 'string_value',
+        'cookie_text' => 'text_value',
+        'cookie_button_label' => 'string_value',
+        'cookie_border_color' => 'string_value',
+        'cookie_button_label_color' => 'string_value',
+        'cookie_button_bg_color' => 'string_value',
+        'cookie_button_border_color' => 'string_value',
+        'cookie_button_icon_fill' => 'string_value',
+        'cookie_button_icon_stroke' => 'string_value',
+        'cookie_button_hover_label_color' => 'string_value',
+        'cookie_button_hover_bg_color' => 'string_value',
+        'cookie_button_hover_border_color' => 'string_value',
+        'cookie_button_hover_icon_fill' => 'string_value',
+        'cookie_button_hover_icon_stroke' => 'string_value',
+        'footer_description' => 'text_value',
+        'footer_bg_color' => 'string_value',
+        'copyright_text' => 'string_value',
+        'policy_link_text' => 'string_value',
+        'agreement_text' => 'string_value',
+        'agreement_link_text' => 'string_value',
+        'leadgets' => 'string_value',
+        'yandex_counter' => 'string_value',
+        'yandex_default_goal' => 'string_value',
+        'yandex_map_api_key' => 'string_value',
+        'input_name_placeholder' => 'string_value',
+        'input_phone_placeholder' => 'string_value',
+        'input_email_placeholder' => 'string_value',
+        'form_success_title' => 'string_value',
+        'form_success_text' => 'string_value',
+        'error_404_text' => 'text_value',
+        'error_404_link_text' => 'string_value',
+    ];
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -24,67 +85,17 @@ class SiteSettingsScreen extends Screen
     public function query(): iterable
     {
         $settings = Settings::all();
+        $data = [];
 
-        return [
-            'header_height' => $settings->where('name', 'header_height')->first()?->int_value,
-            'header_logo' => $settings->where('name', 'header_logo')->first()?->attachments()->first()?->id,
-            'header_logo_max_width' => $settings->where('name', 'header_logo_max_width')->first()?->int_value,
-            'header_logo_max_height' => $settings->where('name', 'header_logo_max_height')->first()?->int_value,
-            'favicon_512' => $settings->where('name', 'favicon_512')->first()?->attachments()->first()?->id,
-            'favicon_192' => $settings->where('name', 'favicon_192')->first()?->attachments()->first()?->id,
-            'favicon_180' => $settings->where('name', 'favicon_180')->first()?->attachments()->first()?->id,
-            'favicon_32' => $settings->where('name', 'favicon_32')->first()?->attachments()->first()?->id,
-            'sale_department_label' => $settings->where('name', 'sale_department_label')->first()?->string_value,
-            'sale_department_address' => $settings->where('name', 'sale_department_address')->first()?->string_value,
-            'work_hours_label' => $settings->where('name', 'work_hours_label')->first()?->string_value,
-            'work_hours_text' => $settings->where('name', 'work_hours_text')->first()?->string_value,
-            'phone_label' => $settings->where('name', 'phone_label')->first()?->string_value,
-            'phone' => $settings->where('name', 'phone')->first()?->string_value,
-            'phone_second_label' => $settings->where('name', 'phone_second_label')->first()?->string_value,
-            'phone_second' => $settings->where('name', 'phone_second')->first()?->string_value,
-            'phone_icon' => $settings->where('name', 'phone_icon')->first()?->attachments()->first()?->id,
-            'phone_icon_color' => $settings->where('name', 'phone_icon_color')->first()?->string_value,
-            'email_label' => $settings->where('name', 'email_label')->first()?->string_value,
-            'email' => $settings->where('name', 'email')->first()?->string_value,
-            'email_icon' => $settings->where('name', 'email_icon')->first()?->attachments()->first()?->id,
-            'email_icon_color' => $settings->where('name', 'email_icon_color')->first()?->string_value,
-            'whatsapp_icon' => $settings->where('name', 'whatsapp_icon')->first()?->attachments()->first()?->id,
-            'whatsapp_link' => $settings->where('name', 'whatsapp_link')->first()?->string_value,
-            'whatsapp_icon_color' => $settings->where('name', 'whatsapp_icon_color')->first()?->string_value,
-            'telegram_icon' => $settings->where('name', 'telegram_icon')->first()?->attachments()->first()?->id,
-            'telegram_link' => $settings->where('name', 'telegram_link')->first()?->string_value,
-            'telegram_icon_color' => $settings->where('name', 'telegram_icon_color')->first()?->string_value,
-            'cookie_text' => $settings->where('name', 'cookie_text')->first()?->text_value,
-            'cookie_button_label' => $settings->where('name', 'cookie_button_label')->first()?->string_value,
-            'cookie_border_color' => $settings->where('name', 'cookie_border_color')->first()?->string_value,
-            'cookie_button_label_color' => $settings->where('name', 'cookie_button_label_color')->first()?->string_value,
-            'cookie_button_bg_color' => $settings->where('name', 'cookie_button_bg_color')->first()?->string_value,
-            'cookie_button_border_color' => $settings->where('name', 'cookie_button_border_color')->first()?->string_value,
-            'cookie_button_icon_fill' => $settings->where('name', 'cookie_button_icon_fill')->first()?->string_value,
-            'cookie_button_icon_stroke' => $settings->where('name', 'cookie_button_icon_stroke')->first()?->string_value,
-            'cookie_button_hover_label_color' => $settings->where('name', 'cookie_button_hover_label_color')->first()?->string_value,
-            'cookie_button_hover_bg_color' => $settings->where('name', 'cookie_button_hover_bg_color')->first()?->string_value,
-            'cookie_button_hover_border_color' => $settings->where('name', 'cookie_button_hover_border_color')->first()?->string_value,
-            'cookie_button_hover_icon_fill' => $settings->where('name', 'cookie_button_hover_icon_fill')->first()?->string_value,
-            'cookie_button_hover_icon_stroke' => $settings->where('name', 'cookie_button_hover_icon_stroke')->first()?->string_value,
-            'footer_description' => $settings->where('name', 'footer_description')->first()?->text_value,
-            'footer_bg_color' => $settings->where('name', 'footer_bg_color')->first()?->string_value,
-            'copyright_text' => $settings->where('name', 'copyright_text')->first()?->string_value,
-            'policy_link_text' => $settings->where('name', 'policy_link_text')->first()?->string_value,
-            'agreement_text' => $settings->where('name', 'agreement_text')->first()?->string_value,
-            'agreement_link_text' => $settings->where('name', 'agreement_link_text')->first()?->string_value,
-            'leadgets' => $settings->where('name', 'leadgets')->first()?->string_value,
-            'yandex_counter' => $settings->where('name', 'yandex_counter')->first()?->string_value,
-            'yandex_default_goal' => $settings->where('name', 'yandex_default_goal')->first()?->string_value,
-            'yandex_map_api_key' => $settings->where('name', 'yandex_map_api_key')->first()?->string_value,
-            'input_name_placeholder' => $settings->where('name', 'input_name_placeholder')->first()?->string_value,
-            'input_phone_placeholder' => $settings->where('name', 'input_phone_placeholder')->first()?->string_value,
-            'input_email_placeholder' => $settings->where('name', 'input_email_placeholder')->first()?->string_value,
-            'form_success_title' => $settings->where('name', 'form_success_title')->first()?->string_value,
-            'form_success_text' => $settings->where('name', 'form_success_text')->first()?->string_value,
-            'error_404_text' => $settings->where('name', 'error_404_text')->first()?->text_value,
-            'error_404_link_text' => $settings->where('name', 'error_404_link_text')->first()?->string_value,
-        ];
+        foreach ($this->types as $name => $type) {
+            if ($type === 'attachment') {
+                $data[$name] = $settings->where('name', $name)->first()?->attachments()->first()?->id;
+            } else {
+                $data[$name] = $settings->where('name', $name)->first()?->$type;
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -388,7 +399,7 @@ class SiteSettingsScreen extends Screen
         foreach ($settingsData as $name => $value) {
             $setting = Settings::firstOrNew(['name' => $name]);
 
-            if ($this->getSettingsType($name) === 'attachment') {
+            if ($this->getSettingsType($name) === 'attachment' && $request->has($name)) {
                 $setting->attachments()->sync($request->input($name, []));
             } else {
                 $setting->fill([
@@ -403,67 +414,6 @@ class SiteSettingsScreen extends Screen
 
     private function getSettingsType($name): ?string
     {
-        $types = [
-            'header_height' => 'int_value',
-            'header_logo' => 'attachment',
-            'header_logo_max_width' => 'int_value',
-            'header_logo_max_height' => 'int_value',
-            'favicon_512' => 'attachment',
-            'favicon_192' => 'attachment',
-            'favicon_180' => 'attachment',
-            'favicon_32' => 'attachment',
-            'sale_department_label' => 'string_value',
-            'sale_department_address' => 'string_value',
-            'work_hours_label' => 'string_value',
-            'work_hours_text' => 'string_value',
-            'phone_label' => 'string_value',
-            'phone' => 'string_value',
-            'phone_second_label' => 'string_value',
-            'phone_second' => 'string_value',
-            'phone_icon' => 'attachment',
-            'phone_icon_color' => 'string_value',
-            'email_label' => 'string_value',
-            'email' => 'string_value',
-            'email_icon' => 'attachment',
-            'email_icon_color' => 'string_value',
-            'whatsapp_icon' => 'attachment',
-            'whatsapp_link' => 'string_value',
-            'whatsapp_icon_color' => 'string_value',
-            'telegram_icon' => 'attachment',
-            'telegram_link' => 'string_value',
-            'telegram_icon_color' => 'string_value',
-            'cookie_text' => 'text_value',
-            'cookie_button_label' => 'string_value',
-            'cookie_border_color' => 'string_value',
-            'cookie_button_label_color' => 'string_value',
-            'cookie_button_bg_color' => 'string_value',
-            'cookie_button_border_color' => 'string_value',
-            'cookie_button_icon_fill' => 'string_value',
-            'cookie_button_icon_stroke' => 'string_value',
-            'cookie_button_hover_label_color' => 'string_value',
-            'cookie_button_hover_bg_color' => 'string_value',
-            'cookie_button_hover_border_color' => 'string_value',
-            'cookie_button_hover_icon_fill' => 'string_value',
-            'cookie_button_hover_icon_stroke' => 'string_value',
-            'footer_description' => 'text_value',
-            'footer_bg_color' => 'string_value',
-            'copyright_text' => 'string_value',
-            'policy_link_text' => 'string_value',
-            'agreement_text' => 'string_value',
-            'agreement_link_text' => 'string_value',
-            'leadgets' => 'string_value',
-            'yandex_counter' => 'string_value',
-            'yandex_default_goal' => 'string_value',
-            'yandex_map_api_key' => 'string_value',
-            'input_name_placeholder' => 'string_value',
-            'input_phone_placeholder' => 'string_value',
-            'input_email_placeholder' => 'string_value',
-            'form_success_title' => 'string_value',
-            'form_success_text' => 'string_value',
-            'error_404_text' => 'text_value',
-            'error_404_link_text' => 'string_value',
-        ];
-
-        return $types[$name] ?? null;
+        return $this->types[$name] ?? null;
     }
 }

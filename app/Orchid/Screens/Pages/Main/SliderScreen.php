@@ -80,8 +80,7 @@ class SliderScreen extends Screen
 
         // Динамически добавляем поля из controller_fields
         foreach (self::$controller_fields as $name) {
-            $field = $parent->fields()->where('name', $name)->first();
-            $data[$name] = $field?->string_value;
+            $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
         }
 
         return $data;
