@@ -28,7 +28,7 @@ class SliderScreen extends Screen
      * При добавлении в экран новых полей обязательно добавить их в этот массив
      * @var array|string[]
      */
-    public static array $controller_fields = [
+    public static array $additional_fields = [
         'add_bottom_margin',
         'label_value',
         'label_color',
@@ -78,8 +78,8 @@ class SliderScreen extends Screen
             'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get()
         ];
 
-        // Динамически добавляем поля из controller_fields
-        foreach (self::$controller_fields as $name) {
+        // Дополнительные поля
+        foreach (self::$additional_fields as $name) {
             $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
         }
 
@@ -93,7 +93,7 @@ class SliderScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Главный экран';
+        return 'Слайдер';
     }
 
     /**
@@ -261,12 +261,12 @@ class SliderScreen extends Screen
                     ])
                 ]),
                 Layout::rows([
+                    Input::make('main_color')
+                        ->title('Основной цвет фона')
+                        ->type('color'),
                     Switcher::make('add_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
-                    Input::make('main_color')
-                        ->title('Основной цвет фона')
-                        ->type('color')
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
@@ -341,7 +341,7 @@ class SliderScreen extends Screen
             'string_value' => 'slider'
         ])->first();
 
-        foreach (self::$controller_fields as $name) {
+        foreach (self::$additional_fields as $name) {
             Field::updateOrCreate([
                 'field_id' => $parent->id,
                 'page' => 'slider',
@@ -354,8 +354,8 @@ class SliderScreen extends Screen
         Toast::success('Информация успешно сохранена');
     }
 
-    public static function getControllerFields():array
+    public static function getAdditionalFields():array
     {
-        return self::$controller_fields;
+        return self::$additional_fields;
     }
 }

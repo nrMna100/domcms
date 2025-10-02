@@ -48,7 +48,7 @@ class MainController extends Controller
                         ]);
                     }
                 }
-                foreach (SliderScreen::getControllerFields() as $field) {
+                foreach (SliderScreen::getAdditionalFields() as $field) {
                     $additionalFields[$field] = $block->fields()->where('name', $field)->first()?->string_value;
                 }
 
