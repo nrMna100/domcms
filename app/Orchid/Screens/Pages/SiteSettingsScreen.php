@@ -396,7 +396,7 @@ class SiteSettingsScreen extends Screen
         foreach ($this->types as $name => $type) {
             $setting = Settings::firstOrNew(['name' => $name]);
 
-            if ($this->getSettingsType($name) === 'attachment' && $request->input($name)) {
+            if ($this->getSettingsType($name) === 'attachment') {
                 $setting->attachments()->sync($request->input($name, []));
             } else {
                 $setting->fill([
