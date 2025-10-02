@@ -393,18 +393,15 @@ class SiteSettingsScreen extends Screen
 
     public function save(Request $request): void
     {
-        $settingsData = $request->all();
-        unset($settingsData['_token'], $settingsData['_method']);
-
-        foreach ($settingsData as $name => $value) {
+        foreach ($this->types as $name => $type) {
             $setting = Settings::firstOrNew(['name' => $name]);
 
-            if ($this->getSettingsType($name) === 'attachment' && $request->has($name)) {
+            if ($this->getSettingsType($name) === 'attachment' && $request->input($name)) {
                 $setting->attachments()->sync($request->input($name, []));
             } else {
                 $setting->fill([
                     'name' => $name,
-                    $this->getSettingsType($name) => $value
+                    $this->getSettingsType($name) => $request->get($name),
                 ])->save();
             }
         }
