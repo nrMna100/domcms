@@ -1,13 +1,72 @@
 import './bootstrap';
-import {Fancybox} from "@fancyapps/ui"
-import "@fancyapps/ui/dist/fancybox/fancybox.css"
+import { Fancybox } from '@fancyapps/ui';
+import '@fancyapps/ui/dist/fancybox/fancybox.css';
+import { Controller } from '@hotwired/stimulus';
 
-document.addEventListener("turbo:load", () => {
-    Fancybox.bind("[data-fancybox]", {});
-})
-document.addEventListener("DOMContentLoaded", () => {
-    Fancybox.bind("[data-fancybox]", {});
-})
-window.copyText = function(btn) {
-    navigator.clipboard.writeText(btn.dataset.text)
-}
+document.addEventListener('turbo:load', () => {
+    Fancybox.bind('[data-fancybox]', {});
+});
+document.addEventListener('DOMContentLoaded', () => {
+    Fancybox.bind('[data-fancybox]', {});
+});
+window.copyText = function (btn) {
+    navigator.clipboard.writeText(btn.dataset.text).then((r) => console.log(r));
+};
+
+// Обработчик кастомного поля цвета - App\Orchid\Fields\ColorNullable
+Orchid.register(
+    'color-nullable',
+    class extends Controller {
+        static targets = [
+            'colorInput',
+            'hiddenInput',
+            'statusIndicator',
+            'statusText',
+            'statusIcon',
+            'clearBtn',
+        ];
+        static values = { name: String };
+
+        connect() {
+            this.updateDisplay();
+        }
+
+        // Обновляем отображение и скрытое поле
+        updateDisplay() {
+            const colorValue = this.colorInputTarget.value;
+            const hasColor = colorValue && colorValue !== '#000000';
+
+            if (hasColor) {
+                // Если цвет выбран и не черный по умолчанию
+                this.hiddenInputTarget.value = colorValue;
+                this.element.classList.remove('color-nulled');
+                this.element.classList.add('color-selected');
+                this.statusTextTarget.textContent = `Выбран цвет: ${colorValue}`;
+
+                // Устанавливаем цвет для индикатора
+                if (this.hasStatusIconTarget) {
+                    this.statusIconTarget.style.background = colorValue;
+                    this.statusIconTarget.style.borderColor = colorValue;
+                }
+            } else {
+                // Если цвет пустой или черный по умолчанию
+                this.hiddenInputTarget.value = '';
+                this.element.classList.remove('color-selected');
+                this.element.classList.add('color-nulled');
+                this.statusTextTarget.textContent = 'Цвет не выбран';
+
+                // Сбрасываем индикатор
+                if (this.hasStatusIconTarget) {
+                    this.statusIconTarget.style.background = 'transparent';
+                    this.statusIconTarget.style.borderColor = '#ccc';
+                }
+            }
+        }
+
+        // Очистка цвета
+        clearColor() {
+            this.colorInputTarget.value = '#000000';
+            this.updateDisplay();
+        }
+    }
+);

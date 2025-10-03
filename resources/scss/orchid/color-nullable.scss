@@ -1,0 +1,27 @@
+.color-nullable-input:not([value]) {
+    opacity: 0.5;
+    border: 2px dashed #6c757d;
+}
+
+.color-nullable-input[value=""] {
+    opacity: 0.5;
+    border: 2px dashed #6c757d;
+}
+
+.color-status .icon-circle {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+}
+
+.color-nulled .color-status .icon-circle {
+    background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 5px,
+            #f8f9fa 5px,
+            #f8f9fa 10px
+    ) !important;
+}

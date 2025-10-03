@@ -5,6 +5,7 @@ namespace App\Orchid\Screens\Pages\Main;
 use App\Jobs\ConvertSlideImages;
 use App\Models\Field;
 use App\Models\Media;
+use App\Orchid\Fields\ColorNullable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -165,68 +166,50 @@ class SliderScreen extends Screen
                             Input::make('label_value')
                                 ->title('Значение'),
                             Group::make([
-                                Input::make('label_color')
-                                    ->title('Цвет текста')
-                                    ->type('color'),
-                                Input::make('label_background_color')
-                                    ->title('Цвет фона')
-                                    ->type('color'),
+                                ColorNullable::make('label_color')->title('Цвет текста'),
+                                ColorNullable::make('label_background_color')->title('Цвет фона'),
                             ])
                         ]),
                         'Заголовки' => Layout::rows([
                             Group::make([
                                 Input::make('title_value')
                                     ->title('Заголовок'),
-                                Input::make('title_color')
-                                    ->title('Цвет заголовка')
-                                    ->type('color'),
+                                ColorNullable::make('title_color')->title('Цвет заголовка'),
                             ]),
                             Group::make([
                                 Input::make('subtitle_value')
                                     ->title('Подзаголовок'),
-                                Input::make('subtitle_color')
-                                    ->title('Цвет подзаголовка')
-                                    ->type('color'),
+                                ColorNullable::make('subtitle_color')->title('Цвет подзаголовка'),
                             ])
                         ]),
                         'Кнопка вызова модального окна' => Layout::rows([
                             Input::make('button_value')
                                 ->title('Лейбл'),
                             Group::make([
-                                Input::make('button_background_color')
+                                ColorNullable::make('button_background_color')
                                     ->help('Фон')
-                                    ->title('Цвета')
-                                    ->type('color'),
-                                Input::make('button_label_color')
-                                    ->help('Лейбл')
-                                    ->type('color'),
-                                Input::make('button_border_color')
-                                    ->help('Обводка')
-                                    ->type('color'),
-                                Input::make('button_icon_fill_color')
-                                    ->help('Фон иконки')
-                                    ->type('color'),
-                                Input::make('button_icon_border_color')
-                                    ->help('Обводка иконки')
-                                    ->type('color'),
+                                    ->title('Цвета'),
+                                ColorNullable::make('button_label_color')
+                                    ->help('Лейбл'),
+                                ColorNullable::make('button_border_color')
+                                    ->help('Обводка'),
+                                ColorNullable::make('button_icon_fill_color')
+                                    ->help('Фон иконки'),
+                                ColorNullable::make('button_icon_border_color')
+                                    ->help('Обводка иконки'),
                             ])->alignEnd(),
                             Group::make([
-                                Input::make('button_background_hover_color')
+                                ColorNullable::make('button_background_hover_color')
                                     ->help('Фон')
-                                    ->title('Цвета при наведении')
-                                    ->type('color'),
-                                Input::make('button_label_hover_color')
-                                    ->help('Лейбл')
-                                    ->type('color'),
-                                Input::make('button_border_hover_color')
-                                    ->help('Обводка')
-                                    ->type('color'),
-                                Input::make('button_icon_fill_hover_color')
-                                    ->help('Фон иконки')
-                                    ->type('color'),
-                                Input::make('button_icon_border_hover_color')
-                                    ->help('Обводка иконки')
-                                    ->type('color'),
+                                    ->title('Цвета при наведении'),
+                                ColorNullable::make('button_label_hover_color')
+                                    ->help('Лейбл'),
+                                ColorNullable::make('button_border_hover_color')
+                                    ->help('Обводка'),
+                                ColorNullable::make('button_icon_fill_hover_color')
+                                    ->help('Фон иконки'),
+                                ColorNullable::make('button_icon_border_hover_color')
+                                    ->help('Обводка иконки'),
                             ])->alignEnd(),
                         ]),
                         'Модальное окно' => Layout::rows([
@@ -246,12 +229,10 @@ class SliderScreen extends Screen
                             Input::make('widget_right_subtitle')->title('Правый подзаголовок'),
                         ]),
                         Group::make([
-                            Input::make('widget_text_color')
-                                ->title('Цвет текста')
-                                ->type('color'),
-                            Input::make('widget_background_color')
-                                ->title('Цвет фона')
-                                ->type('color'),
+                            ColorNullable::make('widget_text_color')
+                                ->title('Цвет текста'),
+                            ColorNullable::make('widget_background_color')
+                                ->title('Цвет фона'),
                             Input::make('widget_background_transparency')
                                 ->min(0)
                                 ->max(100)
@@ -261,9 +242,8 @@ class SliderScreen extends Screen
                     ])
                 ]),
                 Layout::rows([
-                    Input::make('main_color')
-                        ->title('Основной цвет фона')
-                        ->type('color'),
+                    ColorNullable::make('main_color')
+                        ->title('Основной цвет фона'),
                     Switcher::make('add_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
@@ -336,6 +316,8 @@ class SliderScreen extends Screen
 
     public function save(Request $request): void
     {
+        dd($request->all());
+
         $parent = Field::where([
             'page' => 'main',
             'string_value' => 'slider'

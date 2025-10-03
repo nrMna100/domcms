@@ -145,7 +145,6 @@ class AboutProjectScreen extends Screen
                                 Input::make('widget_right_text')
                                     ->title('Правый подзаголовок'),
                             ]),
-                            Group::make([]),
                         ])->title('Виджет'),
                     ],
                     'Слайды' => Layout::sortable('slides', [
