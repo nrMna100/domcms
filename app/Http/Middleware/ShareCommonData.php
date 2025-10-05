@@ -76,7 +76,7 @@ class ShareCommonData
         return [
             'headData' => $this->prepareHeadData($settings),
             'headerData' => $this->prepareHeaderData($settings, $fields),
-            'footerData' => [],
+            'footerData' => $this->prepareFooterData($settings),
         ];
     }
 
@@ -134,6 +134,18 @@ class ShareCommonData
         }
 
         return $contacts;
+    }
+
+    private function prepareFooterData($settings): array
+    {
+        return [
+            'description' => $settings->where('name', 'footer_description')->first()?->string_value,
+            'background_color' => $settings->where('name', 'footer_bg_color')->first()?->string_value,
+            'copyright_text' => $settings->where('name', 'copyright_text')->first()?->string_value,
+            'policy_link_text' => $settings->where('name', 'policy_link_text')->first()?->string_value,
+            'agreement_text' => $settings->where('name', 'agreement_text')->first()?->string_value,
+            'agreement_link_text' => $settings->where('name', 'agreement_link_text')->first()?->string_value,
+        ];
     }
 
     public static function clearCache(): void

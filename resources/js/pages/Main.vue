@@ -14,7 +14,7 @@ const props = defineProps({
     pageData: Object as PropType<Main>,
 });
 
-console.log(props.pageData);
+console.log(props.footerData);
 </script>
 
 <template>

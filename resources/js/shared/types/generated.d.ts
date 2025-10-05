@@ -2,6 +2,11 @@ declare namespace App.Data {
 export type AgreementData = {
 };
 export type FooterData = {
+description: string | null;
+background_color: string | null;
+copyright_text: string | null;
+policy_link_text: string | null;
+agreement_text: string | null;
 };
 export type HeadData = {
 siteName: string | null;
