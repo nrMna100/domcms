@@ -20,10 +20,10 @@ class MainController extends Controller
         $blocks = Field::where([
             'page' => 'main',
             'field_id' => null,
-            'bool_value' => true
+            'bool_value' => true,
         ])->orderBy('order')->get();
         foreach ($blocks as $block) {
-            if ($block->page == 'main') {
+            if ($block->string_value === 'slider') {
                 $additionalFields = $slides = [];
                 foreach ($block->fields()->where('name', 'slide_image')->get() as $slide) {
                     $resizes = [];
@@ -48,8 +48,8 @@ class MainController extends Controller
                         ]);
                     }
                 }
-                foreach (SliderScreen::getAdditionalFields() as $field) {
-                    $additionalFields[$field] = $block->fields()->where('name', $field)->first()?->string_value;
+                foreach (SliderScreen::getAdditionalFields() as $name => $type) {
+                    $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
                 }
 
                 $page_data['slider'] = SliderData::from([

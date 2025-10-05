@@ -48,7 +48,7 @@ webp: string | null;
 resizes: Array<any> | null;
 };
 export type SliderData = {
-order: boolean;
+order: number;
 slides: Array<App.Data.Main.SlideData> | null;
 fields: Array<any>;
 };

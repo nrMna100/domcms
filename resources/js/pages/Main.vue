@@ -5,14 +5,13 @@ import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
-import MainData = App.Data.MainData;
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
     seoData: Object as PropType<SeoData>,
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
-    pageData: Object as PropType<MainData>,
+    pageData: Object as PropType<Main>,
 });
 
 console.log(props.pageData);

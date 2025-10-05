@@ -30,36 +30,40 @@ class SliderScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'add_bottom_margin',
-        'label_value',
-        'label_color',
-        'label_background_color',
-        'title_value',
-        'title_color',
-        'subtitle_value',
-        'subtitle_color',
-        'button_value',
-        'button_background_color',
-        'button_label_color',
-        'button_border_color',
-        'button_icon_fill_color',
-        'button_icon_border_color',
-        'button_background_hover_color',
-        'button_label_hover_color',
-        'button_border_hover_color',
-        'button_icon_fill_hover_color',
-        'button_icon_border_hover_color',
-        'modal_title',
-        'modal_subtitle',
-        'modal_submit_label',
-        'modal_submit_yandex_goal',
-        'widget_left_title',
-        'widget_left_subtitle',
-        'widget_right_title',
-        'widget_right_subtitle',
-        'widget_text_color',
-        'widget_background_color',
-        'widget_background_transparency',
+        'slider_full_screen' => 'bool_value',
+        'add_bottom_margin' => 'bool_value',
+        'label_value' => 'string_value',
+        'label_color' => 'string_value',
+        'label_background_color' => 'string_value',
+        'title_value' => 'string_value',
+        'title_color' => 'string_value',
+        'subtitle_value' => 'string_value',
+        'subtitle_color' => 'string_value',
+        'button_value' => 'string_value',
+        'button_background_color' => 'string_value',
+        'button_label_color' => 'string_value',
+        'button_border_color' => 'string_value',
+        'button_icon_fill_color' => 'string_value',
+        'button_icon_border_color' => 'string_value',
+        'button_background_hover_color' => 'string_value',
+        'button_label_hover_color' => 'string_value',
+        'button_border_hover_color' => 'string_value',
+        'button_icon_fill_hover_color' => 'string_value',
+        'button_icon_border_hover_color' => 'string_value',
+        'modal_title' => 'string_value',
+        'modal_subtitle' => 'string_value',
+        'modal_submit_label' => 'string_value',
+        'modal_submit_yandex_goal' => 'string_value',
+        'widget_left_title' => 'string_value',
+        'widget_center_title' => 'string_value',
+        'widget_left_subtitle' => 'string_value',
+        'widget_right_title' => 'string_value',
+        'widget_center_subtitle' => 'string_value',
+        'widget_right_subtitle' => 'string_value',
+        'widget_text_color' => 'string_value',
+        'widget_background_color' => 'string_value',
+        'widget_divider_color' => 'string_value',
+        'widget_background_transparency' => 'string_value',
     ];
 
     /**
@@ -80,8 +84,8 @@ class SliderScreen extends Screen
         ];
 
         // Дополнительные поля
-        foreach (self::$additional_fields as $name) {
-            $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
+        foreach (self::$additional_fields as $name => $type) {
+            $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;
         }
 
         return $data;
@@ -222,15 +226,19 @@ class SliderScreen extends Screen
                     'Виджет' => Layout::rows([
                         Group::make([
                             Input::make('widget_left_title')->title('Левый заголовок'),
+                            Input::make('widget_center_title')->title('Центральный заголовок'),
                             Input::make('widget_right_title')->title('Правый заголовок'),
                         ]),
                         Group::make([
                             Input::make('widget_left_subtitle')->title('Левый подзаголовок'),
+                            Input::make('widget_center_subtitle')->title('Центральный подзаголовок'),
                             Input::make('widget_right_subtitle')->title('Правый подзаголовок'),
                         ]),
                         Group::make([
                             ColorNullable::make('widget_text_color')
                                 ->title('Цвет текста'),
+                            ColorNullable::make('widget_divider_color')
+                                ->title('Цвет разделителя'),
                             ColorNullable::make('widget_background_color')
                                 ->title('Цвет фона'),
                             Input::make('widget_background_transparency')
@@ -242,8 +250,9 @@ class SliderScreen extends Screen
                     ])
                 ]),
                 Layout::rows([
-                    ColorNullable::make('main_color')
-                        ->title('Основной цвет фона'),
+                    Switcher::make('slider_full_screen')
+                        ->placeholder('Полноэкранный слайдер')
+                        ->sendTrueOrFalse(),
                     Switcher::make('add_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
@@ -316,20 +325,18 @@ class SliderScreen extends Screen
 
     public function save(Request $request): void
     {
-        dd($request->all());
-
         $parent = Field::where([
             'page' => 'main',
             'string_value' => 'slider'
         ])->first();
 
-        foreach (self::$additional_fields as $name) {
+        foreach (self::$additional_fields as $name => $type) {
             Field::updateOrCreate([
                 'field_id' => $parent->id,
                 'page' => 'slider',
                 'name' => $name,
             ], [
-                'string_value' => $request->get($name)
+                $type => $request->get($name)
             ]);
         }
 
