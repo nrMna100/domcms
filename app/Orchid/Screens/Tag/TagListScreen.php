@@ -3,7 +3,6 @@
 namespace App\Orchid\Screens\Tag;
 
 use App\Models\ResidentialComplex;
-use App\Models\ResidentialComplexLabel;
 use App\Models\ResidentialComplexTag;
 use App\Models\Tag;
 use Illuminate\Contracts\Container\BindingResolutionException;
@@ -40,7 +39,7 @@ class TagListScreen extends Screen
             }
 
             $tag_ids = ResidentialComplexTag::whereIn('residential_complex_id', $available_complexes)
-                ->pluck('label_id')
+                ->pluck('tag_id')
                 ->toArray();
         }
 
