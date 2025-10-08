@@ -42,6 +42,7 @@ class PlatformProvider extends OrchidServiceProvider
                         ->permission(['platform.access.admin', 'site.view'])
                         ->route('site.pages.main')
                 ])
+                ->permission(['platform.access.admin', 'site.view'])
                 ->title('Сайт'),
             Menu::make('Настройки')
                 ->icon('gear')
