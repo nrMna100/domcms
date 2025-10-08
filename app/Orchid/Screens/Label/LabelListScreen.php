@@ -5,7 +5,6 @@ namespace App\Orchid\Screens\Label;
 use App\Models\Label;
 use App\Models\ResidentialComplex;
 use App\Models\ResidentialComplexLabel;
-use App\Models\UserResidentialComplex;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
@@ -28,20 +27,23 @@ class LabelListScreen extends Screen
      */
     public function query(): iterable
     {
-        $user = auth()->user();
         $label_ids = null;
-        if (!$user->hasAccess('platform.access.admin')) {
-            $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)
-                ->pluck('residential_complex_id')
-                ->toArray();
 
-            $label_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $residential_complex_ids)
+        $available_complexes = [];
+        if (!auth()->user()->hasAccess('platform.access.admin')) {
+            foreach (auth()->user()->permissions as $key => $value) {
+                if (str_starts_with($key, 'complex') && $value === '1') {
+                    $available_complexes[] = explode('.', $key)[1];
+                }
+            }
+
+            $label_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $available_complexes)
                 ->pluck('label_id')
                 ->toArray();
         }
 
         $query = Label::query();
-        $query->when(!$user->hasAccess('platform.access.admin'), function($query) use ($label_ids) {
+        $query->when(!auth()->user()->hasAccess('platform.access.admin'), function($query) use ($label_ids) {
             return $query->whereIn('id', $label_ids);
         });
 

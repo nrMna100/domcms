@@ -6,7 +6,6 @@ use App\Models\ResidentialComplex;
 use App\Models\ResidentialComplexLabel;
 use App\Models\ResidentialComplexTag;
 use App\Models\Tag;
-use App\Models\UserResidentialComplex;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
@@ -31,13 +30,17 @@ class TagListScreen extends Screen
     {
         $user = auth()->user();
         $tag_ids = null;
-        if (!$user->hasAccess('platform.access.admin')) {
-            $residential_complex_ids = UserResidentialComplex::where('user_id', $user->id)
-                ->pluck('residential_complex_id')
-                ->toArray();
 
-            $tag_ids = ResidentialComplexTag::whereIn('residential_complex_id', $residential_complex_ids)
-                ->pluck('tag_id')
+        if (!auth()->user()->hasAccess('platform.access.admin')) {
+            $available_complexes = [];
+            foreach (auth()->user()->permissions as $key => $value) {
+                if (str_starts_with($key, 'complex') && $value === '1') {
+                    $available_complexes[] = explode('.', $key)[1];
+                }
+            }
+
+            $tag_ids = ResidentialComplexTag::whereIn('residential_complex_id', $available_complexes)
+                ->pluck('label_id')
                 ->toArray();
         }
 
