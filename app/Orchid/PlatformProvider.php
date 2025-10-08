@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Orchid;
 
+use App\Models\ResidentialComplex;
 use Orchid\Platform\Dashboard;
 use Orchid\Platform\ItemPermission;
 use Orchid\Platform\OrchidServiceProvider;
@@ -80,6 +81,10 @@ class PlatformProvider extends OrchidServiceProvider
      */
     public function permissions(): array
     {
+        $residential_complex_permission = ItemPermission::group('Доступ к ЖК');
+        foreach (ResidentialComplex::all() as $complex) {
+            $residential_complex_permission->addPermission('complex.'.$complex->id, $complex->name);
+        }
         return [
             ItemPermission::group(__('Access control'))
                 ->addPermission('platform.access.admin', __('Admin')),
@@ -91,6 +96,7 @@ class PlatformProvider extends OrchidServiceProvider
                 ->addPermission('site.settings', 'Настройки')
                 ->addPermission('site.edit', 'Редактирование')
                 ->addPermission('site.view', 'Просмотр'),
+            $residential_complex_permission,
             ItemPermission::group(__('System'))
                 ->addPermission('platform.systems.roles', __('Roles'))
                 ->addPermission('platform.systems.users', __('Users')),

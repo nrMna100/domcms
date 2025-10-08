@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Orchid\Layouts\Page;
+
+use App\Models\ResidentialComplex;
+use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Http\Request;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Fields\Select;
+use Orchid\Screen\Layouts\Listener;
+use Orchid\Screen\Repository;
+use Orchid\Support\Facades\Layout;
+
+class DataSourceListener extends Listener
+{
+    /**
+     * List of field names for which values will be listened.
+     *
+     * @var string[]
+     */
+    protected $targets = [
+        'data_source'
+    ];
+
+    /**
+     * The screen's layout elements.
+     *
+     * @return Layout[]|string[]
+     * @throws BindingResolutionException
+     */
+    protected function layouts(): iterable
+    {
+        return [
+            Layout::rows([
+                Input::make('title')->title('Заголовок блока'),
+                Select::make('data_source')
+                    ->empty('Источник не указан')
+                    ->options([
+                        'domcms' => 'DomCMS',
+                        'domoplaner' => 'Домопланер'
+                    ])
+                    ->title('Источник данных'),
+                Relation::make('residential_complex_id')
+                    ->canSee($this->query->get('data_source') === 'domcms')
+                    ->allowEmpty()
+                    ->fromModel(ResidentialComplex::class, 'name')
+                    ->title('Жилой комплекс'),
+                Input::make('domoplaner_feed_id')
+                    ->canSee($this->query->get('data_source') === 'domoplaner')
+                    ->title('ID фида')
+            ])->title('Настройки')
+        ];
+    }
+
+    /**
+     * Update state
+     *
+     * @param Repository $repository
+     * @param Request $request
+     *
+     * @return Repository
+     */
+    public function handle(Repository $repository, Request $request): Repository
+    {
+        return $repository
+            ->set('data_source', $request->input('data_source'));
+    }
+}

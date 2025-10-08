@@ -22,8 +22,18 @@ class ResidentialComplexListScreen extends Screen
      */
     public function query(): iterable
     {
+        $available_complexes = [];
+        if (!auth()->user()->hasAccess('platform.access.admin')) {
+            foreach (auth()->user()->permissions as $key => $value) {
+                if (str_starts_with($key, 'complex') && $value === '1') {
+                    $available_complexes[] = explode('.', $key)[1];
+                }
+            }
+        }
         return [
-            'residential_complexes' => ResidentialComplex::get()
+            'residential_complexes' => sizeof($available_complexes) > 0
+                ? ResidentialComplex::whereIn('id', $available_complexes)->get()
+                : ResidentialComplex::all()
         ];
     }
 
