@@ -3,6 +3,7 @@
 namespace App\Orchid\Layouts\Page;
 
 use App\Models\ResidentialComplex;
+use App\Orchid\Fields\ColorNullable;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
 use Orchid\Screen\Fields\Input;
@@ -48,7 +49,9 @@ class DataSourceListener extends Listener
                     ->title('Жилой комплекс'),
                 Input::make('domoplaner_feed_id')
                     ->canSee($this->query->get('data_source') === 'domoplaner')
-                    ->title('ID фида')
+                    ->title('ID фида'),
+                ColorNullable::make('main_color')
+                    ->title('Основной цвет (переопределяет настройки)')
             ])->title('Настройки')
         ];
     }
@@ -64,6 +67,7 @@ class DataSourceListener extends Listener
     public function handle(Repository $repository, Request $request): Repository
     {
         return $repository
+            ->set('title', $request->input('title'))
             ->set('data_source', $request->input('data_source'));
     }
 }

@@ -29,7 +29,7 @@
                 Group::make([
                     ColorNullable::make($this->prefix . '_background_color')
                         ->help('Фон')
-                        ->title('Цвета'),
+                        ->title('Цвета без наведения'),
                     ColorNullable::make($this->prefix . '_label_color')
                         ->help('Лейбл'),
                     ColorNullable::make($this->prefix . '_border_color')

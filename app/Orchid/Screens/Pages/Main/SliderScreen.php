@@ -6,6 +6,8 @@ use App\Jobs\ConvertSlideImages;
 use App\Models\Field;
 use App\Models\Media;
 use App\Orchid\Fields\ColorNullable;
+use App\Orchid\Layouts\Page\ButtonColorsLayout;
+use App\Orchid\Layouts\Page\SliderLayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -141,30 +143,7 @@ class SliderScreen extends Screen
                 ->withoutCloseButton(),
             Layout::split([
                 Layout::tabs([
-                    'Слайды' => Layout::sortable('slides', [
-                        Sight::make('image')->render(function ($slide) {
-                            $url = $slide->media()->first()?->url();
-
-                            return "<img src='{$url}' alt='Слайд' class='img-thumbnail' style='max-height: 50px'/>";
-                        }),
-                        Sight::make('')->render(function ($slide) {
-                            return ModalToggle::make('')
-                                ->class('btn border gap-2')
-                                ->icon('pencil')
-                                ->method('addOrEditSlide')
-                                ->modal('addOrEditSlideModal')->parameters([
-                                    'id' => $slide->id
-                                ]);
-                        }),
-                        Sight::make('')->render(function ($slide) {
-                            return Button::make('')->class('btn border gap-2')
-                                ->icon('trash')
-                                ->method('deleteSlide')
-                                ->parameters([
-                                    'id' => $slide->id
-                                ]);
-                        }),
-                    ]),
+                    'Слайды' => SliderLayout::class,
                     'Информационный блок' => Layout::accordion([
                         'Лейбл' => Layout::rows([
                             Input::make('label_value')
@@ -186,36 +165,14 @@ class SliderScreen extends Screen
                                 ColorNullable::make('subtitle_color')->title('Цвет подзаголовка'),
                             ])
                         ]),
-                        'Кнопка вызова модального окна' => Layout::rows([
-                            Input::make('button_value')
-                                ->title('Лейбл'),
-                            Group::make([
-                                ColorNullable::make('button_background_color')
-                                    ->help('Фон')
-                                    ->title('Цвета'),
-                                ColorNullable::make('button_label_color')
-                                    ->help('Лейбл'),
-                                ColorNullable::make('button_border_color')
-                                    ->help('Обводка'),
-                                ColorNullable::make('button_icon_fill_color')
-                                    ->help('Фон иконки'),
-                                ColorNullable::make('button_icon_border_color')
-                                    ->help('Обводка иконки'),
-                            ])->alignEnd(),
-                            Group::make([
-                                ColorNullable::make('button_background_hover_color')
-                                    ->help('Фон')
-                                    ->title('Цвета при наведении'),
-                                ColorNullable::make('button_label_hover_color')
-                                    ->help('Лейбл'),
-                                ColorNullable::make('button_border_hover_color')
-                                    ->help('Обводка'),
-                                ColorNullable::make('button_icon_fill_hover_color')
-                                    ->help('Фон иконки'),
-                                ColorNullable::make('button_icon_border_hover_color')
-                                    ->help('Обводка иконки'),
-                            ])->alignEnd(),
-                        ]),
+                        'Кнопка вызова модального окна' => [
+                            Layout::rows([
+                                Input::make('button_value')
+                                    ->title('Лейбл'),
+                            ]),
+                            (new ButtonColorsLayout())
+                                ->prefix('button'),
+                        ],
                         'Модальное окно' => Layout::rows([
                             Input::make('modal_title')->title('Заголовок'),
                             Input::make('modal_subtitle')->title('Подзаголовок'),

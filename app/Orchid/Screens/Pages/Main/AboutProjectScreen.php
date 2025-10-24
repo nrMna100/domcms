@@ -3,17 +3,16 @@
 namespace App\Orchid\Screens\Pages\Main;
 
 use App\Models\Field;
+use App\Orchid\Layouts\Page\SliderLayout;
 use Illuminate\Http\Request;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
-use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Layouts\Modal;
 use Orchid\Screen\Screen;
-use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 
@@ -58,7 +57,7 @@ class AboutProjectScreen extends Screen
         ];
 
         // Дополнительные поля
-        foreach (self::$additional_fields as $name) {
+        foreach (self::$additional_fields as $name => $type) {
             $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
         }
 
@@ -147,30 +146,7 @@ class AboutProjectScreen extends Screen
                             ]),
                         ])->title('Виджет'),
                     ],
-                    'Слайды' => Layout::sortable('slides', [
-                        Sight::make('image')->render(function ($slide) {
-                            $url = $slide->media()->first()?->url();
-
-                            return "<img src='{$url}' alt='Слайд' class='img-thumbnail' style='max-height: 50px'/>";
-                        }),
-                        Sight::make('')->render(function ($slide) {
-                            return ModalToggle::make('')
-                                ->class('btn border gap-2')
-                                ->icon('pencil')
-                                ->method('addOrEditSlide')
-                                ->modal('addOrEditSlideModal')->parameters([
-                                    'id' => $slide->id
-                                ]);
-                        }),
-                        Sight::make('')->render(function ($slide) {
-                            return Button::make('')->class('btn border gap-2')
-                                ->icon('trash')
-                                ->method('deleteSlide')
-                                ->parameters([
-                                    'id' => $slide->id
-                                ]);
-                        }),
-                    ]),
+                    'Слайды' => SliderLayout::class,
                 ]),
                 Layout::rows([
                     Input::make('title')
@@ -182,9 +158,17 @@ class AboutProjectScreen extends Screen
 
     public function asyncGetSlide(Request $request):array
     {
-        return $request->has('id')
-            ? Field::find($request->get('id'))->toArray()
-            : [];
+        if ($request->has('id')) {
+            $field = Field::find($request->get('id'))
+                ->load('attachments')
+                ->toArray();
+
+            $field['image'] = $field['attachments'][0]['id'] ?? null;
+
+            return $field;
+        }
+
+        return [];
     }
 
     public function addOrEditSlide(Request $request): void
