@@ -131,8 +131,15 @@ class GalleryScreen extends Screen
                                     ->modal('addOrEditGroupModal')
                                     ->parameters([
                                         'id' => $group->id
-                                    ])
-                            ])->widthColumns('1fr 160px 220px'),
+                                    ]),
+                                Button::make('Удалить группу')
+                                    ->class('btn btn-default gap-2 icon-link text-decoration-none')
+                                    ->icon('pencil')
+                                    ->method('deleteGroup')
+                                    ->parameters([
+                                        'id' => $group->id
+                                    ]),
+                            ])->widthColumns('1fr 160px 214px 164px'),
                         ])
                     ];
             }
@@ -167,7 +174,7 @@ class GalleryScreen extends Screen
             Layout::modal('addOrEditMediaModal', [
                 Layout::rows([
                     Input::make('media')
-                        ->type('file')
+                        ->type('file'),
                 ])
             ])
                 ->applyButton('Сохранить')
@@ -205,20 +212,7 @@ class GalleryScreen extends Screen
         return [];
     }
 
-    public function asyncGetMedia(Request $request): array
-    {
-        $media = $request->has('id') ? Field::find($request->get('id')) : null;
-
-        if ($media) {
-            return [
-                'id' => $media->id,
-            ];
-        }
-
-        return [];
-    }
-
-    public function addOrEditGroup(Request $request): void
+    public function addOrEditGroup(Request $request): \Illuminate\Http\RedirectResponse
     {
         $parent = Field::where([
             'page' => 'main',
@@ -245,32 +239,57 @@ class GalleryScreen extends Screen
         }
 
         Toast::success('Информация успешно сохранена');
+
+        return redirect()->route('site.pages.main.gallery');
+    }
+
+    public function deleteGroup(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        $group = Field::find($request->get('id'));
+        $group->fields()->each(function ($field) {
+            $field->media()->each(fn($f) => $f->delete());
+            Storage::deleteDirectory('galleries/' . $field->id . '/');
+            $field->delete();
+        });
+        $group->delete();
+
+        Toast::success('Информация успешно удалена');
+
+        return redirect()->route('site.pages.main.gallery');
+    }
+
+    public function asyncGetMedia(Request $request): array
+    {
+        return [];
     }
 
     public function addOrEditMedia(Request $request): void
     {
-        $parent = Field::find($request->get('parent_id'));
-        $field = $request->has('id') ? Field::find($request->get('id')) : new Field();
+        if ($request->file('media')) {
+            $parent = Field::find($request->get('parent_id'));
+            $field = $request->has('id') ? Field::find($request->get('id')) : new Field();
 
-        $field->fill([
-            'field_id' => $parent->id,
-            'name' => 'group_media',
-            'page' => $this->page_slug,
-        ])->save();
+            $field->fill([
+                'field_id' => $parent->id,
+                'name' => 'group_media',
+                'page' => $this->page_slug,
+            ])->save();
 
-        $file = $request->file('media');
+            $file = $request->file('media');
 
-        if (!$field->media()->where('hash', md5_file($file->getRealPath()))->exists()) {
-            $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+            $field->media()->each(fn($f) => $f->delete());
+            Storage::deleteDirectory('galleries/' . $field->id . '/');
 
-            Storage::putFileAs('galleries/'.$field->id.'/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
+            $file_name = Str::slug(explode('.' . $file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+
+            Storage::putFileAs('galleries/' . $field->id . '/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
             $media = Media::create([
                 'name' => $file_name,
                 'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
                 'mime' => $file->getClientMimeType(),
                 'extension' => $file->getClientOriginalExtension(),
                 'size' => $file->getSize(),
-                'path' => 'galleries/'.$field->id.'/original/',
+                'path' => 'galleries/' . $field->id . '/original/',
                 'user_id' => Auth::id(),
                 'hash' => md5_file($file->getRealPath()),
                 'field_id' => $field->id,
@@ -278,9 +297,21 @@ class GalleryScreen extends Screen
             ]);
 
             if ($media->extension !== 'svg') ConvertSlideImages::dispatch($media->id);
-        }
 
-        Toast::success('Информация успешно сохранена');
+            Toast::success('Информация успешно сохранена');
+        } else {
+            Toast::warning('Файл не выбран');
+        }
+    }
+
+    public function deleteMedia(Request $request): void
+    {
+        $field = Field::find($request->get('id'));
+        $field->media()->each(fn($f) => $f->delete());
+        Storage::deleteDirectory('galleries/' . $field->id . '/');
+        $field->delete();
+
+        Toast::success('Информация успешно удалена');
     }
 
     public function save(Request $request): void

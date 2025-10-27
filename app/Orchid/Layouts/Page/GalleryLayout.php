@@ -31,7 +31,8 @@
                         ->method('addOrEditMedia')
                         ->modal('addOrEditMediaModal')
                         ->parameters([
-                            'id' => $slide->id
+                            'id' => $slide->id,
+                            'parent_id' => $this->target,
                         ])
                         ->modalTitle('Редактирование картинки');
                 }),
