@@ -144,7 +144,7 @@ class InfrastructureScreen extends Screen
                                     ]),
                                 Button::make('Удалить группу')
                                     ->class('btn btn-default gap-2 icon-link text-decoration-none')
-                                    ->icon('pencil')
+                                    ->icon('trash')
                                     ->method('deleteGroup')
                                     ->parameters([
                                         'id' => $group->id
