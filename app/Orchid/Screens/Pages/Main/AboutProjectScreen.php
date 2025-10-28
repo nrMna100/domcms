@@ -58,7 +58,7 @@ class AboutProjectScreen extends Screen
 
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
-            $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
+            $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;
         }
 
         return $data;

@@ -27,12 +27,15 @@ class Field extends Model
 
     protected $casts = [
         'bool_value' => 'boolean',
-        'float_value' => 'float',
+        'float_value' => 'decimal:6',
         'int_value' => 'integer',
     ];
 
     public function delete(): ?bool
     {
+        $this->fields()->each(function (Field $field) {
+            $field->delete();
+        });
         $this->attachments()->each(function ($attachment) {
             $attachment->delete();
         });

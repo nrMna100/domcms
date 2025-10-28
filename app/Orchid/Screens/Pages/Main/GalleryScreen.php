@@ -34,7 +34,7 @@ class GalleryScreen extends Screen
      */
     public static array $additional_fields = [
         'title' => 'string_value',
-        'add_bottom_margin' => 'string_value'
+        'add_bottom_margin' => 'bool_value'
     ];
 
     public $groups;
@@ -60,7 +60,7 @@ class GalleryScreen extends Screen
 
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
-            $data[$name] = $parent->fields()->where('name', $name)->first()?->string_value;
+            $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;
         }
 
         return $data;
@@ -146,7 +146,7 @@ class GalleryScreen extends Screen
 
             $groups_layout = Layout::accordion($groups_layout_data);
         } else {
-            $groups_layout = null;
+            $groups_layout = Layout::sortable('', []);
         }
 
         return [
