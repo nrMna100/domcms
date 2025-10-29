@@ -1,30 +1,19 @@
-.mb-3.rounded.shadow-sm.overflow-hidden {
-    background-color: white;
+[data-target="attach.preview"] > .pip img.attach-image,
+.dropzone .dz-preview .dz-image img,
+.dropzone-wrapper .dz-preview .dz-image img {
+    object-fit: contain;
 }
-
-legend.text-body-emphasis.mt-2.mx-2 {
-    margin-top: 0 !important;
-}
-
-input {
-    &.form-control {
-        max-width: 100%;
-    }
-}
-
 .badge,
 .label {
     font-size: .8em;
     font-weight: 500;
     text-shadow: none;
 }
-
 .badge {
     &.bg-light {
         color: black;
     }
 }
-
 .bootstrap-tagsinput,
 .chosen-choices,
 .chosen-single,
@@ -32,4 +21,15 @@ input {
 .form-range,
 .input-icon {
     max-width: 100%;
+}
+legend.text-body-emphasis.mt-2.mx-2 {
+    margin-top: 0 !important;
+}
+.mb-3.rounded.shadow-sm.overflow-hidden {
+    background-color: white;
+}
+input {
+    &.form-control {
+        max-width: 100%;
+    }
 }

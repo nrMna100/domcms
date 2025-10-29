@@ -2,16 +2,42 @@ import './bootstrap';
 import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Controller } from '@hotwired/stimulus';
+import QuillToggleFullscreenButton from 'quill-toggle-fullscreen-button';
 
+// Обработка fancybox
 document.addEventListener('turbo:load', () => {
     Fancybox.bind('[data-fancybox]', {});
 });
 document.addEventListener('DOMContentLoaded', () => {
     Fancybox.bind('[data-fancybox]', {});
 });
+
+// Обработка копирования текста
 window.copyText = function (btn) {
     navigator.clipboard.writeText(btn.dataset.text).then((r) => console.log(r));
 };
+
+// Обработка редактора Quill
+document.addEventListener('orchid:quill', (event) => {
+    // Object for registering plugins
+    event.detail.quill.register('modules/toggleFullscreen', QuillToggleFullscreenButton);
+
+    // Parameter object for initialization
+    event.detail.options.modules = {
+        toolbar: [
+            [{ header: '1' }, { header: '2' }, { header: '3' }],
+            ['bold', 'italic', 'underline', 'strike'],
+            ['blockquote'],
+            ['link', 'image'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            [{ script: 'sub' }, { script: 'super' }],
+            [{ color: [] }, { background: [] }],
+            [{ align: [] }],
+            ['clean'],
+        ],
+        toggleFullscreen: true,
+    };
+});
 
 // Обработчик кастомного поля цвета - App\Orchid\Fields\ColorNullable
 Orchid.register(
