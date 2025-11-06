@@ -10,7 +10,7 @@ use App\Models\Field;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 
-class MainController extends Controller
+class   MainController extends Controller
 {
     public function __invoke(): \Inertia\Response
     {
