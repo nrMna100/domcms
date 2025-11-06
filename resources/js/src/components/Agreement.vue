@@ -19,6 +19,11 @@ watch(isPrivacyAgreed, (newValue) => {
     validatePrivacyAgreement(newValue);
     emit('agreementChange', newValue);
 });
+
+// watch(isPrivacyAgreed, (newValue) => {
+//     const isValid = validatePrivacyAgreement(newValue);
+//     emit('agreementChange', isValid); // Emit validation result, not just the value
+// });
 </script>
 
 <template>
@@ -31,10 +36,7 @@ watch(isPrivacyAgreed, (newValue) => {
             {{ agreementText }} <a href="/policy">{{ agreementLinkText }}</a>
         </AppCheckbox>
 
-        <ErrorHint
-            v-if="errorMessage"
-            :customErrorColor="customErrorColor"
-        >
+        <ErrorHint :customErrorColor="customErrorColor">
             {{ errorMessage }}
         </ErrorHint>
     </div>
