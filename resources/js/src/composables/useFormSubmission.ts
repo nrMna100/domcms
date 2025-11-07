@@ -1,12 +1,6 @@
 // composables/useFormSubmission.ts
 import { ref } from 'vue'
 
-declare global {
-    interface Window {
-        leadgets?: (type: string, data: FormData, callback: (response: any) => void) => void
-    }
-}
-
 export interface SubmissionResponse {
     status: number
     errors?: string[]
@@ -16,7 +10,7 @@ export function useFormSubmission() {
     const isSubmitting = ref(false)
 
     const submitForm = async (
-        formData: FormData,
+        formDataObj: object,
         onSuccess: () => void,
         onError: (error: string) => void
     ): Promise<void> => {
@@ -29,7 +23,7 @@ export function useFormSubmission() {
                 throw new Error('Leadgets не подключен')
             }
 
-            window.leadgets('lead', formData, (response: SubmissionResponse) => {
+            window.leadgets('lead', formDataObj, (response: SubmissionResponse) => {
                 isSubmitting.value = false
 
                 if (response?.status === 1) {

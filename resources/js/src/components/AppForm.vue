@@ -1,25 +1,13 @@
 <!-- components/AppForm.vue -->
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { ref } from 'vue';
 import { useFormValidation } from '@/composables/useFormValidation';
 import { useFormSubmission } from '@/composables/useFormSubmission';
-
-interface Props {
-    initialData?: Record<string, string>;
-    hiddenFields?: Record<string, string>;
-    submitHandler?: (formData: FormData) => Promise<void>;
-}
-
-const props = withDefaults(defineProps<Props>(), {
-    initialData: () => ({}),
-    hiddenFields: () => ({}),
-    submitHandler: undefined
-});
 
 const emit = defineEmits<{
     success: [];
     error: [message: string];
-    submit: [formData: FormData];
+    submit: [formDataObj: object];
     fieldUpdate: [fieldName: string, value: string];
     validationChange: [isValid: boolean];
 }>();
@@ -34,16 +22,9 @@ const {
 
 const { submitForm, isSubmitting } = useFormSubmission();
 
-// Reactive form data - merge initial data with hidden fields
-const formData = reactive({
-    first_name: '',
-    phone: '',
-    ya_goal: '',
-    email_title: '',
-    flat: '',
-    ...props.initialData,
-    ...props.hiddenFields
-});
+
+// Reference to the form element
+const formElement = ref<HTMLFormElement>();
 
 const handleFieldValidation = (fieldName: string, isValid: boolean) => {
     updateFieldValidation(fieldName, isValid);
@@ -56,7 +37,6 @@ const handleAgreementChange = (isAgreed: boolean) => {
 };
 
 const handleFieldUpdate = (fieldName: string, value: string) => {
-    formData[fieldName as keyof typeof formData] = value;
     emit('fieldUpdate', fieldName, value);
 };
 
@@ -69,47 +49,26 @@ const handleSubmit = async (event: Event) => {
 
     setSubmitting(true);
 
-    const formDataObj = new FormData();
-
-    // Add all form data
-    Object.entries(formData).forEach(([key, value]) => {
-        if (value) {
-            formDataObj.append(key, value);
-        }
-    });
-
-    // Add agreement if it exists in form data
-    if (formData.agreement) {
-        formDataObj.append('agreement', 'on');
-    }
-
     try {
+        // Create FormData automatically from the form element
+        const formDataObj = new FormData(formElement.value!);
+
         emit('submit', formDataObj);
 
-        if (props.submitHandler) {
-            // Use custom submit handler if provided
-            await props.submitHandler(formDataObj);
-            emit('success');
-        } else {
-            // Use default leadgets submission
-            await submitForm(
-                formDataObj,
-                // onSuccess
-                () => {
-                    // Reset form
-                    Object.keys(formData).forEach(key => {
-                        if (!props.hiddenFields[key] && !props.initialData[key]) {
-                            formData[key as keyof typeof formData] = '';
-                        }
-                    });
-                    emit('success');
-                },
-                // onError
-                (errorMessage) => {
-                    emit('error', errorMessage);
-                }
-            );
-        }
+        // Use default leadgets submission
+        await submitForm(
+            formDataObj,
+            // onSuccess
+            () => {
+                // Reset form
+                formElement.value?.reset();
+                emit('success');
+            },
+            // onError
+            (errorMessage) => {
+                emit('error', errorMessage);
+            }
+        );
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Произошла ошибка при отправке формы';
         emit('error', errorMessage);
@@ -120,15 +79,10 @@ const handleSubmit = async (event: Event) => {
 
 // Expose form methods and state for parent component
 defineExpose({
-    formData,
     validationState,
     isSubmitting,
     resetForm: () => {
-        Object.keys(formData).forEach(key => {
-            if (!props.hiddenFields[key] && !props.initialData[key]) {
-                formData[key as keyof typeof formData] = '';
-            }
-        });
+        formElement.value?.reset();
     },
     validateForm: () => validationState.value.isValid
 });
@@ -136,12 +90,10 @@ defineExpose({
 
 <template>
     <form
-        class="app-form"
+        ref="formElement"
         @submit="handleSubmit"
-        :class="{ 'app-form--submitting': isSubmitting }"
     >
         <slot
-            :form-data="formData"
             :validation-state="validationState"
             :is-submitting="isSubmitting"
             :handle-field-validation="handleFieldValidation"

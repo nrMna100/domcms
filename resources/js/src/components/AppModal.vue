@@ -34,16 +34,8 @@ watch(() => props.menuIsOpened, (newValue) => {
             {{ formIsSubmitted ? 'Спасибо еще раз!' : 'Подзаголовок' }}
         </p>
 
-        <AppForm v-if="!formIsSubmitted"
-            @success="formIsSubmitted = true"
-            :hidden-fields="{
-                ya_goal: 'modal_goal',
-                email_title: 'Modal Form',
-                flat: 'modal'
-              }"
-            >
-            <template #default="{
-                formData,
+        <AppForm v-if="!formIsSubmitted" @success="formIsSubmitted = true">
+            <template v-slot="{
                 validationState,
                 isSubmitting,
                 handleFieldValidation,
@@ -58,8 +50,7 @@ watch(() => props.menuIsOpened, (newValue) => {
                             type="text"
                             placeholder="Имя"
                             :maxlength="100"
-                            :is-required="true"
-                            :value="formData.first_name"
+
                             @update:value="(value) => handleFieldUpdate('first_name', value)"
                             @validation="(isValid) => handleFieldValidation('first_name', isValid)"
                         />
@@ -70,7 +61,7 @@ watch(() => props.menuIsOpened, (newValue) => {
                             type="tel"
                             placeholder="Телефон"
                             :is-required="true"
-                            :value="formData.phone"
+
                             @update:value="(value) => handleFieldUpdate('phone', value)"
                             @validation="(isValid) => handleFieldValidation('phone', isValid)"
                         />
@@ -78,19 +69,19 @@ watch(() => props.menuIsOpened, (newValue) => {
                         <AppInput
                             name="ya_goal"
                             type="hidden"
-                            :value="formData.ya_goal"
+
                         />
 
                         <AppInput
                             name="email_title"
                             type="hidden"
-                            :value="formData.email_title"
+
                         />
 
                         <AppInput
                             name="flat"
                             type="hidden"
-                            :value="formData.flat"
+
                         />
                     </div>
 
