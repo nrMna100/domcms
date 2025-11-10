@@ -1,0 +1,110 @@
+@use '@node/swiper/swiper-bundle.min.css';
+
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.swiper-button-prev,
+.swiper-button-next {
+    @include mixins.reset-btn( $cursor: false, $border: false, $background-color: false);
+    @include mixins.square-size(5.6rem);
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: unset;
+    margin: auto;
+    background-color: var(--slider-nav-button-background-color);
+    border: 1px solid var(--slider-nav-button-border-color);
+    border-radius: 50%;
+    transition:
+        0.2s background-color,
+        0.2s border-color;
+
+    @include mixins.interactive-states {
+        background-color: var(--slider-nav-button-border-color);
+        border-color: var(--slider-nav-button-background-color);
+
+        & svg path {
+            stroke: var(--slider-nav-button-background-color);
+        }
+    }
+
+    &::after {
+        display: none; /* For firefox */
+    }
+
+    &.swiper-button-lock {
+        display: none;
+    }
+
+    &.swiper-button-disabled {
+        background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-color: var(--#{variables.$prefix}-dark-grey, #787878);
+        opacity: 1;
+
+        & svg path {
+            stroke: var(--#{variables.$prefix}-dark-grey, #787878);
+        }
+    }
+
+    & svg {
+        @include mixins.square-size(2.4rem);
+
+        & path {
+            stroke: var(--slider-nav-button-icon-color);
+            transition: 0.2s stroke;
+        }
+    }
+}
+
+.swiper-pagination {
+    z-index: unset;
+    --swiper-pagination-bullet-inactive-opacity: 1;
+    --swiper-pagination-bottom: 0;
+
+    &.swiper-pagination-lock {
+        display: none;
+    }
+
+    &--theme {
+        &--light {
+            --swiper-pagination-bullet-inactive-color: var(
+                    --slider-pagination-inactive-bullets-on-dark-background-color
+            );
+        }
+
+        &--dark {
+            --swiper-pagination-bullet-inactive-color: var(
+                    --slider-pagination-inactive-bullets-on-light-background-color
+            );
+        }
+    }
+}
+
+.swiper-pagination-bullets-dynamic {
+    --swiper-pagination-color: var(--slider-pagination-active-bullet-color);
+    --swiper-pagination-bullet-horizontal-gap: 2px;
+    --swiper-pagination-bullet-border-radius: 1rem;
+    --swiper-pagination-bullet-size: 0.6rem;
+
+    position: relative !important;
+    left: unset !important;
+    height: var(--swiper-pagination-height, 1.2rem);
+    transform: unset !important;
+
+    & .swiper-pagination-bullets {
+        &.swiper-pagination-horizontal {
+            top: unset;
+            bottom: unset;
+        }
+    }
+
+    & .swiper-pagination-bullet {
+        transition:
+            0.2s transform,
+            0.2s left,
+            0.2s background !important;
+        transform: unset;
+    }
+}

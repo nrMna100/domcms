@@ -5,7 +5,7 @@
 $z-images-wrapper-elements: images, descr;
 
 .main-screen {
-    &__characteristics-wrapper {
+    &__widget-wrapper {
         @include mixins.breakpoint('tablets', min) {
             position: absolute;
             right: functions.spacing-step(4);
@@ -19,7 +19,7 @@ $z-images-wrapper-elements: images, descr;
         }
     }
 
-    &__characteristics {
+    &__widget {
         @include mixins.breakpoint('tablets', min) {
             width: fit-content;
             margin-left: auto;
@@ -34,7 +34,7 @@ $z-images-wrapper-elements: images, descr;
             width: 100%;
             height: 100%;
 
-            & .main-screen__characteristics-wrapper {
+            & .main-screen__widget-wrapper {
                 display: none;
             }
         }
@@ -131,12 +131,12 @@ $z-images-wrapper-elements: images, descr;
                 grid-template-columns: 1fr;
                 gap: 0;
 
-                & .main-screen__characteristics {
+                & .main-screen__widget {
                     display: none;
                 }
             }
 
-            & .main-screen__characteristics {
+            & .main-screen__widget {
                 @include mixins.breakpoint('large-desktops', min) {
                     place-self: end end;
                 }
@@ -266,7 +266,7 @@ $z-images-wrapper-elements: images, descr;
     }
 }
 
-.main-screen-characteristics {
+.main-screen-widget {
     display: flex;
     flex-wrap: nowrap;
     gap: functions.spacing-step(6);
@@ -321,7 +321,7 @@ $z-images-wrapper-elements: images, descr;
             justify-content: space-between;
             width: 100%;
 
-            &:not(:has(.main-screen-characteristics__part-title)) {
+            &:not(:has(.main-screen-widget__part-title)) {
                 justify-content: flex-end;
             }
         }
