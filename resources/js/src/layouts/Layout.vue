@@ -1,28 +1,30 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import Header from '@/components/Header.vue';
 import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
-import { onMounted, PropType, watch } from 'vue';
-import HeadData = App.Data.HeadData;
-import SeoData = App.Data.SeoData;
-import HeaderData = App.Data.HeaderData;
-import FooterData = App.Data.FooterData;
+import { onMounted, PropType, ref } from 'vue';
 import Main from '@/components/Main.vue';
 import Menu from '@/classes/Menu';
-import { menuManager } from '@/classes/MenuManager'
+import { menuManager } from '@/classes/MenuManager';
 import Sidebar from '@/components/Sidebar.vue';
 import AnchorsMenu from '@/components/AnchorsMenu.vue';
 import AppModal from '@/components/AppModal.vue';
 
 import CookieAgreementBanner from '@/components/CookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
+import MainScreen from '@/components/MainScreen/MainScreen.vue';
 import ParentComponent from '@/components/ParentComponent.vue';
+import HeadData = App.Data.HeadData;
+import SeoData = App.Data.SeoData;
+import HeaderData = App.Data.HeaderData;
+import FooterData = App.Data.FooterData;
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
     seoData: Object as PropType<SeoData>,
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
+    pageData: Object,
 });
 
 const canonical = window.location.origin;
@@ -33,62 +35,73 @@ const anchorsMenu = new Menu('anchorsMenu');
 const modalMenu = new Menu('modalMenu');
 
 onMounted(() => {
-    initializeLeadgets("9c5286f2e44f400db482d1354902ad2b");
+    initializeLeadgets('9c5286f2e44f400db482d1354902ad2b');
     setCssVariables();
-})
+});
 
 const setCssVariables = () => {
     const vars = {
         '--header-base-height': `${props?.headerData?.settings?.header_height}px`,
-    }
+    };
 
     Object.entries(vars).forEach(([key, value]) => {
         document.documentElement.style.setProperty(key, value);
-    })
+    });
+};
+
+let modalData = ref({
+    title: '',
+    subtitle: '',
+});
+
+function handleModalOpening(newModalData) {
+    modalData.value = newModalData;
 }
 </script>
 
 <template>
     <Head>
         <title>{{ title }}</title>
-        <meta v-if="seoData?.description" name="description" :content="seoData?.description" />
-        <meta v-if="seoData?.keywords" name="keywords" :content="seoData?.keywords" />
-        <meta v-if="seoData?.ogTitle" property="og:title" :content="seoData?.ogTitle" />
-        <meta v-if="seoData?.ogDescription" property="og:description" :content="seoData?.ogDescription" />
-        <meta v-if="seoData?.ogImage" property="og:image" :content="seoData?.ogImage" />
+        <meta v-if="seoData?.description" :content="seoData?.description" name="description" />
+        <meta v-if="seoData?.keywords" :content="seoData?.keywords" name="keywords" />
+        <meta v-if="seoData?.ogTitle" :content="seoData?.ogTitle" property="og:title" />
+        <meta
+            v-if="seoData?.ogDescription"
+            :content="seoData?.ogDescription"
+            property="og:description"
+        />
+        <meta v-if="seoData?.ogImage" :content="seoData?.ogImage" property="og:image" />
 
-        <meta property="og:url" :content="origin" />
-        <meta property="og:locale" content="ru_RU" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" :content="headData?.siteName" />
+        <meta :content="origin" property="og:url" />
+        <meta content="ru_RU" property="og:locale" />
+        <meta content="website" property="og:type" />
+        <meta :content="headData?.siteName" property="og:site_name" />
 
-        <link rel="canonical" :href="canonical" />
+        <link :href="canonical" rel="canonical" />
         <template v-for="icon in headData?.favicons">
-            <link rel="icon" :href="icon" />
+            <link :href="icon" rel="icon" />
         </template>
     </Head>
 
-    <Header :headerData="headerData"
-            :headData="headData"
-            :menu="anchorsMenu"
-            :inert="menuManager.isAnyMenuOpen"
-    />
-    <Main :inert="menuManager.isAnyMenuOpen"/>
-    <AppFooter
-        :footerData="footerData"
-        :headData="headerData"
+    <Header
+        :headData="headData"
+        :headerData="headerData"
         :inert="menuManager.isAnyMenuOpen"
+        :menu="anchorsMenu"
     />
-    <CookieAgreementBanner :inert="menuManager.isAnyMenuOpen"/>
+    <Main :inert="menuManager.isAnyMenuOpen">
+        <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
+    </Main>
+
+    <AppFooter :footerData="footerData" :headData="headerData" :inert="menuManager.isAnyMenuOpen" />
+    <CookieAgreementBanner :inert="menuManager.isAnyMenuOpen" />
 
     <Sidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
         <AnchorsMenu :headerData="headerData" />
     </Sidebar>
 
-    <button @click="modalMenu?.open()">Открыть модалку</button>
-
-    <Sidebar :menu="modalMenu" contentClass="sidebar__modal" v-slot="{ menuIsOpened }">
-        <AppModal :footerData="footerData" :menuIsOpened="menuIsOpened" />
+    <Sidebar v-slot="{ menuIsOpened }" :menu="modalMenu" contentClass="sidebar__modal">
+        <AppModal :footerData="footerData" :menuIsOpened="menuIsOpened" :modalData="modalData" />
     </Sidebar>
 
     <ParentComponent />

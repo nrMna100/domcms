@@ -3,9 +3,12 @@ import { computed } from 'vue';
 import Widgets from '@/components/MainScreen/Widget.vue';
 import Slider from '@/components/MainScreen/Slider.vue';
 import Descr from '@/components/MainScreen/Descr.vue';
+import Menu from '@/classes/Menu';
+import MainButton from '@/components/MainButton.vue';
 
 const props = defineProps({
     data: Object,
+    menu: Menu,
 });
 
 const widgetData = computed(() => {
@@ -31,12 +34,39 @@ const swiperBreakpoints = isFullScreen
           },
       }
     : {};
+
+const emit = defineEmits(['open-modal']);
+
+function openModal(modalData: Object) {
+    emit('open-modal', modalData);
+    props.menu?.open();
+}
 </script>
 
 <template>
-    <section
+    <MainButton
+        label="Открыть модалку"
+        @click="
+            openModal({
+                title: 'Новый заголовок',
+                subtitle: 'Новый подзаголовок',
+            })
+        "
+    />
+
+    <MainButton
+        label="Открыть модалку2"
+        @click="
+            openModal({
+                title: 'Новый заголовок2',
+                subtitle: 'Новый подзаголовок2',
+            })
+        "
+    />
+
+    <div
         :class="{
-            'main-screen--is-full-size': isFullScreen,
+            'main-screen--full-size': isFullScreen,
             'main-content__has-bottom-offset': data?.fields?.add_bottom_margin,
         }"
         :style="{
@@ -85,5 +115,5 @@ const swiperBreakpoints = isFullScreen
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 </template>
