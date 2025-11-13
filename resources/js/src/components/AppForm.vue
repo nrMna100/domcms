@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useFormValidation } from '@/composables/useFormValidation';
 import { useFormSubmission } from '@/composables/useFormSubmission';
 
-const emit = defineEmits(['success', 'submitStart']);
+const emit = defineEmits(['success']);
 
 const {
     isFormValid,
@@ -11,6 +11,8 @@ const {
     updateFieldValidation,
     updateAgreementValidation,
     setSubmitting,
+    validateAllFields,
+    registerFieldValidator,
 } = useFormValidation();
 
 const { submitForm } = useFormSubmission();
@@ -20,9 +22,15 @@ const formElement = ref<HTMLFormElement>();
 const handleSubmit = async (event: Event) => {
     event.preventDefault();
 
-    if (!isFormValid.value || isSubmitting.value) return;
+    validateAllFields();
+    return;
+    const isAllValid = validateAllFields();
+
+    if (!isFormValid.value || isSubmitting.value || !isAllValid) return;
 
     setSubmitting(true);
+
+    if (isSubmitting.value) return;
 
     try {
         await submitForm(new FormData(formElement.value), () => {
@@ -40,6 +48,7 @@ const handleSubmit = async (event: Event) => {
         <slot
             :is-form-valid="isFormValid"
             :is-submitting="isSubmitting"
+            :register-field-validator="registerFieldValidator"
             :update-agreement-validation="updateAgreementValidation"
             :update-field-validation="updateFieldValidation"
         />

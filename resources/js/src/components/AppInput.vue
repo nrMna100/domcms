@@ -36,20 +36,20 @@ const props = withDefaults(defineProps<Props>(), {
     customErrorColor: null,
 });
 
-const emit = defineEmits(['validation']);
+const emit = defineEmits(['validation', 'registerValidator']);
 
 const localValue = ref(props.value);
 const inputElement = ref<HTMLInputElement>();
 
 const { errorMessage, hasError, validatePhone, validateRequired } = useInputValidation();
 
-const validateInput = (value: string): boolean => {
+const validateInput = (): boolean => {
     let isValid = true;
 
     if (props.name === 'phone') {
-        isValid = validatePhone(value);
+        isValid = validatePhone(localValue.value);
     } else if (props.isRequired) {
-        isValid = validateRequired(value);
+        isValid = validateRequired(localValue.value);
     }
 
     return isValid;
@@ -60,7 +60,7 @@ const handleInput = (event: Event) => {
 };
 
 const handleBlur = () => {
-    const isValid = validateInput(localValue.value);
+    const isValid = validateInput();
     emit('validation', isValid, props.name);
 };
 
@@ -83,6 +83,8 @@ watch(
 
 onMounted(() => {
     applyMasks();
+
+    emit('registerValidator', props.name, validateInput);
 });
 
 /* TODO доделать когда будут данные по цветам*/
