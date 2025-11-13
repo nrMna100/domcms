@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import { computed } from 'vue';
 
 interface Props {
@@ -17,6 +17,8 @@ interface Props {
         target?: string;
     };
     dataAttr?: Record<string, any>;
+    modalData?: Object;
+    color?: Object;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -24,17 +26,17 @@ const props = withDefaults(defineProps<Props>(), {
     isLink: false,
     buttonData: () => ({}),
     linkData: () => ({}),
-    dataAttr: () => ({})
+    dataAttr: () => ({}),
 });
 
 // Computed properties
-const tag = computed(() => props.isLink ? 'a' : 'button');
+const tag = computed(() => (props.isLink ? 'a' : 'button'));
 const btnClasses = computed(() => [
     `btn--theme--${props.theme}`,
     {
         'btn--loading': showPreloader.value && (props.buttonData.isLoading || isSubmitting.value),
-        'btn--disabled': disabled.value
-    }
+        'btn--disabled': disabled.value,
+    },
 ]);
 
 // Enhanced preloader logic
@@ -42,11 +44,11 @@ const showPreloader = computed(() => !props.isLink && props.buttonData.hasPreloa
 const isSubmitting = computed(() => props.buttonData.isLoading || false);
 
 // Link specific
-const href = computed(() => props.isLink ? props.linkData.href || '#' : undefined);
-const target = computed(() => props.isLink ? props.linkData.target || '_self' : undefined);
+const href = computed(() => (props.isLink ? props.linkData.href || '#' : undefined));
+const target = computed(() => (props.isLink ? props.linkData.target || '_self' : undefined));
 
 // Button specific
-const type = computed(() => !props.isLink ? props.buttonData.type || 'button' : undefined);
+const type = computed(() => (!props.isLink ? props.buttonData.type || 'button' : undefined));
 const disabled = computed(() => {
     if (props.isLink) return undefined;
     return props.buttonData.disabled || isSubmitting.value;
@@ -70,29 +72,38 @@ const dataAttributes = computed(() => {
 
     return attributes;
 });
+
+const emit = defineEmits(['open-modal']);
+
+function handleClick() {
+    if (props.modalData) {
+        emit('open-modal', props.modalData);
+    }
+}
 </script>
 
 <template>
     <component
         :is="tag"
-        class="btn"
+        :aria-busy="isSubmitting"
+        :aria-label="ariaLabel"
         :class="btnClasses"
+        :disabled="disabled"
         :href="href"
         :target="target"
         :type="type"
-        :disabled="disabled"
-        :aria-label="ariaLabel"
-        :aria-busy="isSubmitting"
+        class="btn"
         v-bind="dataAttributes"
+        @click="handleClick"
     >
-        <span class="btn__label" :class="{ 'btn__label--hidden': isSubmitting }">
+        <span :class="{ 'btn__label--hidden': isSubmitting }" class="btn__label">
             <slot>{{ label }}</slot>
         </span>
 
         <span
             v-if="showPreloader"
-            class="btn__preloader"
             :class="{ 'btn__preloader--active': isSubmitting }"
+            class="btn__preloader"
         >
             <span class="btn__preloader-el"></span>
             <span class="btn__preloader-el"></span>

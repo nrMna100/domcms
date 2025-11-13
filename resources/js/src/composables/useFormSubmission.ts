@@ -1,48 +1,40 @@
-// composables/useFormSubmission.ts
-import { ref } from 'vue'
-
-export interface SubmissionResponse {
-    status: number
-    errors?: string[]
-}
+import { ref } from 'vue';
 
 export function useFormSubmission() {
-    const isSubmitting = ref(false)
+    const isSubmitting = ref(false);
 
-    const submitForm = async (
-        formDataObj: object,
-        onSuccess: () => void,
-        onError: (error: string) => void
-    ): Promise<void> => {
-        if (isSubmitting.value) return
+    const submitForm = async (formData: object, onSuccess: () => void): Promise<void> => {
+        if (isSubmitting.value) return;
 
-        isSubmitting.value = true
+        isSubmitting.value = true;
 
         try {
             if (typeof window.leadgets !== 'function') {
-                throw new Error('Leadgets не подключен')
+                throw new Error('Leadgets не подключен');
             }
 
-            window.leadgets('lead', formDataObj, (response: SubmissionResponse) => {
-                isSubmitting.value = false
+            window.leadgets('lead', formData, (response: any) => {
+                isSubmitting.value = false;
 
                 if (response?.status === 1) {
-                    onSuccess()
+                    onSuccess();
                 } else {
                     const errorMessage = response?.errors
                         ? `Ошибка! ${response.errors.join(', ')}`
-                        : 'Неизвестная ошибка при отправке формы'
-                    onError(errorMessage)
+                        : 'Неизвестная ошибка при отправке формы';
+                    console.error(errorMessage);
                 }
-            })
+            });
         } catch (error) {
-            isSubmitting.value = false
-            onError(error instanceof Error ? error.message : 'Произошла ошибка при отправке формы')
+            isSubmitting.value = false;
+            console.error(
+                error instanceof Error ? error.message : 'Произошла ошибка при отправке формы'
+            );
         }
-    }
+    };
 
     return {
         isSubmitting,
-        submitForm
-    }
+        submitForm,
+    };
 }

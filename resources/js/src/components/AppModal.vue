@@ -39,61 +39,56 @@ const handleFormSuccess = () => {
             {{ formIsSubmitted ? 'Спасибо еще раз!' : modalData?.subtitle }}
         </p>
 
-        <AppForm v-if="!formIsSubmitted" @success="handleFormSuccess">
+        <AppForm v-if="!formIsSubmitted" class="modal__form form" @success="handleFormSuccess">
             <template
                 #default="{
-                    handleFieldUpdate,
-                    handleFieldValidation,
-                    handleAgreementChange,
-                    isSubmitting,
+                    updateAgreementValidation,
+                    updateFieldValidation,
                     isFormValid,
+                    isSubmitting,
                 }"
             >
-                <div class="modal__form form">
-                    <div class="modal__inputs">
-                        <AppInput
-                            :maxlength="100"
-                            inputmode="text"
-                            name="first_name"
-                            placeholder="Имя"
-                            type="text"
-                            @validation="(isValid) => handleFieldValidation('first_name', isValid)"
-                            @update:value="(value) => handleFieldUpdate('first_name', value)"
-                        />
-
-                        <AppInput
-                            inputmode="tel"
-                            name="phone"
-                            placeholder="Телефон"
-                            required
-                            type="tel"
-                            @validation="(isValid) => handleFieldValidation('phone', isValid)"
-                            @update:value="(value) => handleFieldUpdate('phone', value)"
-                        />
-
-                        <AppInput name="ya_goal" type="hidden" />
-                        <AppInput name="email_title" type="hidden" />
-                        <AppInput name="flat" type="hidden" />
-                    </div>
-
-                    <Agreement
-                        :agreementLinkText="footerData?.agreement_link_text"
-                        :agreementText="footerData?.agreement_text"
-                        class="modal__agreement"
-                        @agreementChange="handleAgreementChange"
+                <div class="modal__inputs">
+                    <AppInput
+                        :maxlength="100"
+                        inputmode="text"
+                        name="first_name"
+                        placeholder="Имя"
+                        type="text"
+                        @validation="updateFieldValidation"
                     />
 
-                    <MainButton
-                        :button-data="{
-                            type: 'submit',
-                            disabled: !isFormValid || isSubmitting,
-                            hasPreloader: true,
-                            isLoading: isSubmitting,
-                        }"
-                        class="modal__submit-btn"
-                        label="Отправить"
+                    <AppInput
+                        inputmode="tel"
+                        isRequired
+                        name="phone"
+                        placeholder="Телефон"
+                        type="tel"
+                        @validation="updateFieldValidation"
                     />
+
+                    <AppInput name="ya_goal" type="hidden" />
+                    <AppInput name="email_title" type="hidden" />
+                    <AppInput name="flat" type="hidden" />
                 </div>
+
+                <Agreement
+                    :agreementLinkText="footerData?.agreement_link_text"
+                    :agreementText="footerData?.agreement_text"
+                    class="modal__agreement"
+                    @agreementChange="updateAgreementValidation"
+                />
+
+                <MainButton
+                    :button-data="{
+                        type: 'submit',
+                        disabled: !isFormValid || isSubmitting,
+                        hasPreloader: true,
+                        isLoading: isSubmitting,
+                    }"
+                    :label="modalData?.submit_label"
+                    class="modal__submit-btn"
+                />
             </template>
         </AppForm>
     </div>

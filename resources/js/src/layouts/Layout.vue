@@ -14,6 +14,7 @@ import CookieAgreementBanner from '@/components/CookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
 import MainScreen from '@/components/MainScreen/MainScreen.vue';
 import ParentComponent from '@/components/ParentComponent.vue';
+import { getModalData } from '@/utils/helpers';
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
@@ -49,12 +50,9 @@ const setCssVariables = () => {
     });
 };
 
-let modalData = ref({
-    title: '',
-    subtitle: '',
-});
+let modalData = ref(getModalData());
 
-function handleModalOpening(newModalData) {
+function handleModalOpening(newModalData: Object) {
     modalData.value = newModalData;
 }
 </script>
