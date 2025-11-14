@@ -4,3 +4,9 @@
 [data-target="attach.preview"] > .pip {
     min-width: 200px;
 }
+
+[data-target="attach.preview"] > .pip img.attach-image,
+.dropzone .dz-preview .dz-image img,
+.dropzone-wrapper .dz-preview .dz-image img {
+    padding: 10px;
+}

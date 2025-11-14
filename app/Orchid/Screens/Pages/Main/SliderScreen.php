@@ -65,7 +65,7 @@ class SliderScreen extends Screen
         'widget_text_color' => 'string_value',
         'widget_background_color' => 'string_value',
         'widget_divider_color' => 'string_value',
-        'widget_background_transparency' => 'string_value',
+        'widget_background_transparency' => 'int_value',
     ];
 
     /**

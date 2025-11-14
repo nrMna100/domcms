@@ -3,13 +3,38 @@ import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Controller } from '@hotwired/stimulus';
 import QuillToggleFullscreenButton from 'quill-toggle-fullscreen-button';
+import Sortable from 'sortablejs';
 
-// Обработка fancybox
-document.addEventListener('turbo:load', () => {
-    Fancybox.bind('[data-fancybox]', {});
-});
-document.addEventListener('DOMContentLoaded', () => {
-    Fancybox.bind('[data-fancybox]', {});
+// Обработка событий
+['turbo:load', 'DOMContentLoaded'].forEach((event) => {
+    document.addEventListener(event, () => {
+        Fancybox.bind('[data-fancybox]', {});
+        document.querySelectorAll('.sortable-gallery').forEach((gallery) => {
+            new Sortable(gallery, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                onUpdate: function () {
+                    fetch('/api/fields/sort', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ fields: this.toArray() }),
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            let toastWrapper = document.querySelector('[data-controller="toast"]');
+                            let toastController =
+                                window.application.getControllerForElementAndIdentifier(
+                                    toastWrapper,
+                                    'toast'
+                                );
+                            toastController.toast(data.message, 'success');
+                        });
+                },
+            });
+        });
+    });
 });
 
 // Обработка копирования текста

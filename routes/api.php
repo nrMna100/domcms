@@ -1,6 +1,7 @@
 <?php
 
     use App\Http\Controllers\ResidentialComplexApiController;
+    use App\Http\Controllers\SortFieldsController;
     use App\Http\Middleware\ResidentialComplexRequiredParams;
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\Route;
@@ -20,3 +21,5 @@
             ResidentialComplexApiController::class, 'getApartments'
         ]);
     });
+
+    Route::post('/fields/sort', [SortFieldsController::class, 'saveOrder']);
