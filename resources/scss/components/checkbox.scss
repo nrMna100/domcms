@@ -1,0 +1,88 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+@use 'sass:map';
+
+.checkbox {
+    $checkbox-size: 2rem;
+
+    width: 100%;
+    cursor: pointer;
+
+    $text-line-height: map.get(variables.$line-height-for-font-sizes, '1.2rem');
+
+    @include mixins.vertical-align-flex($text-line-height, $checkbox-size, '.checkbox__custom', '.checkbox__text');
+
+    @mixin checkbox-hovered-state {
+        & {
+            background-color: var(--#{variables.$prefix}-white, #fff);
+            border: 1px solid var(--#{variables.$prefix}-black, #151515);
+        }
+
+        & svg {
+            opacity: 0;
+        }
+    }
+
+    &:hover {
+        @include mixins.hover-only {
+            & .checkbox__input:not(:checked) ~ .checkbox__custom {
+                @include checkbox-hovered-state;
+            }
+        }
+    }
+
+    &--theme {
+        &--black {
+            & .checkbox__text,
+            & .checkbox__text * {
+                color: var(--#{variables.$prefix}-black, #171717);
+            }
+        }
+
+        &--white {
+            & .checkbox__text,
+            & .checkbox__text * {
+                color: var(--#{variables.$prefix}-white, #fff);
+            }
+        }
+    }
+
+    &__input {
+        @include mixins.reset-checkbox;
+
+        &:focus-visible ~ .checkbox__custom {
+            @include checkbox-hovered-state;
+        }
+
+        &:checked ~ .checkbox__custom {
+            background-color: var(--#{variables.$prefix}-black, #151515);
+            border: 1px solid var(--#{variables.$prefix}-black, #151515);
+
+            & svg {
+                opacity: 1;
+            }
+        }
+    }
+
+    &__custom {
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-dark-grey, #787878);
+
+        @include mixins.checkbox-base($checkbox-size);
+
+        & svg {
+            opacity: 0;
+        }
+    }
+
+    &__text {
+        @include mixins.text-style($size: 1.2rem, $color: false);
+        margin-left: functions.spacing-step(3);
+
+        & * {
+            @include mixins.text-style($size: 1.2rem, $color: false);
+        }
+    }
+}

@@ -101,6 +101,4 @@ function handleModalOpening(newModalData: Object) {
     <Sidebar v-slot="{ menuIsOpened }" :menu="modalMenu" contentClass="sidebar__modal">
         <AppModal :footerData="footerData" :menuIsOpened="menuIsOpened" :modalData="modalData" />
     </Sidebar>
-
-    <ParentComponent />
 </template>

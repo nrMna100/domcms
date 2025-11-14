@@ -84,7 +84,6 @@ class SliderScreen extends Screen
         $data = [
             'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get()
         ];
-
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
             $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;

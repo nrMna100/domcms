@@ -10,10 +10,10 @@ const props = defineProps({
     swiperBreakpoints: Object,
 });
 
-const fancyboxSelector = "[data-fancybox='main-screen-image']";
+const fancyboxSelector = 'main-screen-image';
 
 if (!props.isFullScreen) {
-    Fancybox.bind(fancyboxSelector);
+    Fancybox.bind(`[data-fancybox='${fancyboxSelector}']`);
 }
 </script>
 

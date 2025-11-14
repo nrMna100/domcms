@@ -4,7 +4,6 @@ import Widgets from '@/components/MainScreen/Widget.vue';
 import Slider from '@/components/MainScreen/Slider.vue';
 import Descr from '@/components/MainScreen/Descr.vue';
 import Menu from '@/classes/Menu';
-import MainButton from '@/components/MainButton.vue';
 
 const props = defineProps({
     data: Object,
@@ -36,34 +35,9 @@ const swiperBreakpoints = isFullScreen
     : {};
 
 const emit = defineEmits(['open-modal']);
-
-function openModal(modalData: Object) {
-    emit('open-modal', modalData);
-    props.menu?.open();
-}
 </script>
 
 <template>
-    <MainButton
-        label="Открыть модалку"
-        @click="
-            openModal({
-                title: 'Новый заголовок',
-                subtitle: 'Новый подзаголовок',
-            })
-        "
-    />
-
-    <MainButton
-        label="Открыть модалку2"
-        @click="
-            openModal({
-                title: 'Новый заголовок2',
-                subtitle: 'Новый подзаголовок2',
-            })
-        "
-    />
-
     <div
         :class="{
             'main-screen--full-size': isFullScreen,
@@ -80,7 +54,11 @@ function openModal(modalData: Object) {
     >
         <div v-if="isFullScreen" class="main-screen__wrapper">
             <div class="container main-screen__container">
-                <Descr :fields="data?.fields" />
+                <Descr
+                    :fields="data?.fields"
+                    :menu="menu"
+                    @open-modal="emit('open-modal', $event)"
+                />
 
                 <Widgets v-if="hasWidgets" :widgetData="widgetData" class="main-screen__widget" />
             </div>
@@ -101,7 +79,7 @@ function openModal(modalData: Object) {
         </div>
 
         <div v-else class="container main-screen__wrapper">
-            <Descr :fields="data?.fields" />
+            <Descr :fields="data?.fields" :menu="menu" @open-modal="emit('open-modal', $event)" />
 
             <div class="main-screen__images-wrapper">
                 <Slider

@@ -1,0 +1,47 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.cookie-agreement-popup {
+    position: fixed;
+    bottom: functions.spacing-step(6);
+    width: calc(100vw - var(--#{variables.$prefix}-default-scrollbar-width, 0.4rem));
+
+    &__container {
+        @include mixins.container;
+    }
+
+    &__content {
+        display: flex;
+        box-sizing: border-box;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(6);
+        align-items: center;
+        justify-content: space-between;
+        max-width: 90rem;
+        padding: functions.spacing-step(6);
+        margin-right: auto;
+        background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border: 1px solid var(--border-color);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+        @include mixins.breakpoint('phones') {
+            gap: functions.spacing-step(3);
+            padding: functions.spacing-step(3);
+            flex-direction: column;
+        }
+    }
+
+    &__text {
+        @include mixins.markdown-editor();
+
+        & a {
+            color: var(--active-link-color);
+            text-decoration: none;
+        }
+
+        @include mixins.breakpoint('phones') {
+            text-align: center;
+        }
+    }
+}

@@ -1,23 +1,59 @@
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import { computed, PropType } from 'vue';
+import FooterData = App.Data.FooterData;
+
+const props = defineProps({
+    theme: {
+        type: String as PropType<'default' | 'custom'>,
+        default: 'default',
+    },
+    footerData: {
+        type: Object as PropType<FooterData>,
+        required: true,
+    },
+});
+
+const copyright = `© ${new Date().getFullYear()} ${props?.footerData?.copyright_text}`;
+
+const footerStyles = computed(() => {
+    const variables: Record<string, string> = {};
+
+    if (props.theme === 'custom') {
+        variables['--footer-background-color'] = 'orange';
+        variables['--footer-elements-color'] = '#fff';
+    } else {
+        variables['--footer-background-color'] = '#fff';
+        variables['--footer-elements-color'] = '#151515';
+    }
+
+    return Object.entries(variables)
+        .map(([variable, value]) => `${variable}:${value};`)
+        .join('');
+});
+</script>
 
 <template>
-    <footer id="footer" class="footer">
+    <footer :style="footerStyles" class="footer">
         <div class="container">
             <div class="footer__wrapper">
                 <div class="footer__el-group">
-                    <p class="footer__text">Копирайт</p>
+                    <p class="footer__text">{{ copyright }}</p>
 
-                    <a class="footer__privacy-policy footer__text" href="#"> Текст </a>
+                    <a
+                        v-if="footerData?.policy_link_text"
+                        class="footer__privacy-policy footer__text"
+                        href="/policy"
+                    >
+                        {{ footerData.policy_link_text }}
+                    </a>
                 </div>
 
-                <div class="footer__descr">Описание</div>
+                <div v-if="footerData?.description" class="footer__descr">
+                    {{ footerData.description }}
+                </div>
 
-                <a
-                    class="footer__development-company footer__text"
-                    href="#"
-                    target="_blank"
-                >
-                    Префикс
+                <a class="footer__development-company footer__text" href="#" target="_blank">
+                    Сделано
 
                     <svg
                         fill="none"

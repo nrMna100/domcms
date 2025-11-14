@@ -1,0 +1,142 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.btn {
+    text-align: center;
+    position: relative;
+    box-sizing: border-box;
+    min-height: 5.6rem;
+    background-color: var(--default-background-color);
+    border: 1px solid var(--default-border-color);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+    transition:
+        0.2s border-color,
+        0.2s background-color;
+
+    &:where(a, button:not([disabled])) {
+        @include mixins.interactive-states {
+            background-color: var(--active-background-color);
+            border-color: var(--active-border-color);
+
+            & .btn__label {
+                color: var(--active-label-color);
+            }
+
+            & .btn__icon svg path {
+                fill: var(--active-icon-fill-color);
+                stroke: var(--active-icon-stroke-color);
+            }
+        }
+    }
+
+    &:where(:has(.btn__preloader)) {
+        @include mixins.flex-center;
+    }
+
+    &:where(:has(.btn__label):has(.btn__icon)) {
+        @include mixins.flex-center;
+
+        gap: functions.spacing-step(1);
+    }
+
+    &:where(:has(.btn__label)) {
+        min-width: 14rem;
+        padding: functions.spacing-step(3) functions.spacing-step(6);
+
+        @include mixins.breakpoint('small-phones') {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+    }
+
+    &:where(:has(.btn__icon):has(:not(.btn__label))) {
+        padding: functions.spacing-step(3);
+
+        @include mixins.breakpoint('small-phones') {
+            padding: functions.spacing-step(2);
+        }
+    }
+
+    &:where(a) {
+        display: block;
+        text-decoration: none;
+    }
+
+    &:where(button:not([disabled])) {
+        cursor: pointer;
+    }
+
+    &:where(:is(button[disabled])) {
+        &.btn--with-border {
+            border-color: var(--#{variables.$prefix}-dark-grey, #787878);
+        }
+
+        &:not(.btn--with-border) {
+            border-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
+        }
+
+        background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+
+        & .btn__label {
+            color: var(--#{variables.$prefix}-silver, #c6c6c6);
+        }
+    }
+
+    @include mixins.breakpoint('small-phones') {
+        min-height: 4.8rem;
+    }
+
+    &__label {
+        color: var(--default-label-color);
+
+        @include mixins.text-style($size: 1.6rem, $weight: 500, $color: false);
+
+        transition: 0.2s color;
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+
+    &__icon {
+        @include mixins.flex-center;
+        @include mixins.square-size(2.4rem);
+
+        svg path {
+            fill: var(--default-icon-fill-color);
+            stroke: var(--default-icon-stroke-color);
+            transition: 0.2s ease fill;
+        }
+    }
+
+    &__preloader {
+        /* https://css-loaders.com/dots/ #3 */
+        @include mixins.flex-center;
+
+        position: absolute;
+        width: 3rem;
+        height: 1.5rem;
+        background:
+            var(--circle-color) 0% 50%,
+            var(--circle-color) 50% 50%,
+            var(--circle-color) 100% 50%;
+        background-size: calc(100% / 3) 50%;
+        opacity: 0;
+        transition: 0.2s opacity;
+        animation: preloader-animation 1s infinite linear;
+
+        --circle-color: no-repeat
+        radial-gradient(circle closest-side, var(--#{variables.$prefix}-black, #151515) 90%, #0000);
+    }
+
+    &.js-is-loading {
+        & .btn__label {
+            color: transparent;
+        }
+
+        & .btn__preloader {
+            opacity: 1;
+        }
+    }
+}

@@ -43,7 +43,6 @@ class Media extends Model
      * @var array
      */
     protected $appends = [
-        'url',
         'relativeUrl',
     ];
 

@@ -6,7 +6,7 @@
     position: fixed;
     width: calc(100vw - var(--#{variables.$prefix}-default-scrollbar-width, 0.4rem));
 
-    &:has(~ .main-content > .main-screen--is-full-size:first-child) {
+    &:has(~ .main-content > .main-screen--full-size:first-child) {
         & .header__wrapper {
             background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
             border-bottom: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
@@ -34,7 +34,7 @@
         }
     }
 
-    &:not(:has(~ .main-content > .main-screen--is-full-size:first-child)) {
+    &:not(:has(~ .main-content > .main-screen--full-size:first-child)) {
         & .header__demo-banner {
             --border-radius: 0 0 4.2rem 4.2rem;
             border-radius: var(--border-radius, 0 0 4.2rem 4.2rem);

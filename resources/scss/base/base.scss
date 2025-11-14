@@ -2,9 +2,10 @@
 @use '../abstracts/variables';
 
 .preload-transitions * {
-     animation: none !important;
-     transform: none !important;
+    animation: none !important;
+    transform: none !important;
 }
+
 /*
 https://css-tricks.com/transitions-only-after-page-load/
 При загрузке: все элементы статичны, без анимаций
@@ -16,13 +17,13 @@ html {
         scrollbar-gutter: stable;
     }
 
-    &:has(.main-content > .main-screen--is-full-size:first-child) {
+    &:has(.main-content > .main-screen--full-size:first-child) {
         scroll-padding-block-start: calc(
             var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-header-content-offset, 2rem)
         );
     }
 
-    &:not(:has(.main-content > .main-screen--is-full-size:first-child)) {
+    &:not(:has(.main-content > .main-screen--full-size:first-child)) {
         scroll-padding-block-start: calc(
             var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-header-margin-top, 2rem) +
             var(--#{variables.$prefix}-header-content-offset, 2rem)
@@ -33,7 +34,7 @@ html {
 body {
     @include mixins.text-style(1.6rem);
 
-    background-color: var(--#{variables.$prefix}-c-white, #fff);
+    background-color: var(--#{variables.$prefix}-white, #fff);
     scroll-behavior: smooth;
     text-rendering: optimizespeed;
 

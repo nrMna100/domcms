@@ -1,0 +1,139 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.form {
+    &__inputs {
+        & > * + * {
+            margin-top: functions.spacing-step(1);
+        }
+
+        & + .form__agreement {
+            margin-top: functions.spacing-step(1);
+        }
+    }
+
+    &__submit-btn {
+        margin-top: functions.spacing-step(4);
+
+        @include mixins.breakpoint('desktops') {
+            width: 100%;
+        }
+    }
+
+    &__file-wrapper {
+        & svg {
+            @include mixins.square-size(2.4rem);
+        }
+
+        & + .form__agreement {
+            margin-top: functions.spacing-step(4);
+        }
+    }
+
+    &__file-and-remove-file-btn-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+    }
+
+    &__remove-file-btn {
+        @include mixins.reset-btn;
+        @include mixins.flex-center;
+
+        margin-left: functions.spacing-step(2);
+
+        & svg path {
+            transition: fill 0.2s ease;
+        }
+
+        @include mixins.interactive-states {
+            & svg path {
+                fill: var(--#{variables.$prefix}-brown, #968168);
+            }
+        }
+    }
+
+    &__file {
+        position: relative; /* for IOS */
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        overflow: hidden; /* for IOS */
+        cursor: pointer;
+
+        & svg path {
+            transition: 0.2s ease stroke;
+        }
+
+        @mixin active-added-file-state {
+            .form__add-file-text {
+                color: var(--#{variables.$prefix}-brown, #968168);
+            }
+
+            svg path {
+                stroke: var(--#{variables.$prefix}-brown, #968168);
+            }
+        }
+
+        &:not(.js-is-uploaded) {
+            & .form__file-input:focus-visible ~ {
+                @include active-added-file-state;
+            }
+
+            &:hover {
+                @include mixins.hover-only {
+                    @include active-added-file-state;
+                }
+            }
+
+            &:active {
+                @include active-added-file-state;
+            }
+        }
+
+        &.js-is-uploaded {
+            @include active-added-file-state;
+        }
+    }
+
+    &__file-input {
+        position: absolute; /* for IOS */
+        left: -9999rem; /* for IOS */
+        width: 0;
+        max-width: 0; /* for IOS */
+        height: 0;
+    }
+
+    &__add-file-text {
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-white, #fff));
+
+        display: block;
+        max-width: 30rem;
+        margin-left: functions.spacing-step(2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: 0.2s ease color;
+
+        @include mixins.breakpoint('phones') {
+            max-width: 20rem;
+        }
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+
+            max-width: 15rem;
+        }
+    }
+
+    &__terms-for-adding-file {
+        @include mixins.text-style($size: 1.2rem, $weight: 400, $color: var(--#{variables.$prefix}-brown, #968168));
+
+        margin-top: functions.spacing-step(1);
+        transition: 0.2s color;
+
+        &.js-has-error {
+            color: var(--#{variables.$prefix}-light-red, #f66);
+        }
+    }
+}

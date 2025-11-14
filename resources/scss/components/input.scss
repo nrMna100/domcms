@@ -1,0 +1,141 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.input {
+    --field-min-height: 5.6rem;
+    --text-line-height: 2.4rem;
+    --border-size: 0.1rem;
+    --offset-left: 2rem;
+    --text-transferred-val: 0.8rem;
+    --offset-top: calc(
+        ((var(--field-min-height, 5.6rem) - var(--text-line-height, 2.4rem)) / 2) - var(--border-size)
+    );
+
+    @include mixins.breakpoint('small-phones') {
+        --field-min-height: 4.8rem;
+        --text-line-height: 2rem;
+        --offset-left: 1rem;
+        --text-transferred-val: 0.8rem;
+    }
+
+    &.has-error {
+        & .input__field {
+            border-color: var(--#{variables.$prefix}-red, #fa2727);
+        }
+
+        & .input__text,
+        .input__label {
+            color: var(--#{variables.$prefix}-red, #fa2727);
+        }
+    }
+
+    &:not(.has-error) {
+        & .input__field {
+            &:not(:has(input[disabled], input[readonly])):hover {
+                @include mixins.hover-only {
+                    border-color: var(--input-accent-color);
+                }
+            }
+
+            &:is(:has(.input__text:not([readonly], [disabled]):focus-visible)) {
+                border-color: var(--input-accent-color);
+
+                & .input__label {
+                    color: var(--input-accent-color);
+                }
+            }
+        }
+    }
+
+    &:has(input[disabled]) {
+        pointer-events: none;
+    }
+
+    &__field {
+        position: relative;
+        box-sizing: border-box;
+        display: block;
+        min-height: var(--field-min-height, 5.6rem);
+        padding-left: var(--offset-left, 2rem);
+        padding-right: var(--offset-left, 2rem);
+        cursor: text;
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border: var(--border-size, 0.1rem) solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-radius: var(--ui-b-4, 4px);
+        transition: 0.2s ease border-color;
+
+        &:has(input[disabled]) {
+            background-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
+            border-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
+
+            & .input__text,
+            & .input__label {
+                color: var(--#{variables.$prefix}-dark-grey, #787878);
+            }
+        }
+
+        &:has(.input__text:not([readonly], [disabled]):focus-visible) {
+            & .input__label {
+                scale: 0.625;
+                translate: 0 calc(var(--text-transferred-val, 0.8rem) * -1);
+            }
+        }
+    }
+
+    &__text {
+        @include mixins.text-style(1.6rem, var(--text-line-height, 2.4rem));
+        @include mixins.reset-input;
+
+        display: block;
+        width: 100%;
+        text-overflow: ellipsis;
+        appearance: none;
+        translate: 0 calc(var(--offset-top, 1.5rem) + var(--text-transferred-val, 0.8rem));
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem, var(--text-line-height, 2rem));
+        }
+
+        &:where(:not(:placeholder-shown)) {
+            & + .input__label {
+                color: var(--input-accent-color);
+                scale: 0.625;
+                translate: 0 calc(var(--text-transferred-val, 0.8rem) * -1);
+            }
+        }
+    }
+
+    &__label {
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+
+        position: absolute;
+        top: var(--offset-top, 1.5rem);
+        left: var(--offset-left, 2rem);
+        white-space: nowrap;
+        pointer-events: none;
+        transition:
+            0.2s ease color,
+            0.2s ease translate,
+            0.2s ease scale;
+        transform-origin: top left;
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+}
+
+.input-label-wrapper {
+    display: flex;
+    flex-flow: column nowrap;
+
+    &__label {
+        width: max-content;
+        @include mixins.text-style(1.2rem);
+    }
+
+    &__input {
+        margin-top: functions.spacing-step(2);
+    }
+}

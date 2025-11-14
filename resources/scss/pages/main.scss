@@ -1,39 +1,13 @@
+.header {
+    z-index: 1;
+}
 
+#domoplan-fast-btn {
+    z-index: 2
+}
 
-//$z-layout-elements: content, footer, header, bank-partners, domoplan-fast-btn, modal, cookie-agreement-popup, fancybox;
-//
-//.main-content {
-//    z-index: set-z-index($z-layout-elements, content);
-//}
-//
-//.footer {
-//    z-index: set-z-index($z-layout-elements, footer);
-//}
-//
-//.header {
-//    z-index: set-z-index($z-layout-elements, header);
-//}
-//
-//.bank-partners {
-//    z-index: set-z-index($z-layout-elements, bank-partners);
-//}
-//
-//#domoplan-fast-btn {
-//    z-index: set-z-index($z-layout-elements, domoplan-fast-btn) !important;
-//}
-//
-//.modal,
-//.full-size-anchor-menu,
-//.building-progress-slider-menu,
-//.company-location-map-menu,
-//.full-size-flats-filter-menu {
-//    z-index: set-z-index($z-layout-elements, modal);
-//}
-//
-//.cookie-agreement-popup {
-//    z-index: set-z-index($z-layout-elements, cookie-agreement-popup);
-//}
-//
-//.fancybox__container {
-//    z-index: set-z-index($z-layout-elements, fancybox);
-//}
+.sidebar,
+.cookie-agreement-popup,
+.fancybox__container {
+    z-index: 3
+}

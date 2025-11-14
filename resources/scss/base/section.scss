@@ -17,7 +17,7 @@
       }
 
       &--white {
-        @include mixins.section-title(var(--#{variables.$prefix}-c-white, #fff));
+        @include mixins.section-title(var(--#{variables.$prefix}-white, #fff));
       }
     }
   }

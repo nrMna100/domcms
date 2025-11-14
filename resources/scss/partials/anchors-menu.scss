@@ -1,0 +1,25 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.anchors-menu {
+    &__list {
+        @include mixins.reset-list;
+
+        display: flex;
+        flex-flow: column nowrap;
+        gap: functions.spacing-step(6);
+        align-items: center;
+    }
+
+    &__link {
+        @include mixins.text-style($size: 1.8rem, $weight: 600);
+
+        text-decoration: none;
+        transition: 0.2s color;
+
+        @include mixins.interactive-states {
+            color: var(--active-link-color);
+        }
+    }
+}

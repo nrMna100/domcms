@@ -2,10 +2,15 @@
 import MainButton from '@/components/MainButton.vue';
 import SliderButton from '@/components/SliderButton.vue';
 import SliderPagination from '@/components/SliderPagination.vue';
+import Menu from '@/classes/Menu';
+import { getButtonColors, getModalData } from '@/utils/helpers';
 
 const props = defineProps({
     fields: Object,
+    menu: Menu,
 });
+
+const emit = defineEmits(['open-modal']);
 </script>
 
 <template>
@@ -35,9 +40,12 @@ const props = defineProps({
             </p>
 
             <MainButton
+                :colors="getButtonColors(fields)"
                 :label="fields?.button_value"
+                :modalData="getModalData(fields)"
                 class="main-screen-descr__open-modal-btn"
-                isLink
+                @click="menu?.open()"
+                @open-modal="emit('open-modal', $event)"
             />
         </div>
 
