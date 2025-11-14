@@ -1,0 +1,164 @@
+@use '@node/nice-select2/dist/css/nice-select2.css';
+
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.select {
+    --height: 5.6rem;
+
+    & select {
+        height: var(--height, 5.6rem);
+
+        &:has(~ .nice-select) {
+            display: none;
+        }
+    }
+
+    &:not(:has(.has-multiple)) {
+        & .option.selected {
+            display: none;
+        }
+    }
+
+    & .select-selection-list {
+        display: none;
+    }
+
+    & .nice-select {
+        --border-size: 1px;
+
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(4);
+        justify-content: space-between;
+        height: var(--height, 5.6rem);
+        padding: functions.spacing-step(3) functions.spacing-step(5);
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border: var(--border-size, 1px) solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-radius: var(--#{variables.$prefix}-4, 4px);
+        transition: 0.2s ease border-color;
+
+        @include mixins.interactive-states($focus-visible: false) {
+            border-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+
+            &::after {
+                background-color: var(--input-accent-color);
+            }
+        }
+
+        &:focus {
+            border-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+
+            &::after {
+                background-color: var(--input-accent-color);
+            }
+        }
+
+        &::after {
+            @include mixins.square-size(2.4rem);
+
+            position: relative;
+            top: unset;
+            right: unset;
+            margin-top: unset;
+            background-color: var(--#{variables.$prefix}-black, #171717);
+            border: unset;
+            mask-image: url('@svg/black-arrow.svg');
+            mask-repeat: no-repeat;
+            mask-position: center;
+            mask-size: contain;
+            transition:
+                0.2s transform,
+                0.2s background-color;
+            transform: unset;
+            transform-origin: unset;
+        }
+
+        &.disabled {
+            &::after,
+            .nice-select-dropdown {
+                display: none;
+            }
+        }
+
+        &.open {
+            border-color: var(--input-accent-color);
+
+            &::after {
+                background-color: var(--input-accent-color);
+                transform: scale(1, -1);
+            }
+
+            & .nice-select-dropdown {
+                visibility: visible;
+            }
+        }
+
+        & .current,
+        & .multiple-options {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            @include mixins.text-style(1.6rem);
+        }
+
+        & .nice-select-dropdown {
+            box-sizing: border-box;
+            width: calc(100% + var(--border-size, 1px) * 2);
+            margin-top: functions.spacing-step(1);
+            margin-left: calc(var(--border-size, 1px) * -1);
+            overflow: hidden;
+            border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            border-radius: var(--#{variables.$prefix}-4, 4px);
+            box-shadow: unset;
+
+            & .list {
+                max-height: 21.8rem;
+                margin: 0;
+                overflow-y: scroll;
+                overscroll-behavior-y: contain;
+                border-radius: 0;
+                scrollbar-gutter: stable;
+                scrollbar-width: none; /* for Firefox */
+
+                &::-webkit-scrollbar {
+                    height: 0;
+                }
+
+                &:hover .option.disabled:not(:hover) {
+                    background-color: var(--#{variables.$prefix}-mercury, #e8e8e8) !important;
+                }
+            }
+
+            & .option {
+                @include mixins.text-style(1.6rem);
+
+                padding: functions.spacing-step(3) functions.spacing-step(5);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                border-bottom: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+                transition:
+                    0.2s ease color,
+                    0.2s ease border-color;
+
+                &:hover:not(.disabled),
+                &.selected {
+                    color: var(--input-accent-color);
+                    background-color: transparent;
+                    border-color: var(--input-accent-color);
+                }
+
+                &.disabled {
+                    color: var(--#{variables.$prefix}-silver, #c6c6c6);
+                    background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+                }
+
+                &[data-value=''] {
+                    display: none;
+                }
+            }
+        }
+    }
+}

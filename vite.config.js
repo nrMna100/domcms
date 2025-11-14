@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import path from "node:path";
+import path from 'node:path';
 import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
@@ -10,17 +10,16 @@ export default defineConfig({
                 'resources/js/orchid.js',
                 'resources/js/app.ts',
                 'resources/scss/orchid.scss',
-                'resources/scss/app.scss'
+                'resources/scss/app.scss',
             ],
             refresh: true,
         }),
-        vue()
+        vue(),
     ],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, 'resources/js/src'),
-            '@fonts': path.resolve(__dirname, 'resources/fonts'),
-            '@images': path.resolve(__dirname, 'resources/images'),
+            '@svg': path.resolve(__dirname, 'resources/svg'),
             '@node': path.resolve(__dirname, 'node_modules'),
         },
     },
