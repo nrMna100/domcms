@@ -16,7 +16,6 @@ interface Props {
     placeholder?: string;
     minlength?: number;
     maxlength?: number;
-    canHaveError?: boolean;
     customErrorColor?: string | null;
 }
 
@@ -32,27 +31,23 @@ const props = withDefaults(defineProps<Props>(), {
     placeholder: '',
     minlength: 0,
     maxlength: 100,
-    canHaveError: true,
     customErrorColor: null,
 });
 
 const emit = defineEmits(['validation', 'registerValidator']);
 
 const localValue = ref(props.value);
-const inputElement = ref<HTMLInputElement>();
+const inputRef = ref<HTMLInputElement>();
 
 const { errorMessage, hasError, validatePhone, validateRequired } = useInputValidation();
 
 const validateInput = (): boolean => {
-    let isValid = true;
-
     if (props.name === 'phone') {
-        isValid = validatePhone(localValue.value);
+        return validatePhone(localValue.value);
     } else if (props.isRequired) {
-        isValid = validateRequired(localValue.value);
+        return validateRequired(localValue.value);
     }
-
-    return isValid;
+    return true;
 };
 
 const handleInput = (event: Event) => {
@@ -65,12 +60,12 @@ const handleBlur = () => {
 };
 
 const applyMasks = () => {
-    if (!inputElement.value) return;
+    if (!inputRef.value) return;
 
     if (props.name === 'phone') {
-        usePhoneInputMask(inputElement.value);
+        usePhoneInputMask(inputRef.value);
     } else if (props.isRequired) {
-        useNameInputMask(inputElement.value);
+        useNameInputMask(inputRef.value);
     }
 };
 
@@ -104,7 +99,7 @@ const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
     >
         <label class="input__field">
             <input
-                ref="inputElement"
+                ref="inputRef"
                 :autocomplete="autocomplete"
                 :class="{ required: isRequired }"
                 :disabled="isDisabled"
@@ -123,7 +118,7 @@ const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
             <span class="input__label"> {{ inputLabel }} </span>
         </label>
 
-        <ErrorHint v-if="canHaveError" :customErrorColor="customErrorColor">
+        <ErrorHint :customErrorColor="customErrorColor">
             {{ errorMessage }}
         </ErrorHint>
     </div>

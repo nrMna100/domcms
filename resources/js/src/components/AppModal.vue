@@ -46,7 +46,7 @@ const handleFormSuccess = () => {
                     updateFieldValidation,
                     isFormValid,
                     isSubmitting,
-                    registerFieldValidator,
+                    registerValidator,
                 }"
             >
                 <div class="modal__inputs">
@@ -64,7 +64,7 @@ const handleFormSuccess = () => {
                         name="phone"
                         placeholder="Телефон"
                         type="tel"
-                        @registerValidator="registerFieldValidator"
+                        @registerValidator="registerValidator"
                         @validation="updateFieldValidation"
                     />
 
@@ -78,7 +78,7 @@ const handleFormSuccess = () => {
                     :agreementText="footerData?.agreement_text"
                     class="modal__agreement"
                     @agreementChange="updateAgreementValidation"
-                    @registerValidator="registerFieldValidator"
+                    @registerValidator="registerValidator"
                 />
 
                 <MainButton

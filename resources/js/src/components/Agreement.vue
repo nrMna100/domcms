@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onMounted, watch } from 'vue';
+import { onMounted } from 'vue';
 import ErrorHint from '@/components/ErrorHint.vue';
 import AppCheckbox from '@/components/AppCheckbox.vue';
 import { usePrivacyAgreement } from '@/composables/usePrivacyAgreement';
@@ -13,28 +13,28 @@ const { theme = 'black' } = defineProps<{
 
 const emit = defineEmits(['agreementChange', 'registerValidator']);
 
-const name = 'agreement';
-
 const { errorMessage, validatePrivacyAgreement, isPrivacyAgreed } = usePrivacyAgreement();
 
-watch(isPrivacyAgreed, (newValue) => {
-    console.log('isPrivacyAgreed', newValue);
-    const isValid = validatePrivacyAgreement(newValue);
-    console.log('isValid', isValid);
-    emit('agreementChange', isValid, name);
-});
-const forceValidate = (): boolean => {
-    return validatePrivacyAgreement(isPrivacyAgreed.value);
-};
+const name = 'agreement';
 
 onMounted(() => {
-    emit('registerValidator', name, forceValidate);
+    emit('registerValidator', name, (): boolean => validatePrivacyAgreement(isPrivacyAgreed.value));
 });
+
+const handleModelUpdate = (newValue: boolean) => {
+    const isValid = validatePrivacyAgreement(newValue);
+    emit('agreementChange', isValid, name);
+};
 </script>
 
 <template>
     <div>
-        <AppCheckbox v-model="isPrivacyAgreed" :name="name" :theme="theme">
+        <AppCheckbox
+            v-model="isPrivacyAgreed"
+            :name="name"
+            :theme="theme"
+            @update:modelValue="handleModelUpdate"
+        >
             {{ agreementText }} <a href="/policy">{{ agreementLinkText }}</a>
         </AppCheckbox>
 

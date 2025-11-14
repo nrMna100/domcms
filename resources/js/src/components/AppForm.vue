@@ -12,29 +12,23 @@ const {
     updateAgreementValidation,
     setSubmitting,
     validateAllFields,
-    registerFieldValidator,
+    registerValidator,
 } = useFormValidation();
 
 const { submitForm } = useFormSubmission();
 
-const formElement = ref<HTMLFormElement>();
+const formRef = ref<HTMLFormElement>();
 
 const handleSubmit = async (event: Event) => {
     event.preventDefault();
 
-    validateAllFields();
-    return;
-    const isAllValid = validateAllFields();
-
-    if (!isFormValid.value || isSubmitting.value || !isAllValid) return;
+    if (!validateAllFields() || isSubmitting.value) return;
 
     setSubmitting(true);
 
-    if (isSubmitting.value) return;
-
     try {
-        await submitForm(new FormData(formElement.value), () => {
-            formElement.value?.reset();
+        await submitForm(new FormData(formRef.value), () => {
+            formRef.value?.reset();
             emit('success');
         });
     } finally {
@@ -44,11 +38,11 @@ const handleSubmit = async (event: Event) => {
 </script>
 
 <template>
-    <form ref="formElement" @submit="handleSubmit">
+    <form ref="formRef" @submit="handleSubmit">
         <slot
             :is-form-valid="isFormValid"
             :is-submitting="isSubmitting"
-            :register-field-validator="registerFieldValidator"
+            :register-validator="registerValidator"
             :update-agreement-validation="updateAgreementValidation"
             :update-field-validation="updateFieldValidation"
         />

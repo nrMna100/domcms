@@ -9,7 +9,7 @@ const props = defineProps<{
 <template>
       <span
           class="error-hint"
-          :style="{ color: customErrorColor }"
+          :style="{ '--custom-color': customErrorColor }"
       >
             <slot/>
         </span>
