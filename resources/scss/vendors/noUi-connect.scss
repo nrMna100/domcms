@@ -1,0 +1,55 @@
+@use '@node/nouislider/dist/nouislider.css';
+
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.noUi-range-slider {
+    --handle-size: 1.6rem;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: 100%;
+    height: var(--handle-size, 1.6rem);
+
+    &__entity {
+        width: 100%;
+        padding: 0 calc(var(--handle-size, 1.6rem) / 2);
+        cursor: pointer;
+        background-color: transparent !important;
+        box-shadow: unset !important;
+
+        &.noUi-horizontal {
+            --horizontal-height: 2px; /* stylelint-disable-line */
+
+            height: var(--horizontal-height, 2px);
+            border: none;
+
+            & .noUi-handle {
+                @include mixins.square-size(var(--handle-size, 1.6rem));
+
+                top: calc(var(--horizontal-height, 2px) / 2);
+                right: calc(var(--handle-size, 1.6rem) / -2);
+                translate: 0 -50%;
+            }
+        }
+    }
+
+    & .noUi-connect {
+        background: var(--#{variables.$prefix}-black, #151515);
+    }
+
+    & .noUi-handle {
+        cursor: pointer;
+        background: var(--#{variables.$prefix}-black, #151515);
+        border: unset;
+        border-radius: 50%;
+        box-shadow: unset;
+
+        &::before,
+        &::after {
+            content: unset;
+        }
+    }
+}

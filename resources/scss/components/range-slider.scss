@@ -1,0 +1,59 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.range-slider {
+    position: relative;
+
+    &:hover {
+        @include mixins.hover-only {
+            & .range-slider__inputs {
+                border-color: var(--input-accent-color);
+            }
+        }
+    }
+
+    &__slider {
+        margin-top: calc(var(--handle-size) / -2 - 1px);
+    }
+
+    &__input {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(2);
+        align-items: center;
+        padding: functions.spacing-step(3) functions.spacing-step(4);
+
+        @include mixins.breakpoint('large-desktops', min) {
+            width: 18rem;
+        }
+
+        &:last-child {
+            justify-content: flex-end;
+        }
+    }
+
+    &:has(.range-slider__entity:focus-visible, .noUi-state-drag) .range-slider__inputs {
+        border-color: var(--input-accent-color);
+    }
+
+    &__entity {
+        @include mixins.reset-input;
+        @include mixins.text-style(1.6rem);
+    }
+
+    &__input-prefix {
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+    }
+
+    &__inputs {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+        transition: 0.2s border-color;
+    }
+}
