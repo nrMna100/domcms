@@ -4,6 +4,7 @@ namespace App\Orchid\Screens\Pages;
 
 use App\Http\Middleware\ShareCommonData;
 use App\Models\Settings;
+use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -17,64 +18,94 @@ use Orchid\Support\Facades\Layout;
 class SiteSettingsScreen extends Screen
 {
     public array $types = [
-        'header_height' => 'int_value',
+        // Шапка
         'header_logo' => 'attachment',
+        'header_height' => 'int_value',
         'header_logo_max_width' => 'int_value',
         'header_logo_max_height' => 'int_value',
-        'favicon_512' => 'attachment',
-        'favicon_192' => 'attachment',
-        'favicon_180' => 'attachment',
-        'favicon_32' => 'attachment',
-        'sale_department_label' => 'string_value',
-        'sale_department_address' => 'string_value',
-        'work_hours_label' => 'string_value',
-        'work_hours_text' => 'string_value',
-        'phone_label' => 'string_value',
-        'phone' => 'string_value',
-        'phone_second_label' => 'string_value',
-        'phone_second' => 'string_value',
-        'phone_icon' => 'attachment',
-        'phone_icon_color' => 'string_value',
-        'email_label' => 'string_value',
-        'email' => 'string_value',
-        'email_icon' => 'attachment',
-        'email_icon_color' => 'string_value',
-        'whatsapp_icon' => 'attachment',
-        'whatsapp_link' => 'string_value',
-        'whatsapp_icon_color' => 'string_value',
-        'telegram_icon' => 'attachment',
-        'telegram_link' => 'string_value',
-        'telegram_icon_color' => 'string_value',
-        'cookie_text' => 'text_value',
-        'cookie_button_label' => 'string_value',
-        'cookie_border_color' => 'string_value',
-        'cookie_button_label_color' => 'string_value',
-        'cookie_button_bg_color' => 'string_value',
-        'cookie_button_border_color' => 'string_value',
-        'cookie_button_icon_fill' => 'string_value',
-        'cookie_button_icon_stroke' => 'string_value',
-        'cookie_button_hover_label_color' => 'string_value',
-        'cookie_button_hover_bg_color' => 'string_value',
-        'cookie_button_hover_border_color' => 'string_value',
-        'cookie_button_hover_icon_fill' => 'string_value',
-        'cookie_button_hover_icon_stroke' => 'string_value',
-        'footer_description' => 'text_value',
+        'header_favicon_512' => 'attachment',
+        'header_favicon_192' => 'attachment',
+        'header_favicon_180' => 'attachment',
+        'header_favicon_100' => 'attachment',
+        'header_favicon_32' => 'attachment',
+
+        // Контакты
+        'contacts_sale_department_label' => 'string_value',
+        'contacts_sale_department_text' => 'string_value',
+        'contacts_work_hours_label' => 'string_value',
+        'contacts_work_hours_text' => 'string_value',
+        'contacts_email_label' => 'string_value',
+        'contacts_email_text' => 'string_value',
+
+        // Подвал
+        'footer_copyright_text' => 'string_value',
+        'footer_policy_link_text' => 'string_value',
+        'footer_info_text' => 'text_value',
         'footer_bg_color' => 'string_value',
-        'copyright_text' => 'string_value',
-        'policy_link_text' => 'string_value',
-        'agreement_text' => 'string_value',
-        'agreement_link_text' => 'string_value',
+
+        // Попап согласия на обработку cookie
+        'popup_cookie_agreement_text' => 'text_value',
+        'popup_cookie_border_color' => 'string_value',
+        'popup_cookie_button_label' => 'string_value',
+        'popup_cookie_button_background_color' => 'string_value',
+        'popup_cookie_button_label_color' => 'string_value',
+        'popup_cookie_button_border_color' => 'string_value',
+        'popup_cookie_button_icon_fill_color' => 'string_value',
+        'popup_cookie_button_icon_border_color' => 'string_value',
+        'popup_cookie_button_background_hover_color' => 'string_value',
+        'popup_cookie_button_label_hover_color' => 'string_value',
+        'popup_cookie_button_border_hover_color' => 'string_value',
+        'popup_cookie_button_icon_fill_hover_color' => 'string_value',
+        'popup_cookie_button_icon_border_hover_color' => 'string_value',
+
+        // Настройки форм отправки заявок
+        'form_agreement_text' => 'text_value',
+        'form_name_placeholder' => 'string_value',
+        'form_phone_placeholder' => 'string_value',
+        'form_success_title' => 'string_value',
+        'form_success_text' => 'string_value',
+
+        // Настройки страницы «404»
+        'error_404_text' => 'text_value',
+        'error_404_link_text' => 'string_value',
+
+        // Цвета
+        'colors_common_site_accent' => 'string_value',
+        'colors_slider_pagination_active' => 'string_value',
+        'colors_slider_pagination_light_bg' => 'string_value',
+        'colors_slider_pagination_dark_bg' => 'string_value',
+        'colors_slider_nav_button_border' => 'string_value',
+        'colors_slider_nav_button_bg' => 'string_value',
+        'colors_slider_nav_button_icon' => 'string_value',
+        'colors_button_label_color' => 'string_value',
+        'colors_button_border_color' => 'string_value',
+        'colors_button_icon_fill_color' => 'string_value',
+        'colors_button_icon_border_color' => 'string_value',
+        'colors_button_background_hover_color' => 'string_value',
+        'colors_button_label_hover_color' => 'string_value',
+        'colors_button_border_hover_color' => 'string_value',
+        'colors_button_icon_fill_hover_color' => 'string_value',
+        'colors_button_icon_border_hover_color' => 'string_value',
+        'colors_modal_submit_label_color' => 'string_value',
+        'colors_modal_submit_border_color' => 'string_value',
+        'colors_modal_submit_icon_fill_color' => 'string_value',
+        'colors_modal_submit_icon_border_color' => 'string_value',
+        'colors_modal_submit_background_hover_color' => 'string_value',
+        'colors_modal_submit_label_hover_color' => 'string_value',
+        'colors_modal_submit_border_hover_color' => 'string_value',
+        'colors_modal_submit_icon_fill_hover_color' => 'string_value',
+        'colors_modal_submit_icon_border_hover_color' => 'string_value',
+        'colors_scroll_thumb_bg' => 'string_value',
+        'colors_input_bg' => 'string_value',
+        'colors_link_active' => 'string_value',
+        'colors_404_error' => 'string_value',
+        'colors_404_button_bg' => 'string_value',
+
+        // Настройка внешних сервисов
         'leadgets' => 'string_value',
         'yandex_counter' => 'string_value',
         'yandex_default_goal' => 'string_value',
         'yandex_map_api_key' => 'string_value',
-        'input_name_placeholder' => 'string_value',
-        'input_phone_placeholder' => 'string_value',
-        'input_email_placeholder' => 'string_value',
-        'form_success_title' => 'string_value',
-        'form_success_text' => 'string_value',
-        'error_404_text' => 'text_value',
-        'error_404_link_text' => 'string_value',
     ];
 
     /**
@@ -136,258 +167,207 @@ class SiteSettingsScreen extends Screen
     public function layout(): iterable
     {
         return [
-            Layout::block([
-                Layout::rows([
-                    Input::make('header_height')
-                        ->help('Высота в px. Минимум 70, максимум 200')
-                        ->min(70)
-                        ->max(200)
-                        ->placeholder(70)
-                        ->title('Высота')
-                        ->type('number'),
-                    Group::make([
-                        Attach::make('header_logo')
-                            ->title('Логотип'),
-                        Input::make('header_logo_max_width')
-                            ->help('Ширина в px. Минимум 20, максимум 200')
-                            ->min(20)
-                            ->max(200)
-                            ->placeholder(20)
-                            ->title('Максимальная ширина')
-                            ->type('number'),
-                        Input::make('header_logo_max_height')
-                            ->help('Высота в px. Минимум 20, максимум 200')
-                            ->min(20)
-                            ->max(200)
-                            ->placeholder(20)
-                            ->title('Максимальная высота')
-                            ->type('number'),
-                    ])->widthColumns('180px 1fr 1fr'),
-                    Group::make([
-                        Attach::make('favicon_512')
-                            ->title('Фавикон (512*512)'),
-                        Attach::make('favicon_192')
-                            ->title('Фавикон (192*192)'),
-                        Attach::make('favicon_180')
-                            ->title('Фавикон (180*180)'),
-                        Attach::make('favicon_32')
-                            ->title('Фавикон (32*32)')
-                    ])
-                ])
-            ])->title('Шапка'),
-            Layout::block([
-                Layout::rows([
-                    Group::make([
-                        Input::make('sale_department_label')
+            Layout::accordion([
+                'Шапка' => [
+                    Layout::split([
+                        Layout::rows([
+                            Attach::make('header_logo')
+                                ->title('Логотип'),
+                        ]),
+                        Layout::rows([
+                            Input::make('header_height')
+                                ->help('Высота в px. Минимум 70, максимум 200')
+                                ->min(70)
+                                ->max(200)
+                                ->placeholder(70)
+                                ->title('Высота шапки')
+                                ->type('number'),
+                            Group::make([
+                                Input::make('header_logo_max_width')
+                                    ->help('Ширина в px. Минимум 20, максимум 200')
+                                    ->min(20)
+                                    ->max(200)
+                                    ->placeholder(20)
+                                    ->title('Ширина логотипа')
+                                    ->type('number'),
+                                Input::make('header_logo_max_height')
+                                    ->help('Высота в px. Минимум 20, максимум 200')
+                                    ->min(20)
+                                    ->max(200)
+                                    ->placeholder(20)
+                                    ->title('Высота логотипа')
+                                    ->type('number'),
+                                ])
+                        ])
+                    ])->ratio('20/80'),
+                    Layout::rows([
+                        Group::make([
+                            Attach::make('favicon_512')
+                                ->accept('.png')
+                                ->title('512x512 (png)'),
+                            Attach::make('favicon_192')
+                                ->accept('.png')
+                                ->title('192x192 (png)'),
+                            Attach::make('favicon_180')
+                                ->accept('.png')
+                                ->title('180x180 (png)'),
+                            Attach::make('favicon_100')
+                                ->accept('.svg')
+                                ->title('100x100 (svg)'),
+                            Attach::make('favicon_32')
+                                ->accept('.ico')
+                                ->title('32x32 (ico)')
+                        ])
+                    ])->title('Фавиконки')
+                ],
+                'Контакты' => Layout::columns([
+                    Layout::rows([
+                        Input::make('contacts_sale_department_label')
                             ->placeholder('Офис продаж')
-                            ->title('Лейбл'),
-                        Input::make('sale_department_address')
+                            ->title('Заголовок'),
+                        Input::make('contacts_sale_department_text')
                             ->placeholder('Москва, Красная площадь, 1')
-                            ->title('Адрес офиса продаж')
-                    ]),
-                    Group::make([
-                        Input::make('work_hours_label')
+                            ->title('Значение')
+                    ])->title('Офис продаж'),
+                    Layout::rows([
+                        Input::make('contacts_work_hours_label')
                             ->placeholder('График работы')
-                            ->title('Лейбл'),
-                        Quill::make('work_hours_text')
+                            ->title('Заголовок'),
+                        Quill::make('contacts_work_hours_text')
                             ->height('100px')
-                            ->placeholder('Будни: с 10:00 до 20:00\nВыходные: с 11:00 до 17:00')
-                            ->title('График работы')
+                            ->placeholder("Будни: с 10:00 до 20:00\nВыходные: с 11:00 до 17:00")
+                            ->title('Значение')
                             ->toolbar(['text'])
-                    ])
-                ])
-            ])->title('Общие данные'),
-            Layout::block([
-                Layout::rows([
-                    Group::make([
-                        Input::make('phone_label')
-                            ->placeholder('Телефон')
-                            ->title('Лейбл'),
-                        Input::make('phone')
-                            ->placeholder('+7 (000) 000-00-00')
-                            ->title('Телефон (основной)'),
-                    ]),
-                    Group::make([
-                        Input::make('phone_second_label')
-                            ->placeholder('Телефон')
-                            ->title('Лейбл'),
-                        Input::make('phone_second')
-                            ->placeholder('+7 (000) 000-00-00')
-                            ->title('Телефон (дополнительный)'),
-                    ]),
-                    Group::make([
-                        Attach::make('phone_icon')
-                            ->title('Иконка'),
-                        Input::make('phone_icon_color')
-                            ->type('color')
-                            ->title('Цвет иконки'),
-                    ]),
-                    Group::make([
-                        Input::make('email_label')
-                            ->placeholder('E-mail')
-                            ->title('Лейбл'),
-                        Input::make('email')
+                    ])->title('Режим работы'),
+                    Layout::rows([
+                        Input::make('contacts_email_label')
+                            ->placeholder('Email')
+                            ->title('Заголовок'),
+                        Input::make('contacts_email_text')
                             ->placeholder('login@mail.ru')
-                            ->title('E-mail')
-                            ->type('email'),
-                    ]),
-                    Group::make([
-                        Attach::make('email_icon')
-                            ->title('Иконка'),
-                        Input::make('email_icon_color')
-                            ->type('color')
-                            ->title('Цвет иконки'),
-                    ]),
-                ])
-            ])->title('Контакты'),
-            Layout::block([
-                Layout::rows([
-                    Group::make([
-                        Attach::make('whatsapp_icon')
-                            ->title('WhatsApp иконка'),
-                        Input::make('whatsapp_link')
-                            ->title('WhatsApp ссылка')
-                            ->type('url'),
-                        Input::make('whatsapp_icon_color')
-                            ->title('Цвет иконки')
-                            ->type('color'),
-                    ])->widthColumns('180px 1fr 1fr'),
-                    Group::make([
-                        Attach::make('telegram_icon')
-                            ->title('Telegram иконка'),
-                        Input::make('telegram_link')
-                            ->title('Telegram ссылка')
-                            ->type('url'),
-                        Input::make('telegram_icon_color')
-                            ->title('Цвет иконки')
-                            ->type('color'),
-                    ])->widthColumns('180px 1fr 1fr')
-                ])
-            ])->title('Социальные сети'),
-            Layout::block([
-                Layout::rows([
-                    Quill::make('cookie_text')
-                        ->title('Текст об использовании Cookie на сайте')
-                        ->toolbar(['text', 'color', 'list', 'format']),
-                    Group::make([
-                        Input::make('cookie_button_label')
-                            ->title('Лейбл кнопки "Принять"'),
-                        Input::make('cookie_border_color')
-                            ->title('Цвет рамки блока')
-                            ->type('color'),
-                    ]),
-                    Group::make([
-                        Input::make('cookie_button_label_color')
-                            ->title('Цвет текст кнопки (Default)')
-                            ->type('color'),
-                        Input::make('cookie_button_bg_color')
-                            ->title('Цвет фона кнопки')
-                            ->type('color')
-                    ]),
-                    Group::make([
-                        Input::make('cookie_button_border_color')
-                            ->title('Цвет рамки')
-                            ->type('color'),
-                        Input::make('cookie_button_icon_fill')
-                            ->title('Цвет фона иконки')
-                            ->type('color'),
-                        Input::make('cookie_button_icon_stroke')
-                            ->title('Цвет рамки иконки')
-                            ->type('color')
-                    ]),
-                    Group::make([
-                        Input::make('cookie_button_hover_label_color')
-                            ->title('Цвет текст кнопки (Hover)')
-                            ->type('color'),
-                        Input::make('cookie_button_hover_bg_color')
-                            ->title('Цвет фона кнопки')
-                            ->type('color')
-                    ]),
-                    Group::make([
-                        Input::make('cookie_button_hover_border_color')
-                            ->title('Цвет рамки')
-                            ->type('color'),
-                        Input::make('cookie_button_hover_icon_fill')
-                            ->title('Цвет фона иконки')
-                            ->type('color'),
-                        Input::make('cookie_button_hover_icon_stroke')
-                            ->title('Цвет рамки иконки')
-                            ->type('color')
-                    ]),
-                ])
-            ])->title('Cookie'),
-            Layout::block([
-                Layout::rows([
-                    Quill::make('footer_description')
+                            ->title('Значение')
+                    ])->title('Email'),
+                ]),
+                'Подвал' => Layout::rows([
+                    Input::make('footer_copyright_text')
+                        ->placeholder('ООО "Ваша компания" @ Все права защищены')
+                        ->title('Текст копирайта'),
+                    Input::make('footer_policy_link_text')
+                        ->placeholder('политику конфиденциальности и даю согласие на обработку персональных данных')
+                        ->title('Текст ссылки на страницу политики конфиденциальности'),
+                    Quill::make('footer_info_text')
                         ->height('100px')
-                        ->title('Описание')
+                        ->title('Информационный текст')
                         ->toolbar(['text', 'color', 'list', 'format']),
                     Input::make('footer_bg_color')
                         ->title('Цвет фона')
                         ->type('color'),
-                    Input::make('copyright_text')
-                        ->placeholder('ООО "Ваша компания" @ Все права защищены')
-                        ->title('Текст копирайта'),
-                    Input::make('policy_link_text')
-                        ->placeholder('Я принимаю')
-                        ->title('Политика конфиденциальности'),
-                    Input::make('agreement_text')
-                        ->placeholder('Я принимаю')
-                        ->title('Текст согласия на обработку персональных данных'),
-                    Input::make('agreement_link_text')
-                        ->placeholder('политику конфиденциальности и даю согласие на обработку персональных данных')
-                        ->title('Текст ссылки'),
-                ])
-            ])->title('Подвал'),
-            Layout::block([
-                Layout::rows([
-                    Input::make('leadgets')
-                        ->title('ID проекта в LeadGets'),
-                    Group::make([
-                        Input::make('yandex_counter')
-                            ->title('Номер счётчика в Яндекс.Метрике'),
-                        Input::make('yandex_default_goal')
-                            ->title('ID стандартной цели'),
+                ]),
+                'Попап согласия на обработку cookie' => [
+                    Layout::rows([
+                        Quill::make('popup_cookie_agreement_text')
+                            ->title('Текст об использовании Cookie на сайте')
+                            ->toolbar(['text', 'color', 'list', 'format']),
+                        Input::make('popup_cookie_border_color')
+                            ->title('Цвет рамки попапа')
+                            ->type('color'),
+                        Input::make('popup_cookie_button_label')
+                            ->title('Текст кнопки согласия'),
                     ]),
-                    Input::make('yandex_map_api_key')
-                        ->title('API ключ для Яндекс.Карты'),
-                ])
-            ])->title('Интеграции'),
-            Layout::block([
-                Layout::rows([
-                    Group::make([
-                        Input::make('input_name_placeholder')
-                            ->placeholder('Ваше имя')
-                            ->title('Плейсхолдер поля с именем'),
-                        Input::make('input_phone_placeholder')
-                            ->placeholder('Ваш телефон')
-                            ->title('Плейсхолдер поля с телефоном'),
-                        Input::make('input_email_placeholder')
-                            ->placeholder('Ваш E-mail')
-                            ->title('Плейсхолдер поля с E-mail')
+                    (new ButtonColorsLayout())->title('Цвета кнопки')
+                        ->prefix('')
+                ],
+                'Настройки форм отправки заявок' => [
+                    Layout::rows([
+                        Quill::make('form_agreement_text')
+                            ->title('Текст согласия на обработку персональных данных')
+                            ->toolbar(['text', 'color', 'list', 'format']),
+                        Input::make('form_name_placeholder')
+                            ->title('Плейсхолдер поля ввода имени'),
+                        Input::make('form_phone_placeholder')
+                            ->title('Плейсхолдер поля ввода телефона'),
                     ]),
-                    Group::make([
+                    Layout::rows([
                         Input::make('form_success_title')
-                            ->placeholder('Спасибо за заявку')
-                            ->title('Успешная отправка (заголовок)'),
-                        Input::make('form_success_text')
-                            ->placeholder('Наш менеджер свяжется с вами в ближайшее время')
-                            ->title('Успешная отправка (текст)'),
-                    ])
-                ])
-            ])->title('Настройки форм'),
-            Layout::block([
-                Layout::rows([
+                            ->title('Заголовок'),
+                        Quill::make('form_success_text')
+                            ->title('Текст')
+                            ->toolbar(['text', 'color', 'list', 'format']),
+                    ])->title('Успешная отправка')
+                ],
+                'Настройки страницы «404»' => Layout::rows([
                     Quill::make('error_404_text')
                         ->height('120px')
-                        ->placeholder('Страница, которую вы ищете, не существует либо устарела.\nВы можете перейти на главную страницу')
-                        ->title('Текст')
+                        ->placeholder("Страница, которую вы ищете, не существует, либо устарела.\nВы можете перейти на главную страницу")
+                        ->title('Текстовое описание')
                         ->toolbar(['text', 'color', 'list', 'format']),
                     Input::make('error_404_link_text')
                         ->placeholder('Вернуться на главную')
-                        ->title('Текст ссылки')
+                        ->title('Текст кнопки редиректа на главную страницу')
+                ]),
+                'Цвета' => [
+                    Layout::rows([
+                        Input::make('colors_common_site_accent')
+                            ->title('Акцент всего сайта')
+                            ->type('color'),
+                        Input::make('colors_slider_pagination_active')
+                            ->title('Активный элемент пагинации слайдера')
+                            ->type('color'),
+                        Input::make('colors_slider_pagination_light_bg')
+                            ->title('Неактивный элемент пагинации на светлом фоне')
+                            ->type('color'),
+                        Input::make('colors_slider_pagination_dark_bg')
+                            ->title('Неактивный элемент пагинации на темном фоне')
+                            ->type('color'),
+                        Input::make('colors_slider_nav_button_border')
+                            ->title('Рамка кнопки навигации')
+                            ->type('color'),
+                        Input::make('colors_slider_nav_button_bg')
+                            ->title('Фон кнопки навигации')
+                            ->type('color'),
+                        Input::make('colors_slider_nav_button_icon')
+                            ->title('Иконка кнопки навигации')
+                            ->type('color'),
+                    ]),
+                    (new ButtonColorsLayout())
+                        ->title('Кнопка')
+                        ->prefix('colors_button'),
+                    (new ButtonColorsLayout())
+                        ->title('Кнопка отправки в модальном окне')
+                        ->prefix('colors_modal_submit'),
+                    Layout::rows([
+                        Input::make('colors_scroll_thumb_bg')
+                            ->title('Скролл')
+                            ->type('color'),
+                        Input::make('colors_input_bg')
+                            ->title('Фон поля ввода')
+                            ->type('color'),
+                        Input::make('colors_link_active')
+                            ->title('Активная ссылка')
+                            ->type('color'),
+                    ]),
+                    Layout::rows([
+                        Input::make('colors_404_error')
+                            ->title('Номер ошибки')
+                            ->type('color'),
+                        Input::make('colors_404_button_bg')
+                            ->title('Фон кнопки')
+                            ->type('color'),
+                    ])->title('404 страница')
+                ],
+                'Настройка внешних сервисов' => Layout::rows([
+                    Group::make([
+                        Input::make('leadgets')
+                            ->title('Обработчик заявок Leadgets (код проекта)'),
+                        Input::make('yandex_counter')
+                            ->title('Номер счётчика в Яндекс метрике'),
+                        Input::make('yandex_default_goal')
+                            ->title('Общая цель Яндекс метрики'),
+                        Input::make('yandex_map_api_key')
+                            ->title('API ключ яндекс карт'),
+                    ])
                 ])
-            ])->title('404')
+            ]),
         ];
     }
 
