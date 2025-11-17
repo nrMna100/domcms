@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRangeSlider } from '@/composables/useRangeSlider';
 
 interface Props {
@@ -24,38 +24,28 @@ const emit = defineEmits<{
     change: [min: number, max: number];
 }>();
 
-// Template refs
 const lowerInputRef = ref<HTMLInputElement>();
 const upperInputRef = ref<HTMLInputElement>();
 const sliderLineRef = ref<HTMLElement>();
 
-// Composable
-const {
-    initSlider,
-    setValues,
-    currentValues,
-    destroy: destroySlider,
-} = useRangeSlider({
-    element: sliderLineRef.value!,
+const { initSlider, setValues, currentValues } = useRangeSlider({
     handlesValues: [props.minValue, props.maxValue],
     format: props.format,
+    lowerInputRef,
+    upperInputRef,
+    sliderLineRef,
 });
 
-// Initialize slider when component is mounted
 onMounted(() => {
-    if (lowerInputRef.value && upperInputRef.value && sliderLineRef.value) {
-        initSlider(lowerInputRef.value, upperInputRef.value, sliderLineRef.value);
+    initSlider();
 
-        // Watch for value changes from the slider
-        watch(currentValues, (newValues) => {
-            emit('update:minValue', newValues[0]);
-            emit('update:maxValue', newValues[1]);
-            emit('change', newValues[0], newValues[1]);
-        });
-    }
+    watch(currentValues, (newValues) => {
+        emit('update:minValue', newValues[0]);
+        emit('update:maxValue', newValues[1]);
+        emit('change', newValues[0], newValues[1]);
+    });
 });
 
-// Watch for external prop changes
 watch(
     () => [props.minValue, props.maxValue],
     ([newMin, newMax]) => {
