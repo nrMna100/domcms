@@ -13,12 +13,13 @@ import AppModal from '@/components/AppModal.vue';
 import CookieAgreementBanner from '@/components/CookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
 import MainScreen from '@/components/MainScreen/MainScreen.vue';
-import ParentComponent from '@/components/ParentComponent.vue';
 import { getModalData } from '@/utils/helpers';
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
+import AppRangeSlider from '@/components/AppRangeSlider.vue';
+import NumberOfRooms from '@/components/NumberOfRooms.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -55,6 +56,12 @@ let modalData = ref(getModalData());
 function handleModalOpening(newModalData: Object) {
     modalData.value = newModalData;
 }
+
+/*----*/
+const minPrice = ref(0);
+const maxPrice = ref(100000);
+
+const selectedRooms = ref([]);
 </script>
 
 <template>
@@ -88,6 +95,21 @@ function handleModalOpening(newModalData: Object) {
         :menu="anchorsMenu"
     />
     <Main :inert="menuManager.isAnyMenuOpen">
+        <AppRangeSlider
+            label="Price Range"
+            name="price"
+            :min-value="minPrice"
+            :max-value="maxPrice"
+            :format="{
+                thousand: ' ',
+                decimals: 0,
+            }"
+            @update:min-value="minPrice = $event"
+            @update:max-value="maxPrice = $event"
+        />
+
+        <NumberOfRooms label="Number of Rooms" :rooms="[0, 1, 2, 3, 4]" v-model="selectedRooms" />
+
         <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
     </Main>
 

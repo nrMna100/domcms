@@ -1,0 +1,66 @@
+@use '../abstracts/mixins';
+@use '../abstracts/variables';
+@use '../abstracts/functions';
+
+.number-of-rooms {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: functions.spacing-step(2);
+
+    &__el {
+        @mixin active-checkbox-state {
+            background-color: var(--input-accent-color);
+
+            & .number-of-rooms__el-label {
+                color: var(--#{variables.$prefix}-white, #fff);
+            }
+        }
+
+        padding: functions.spacing-step(3) functions.spacing-step(5);
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+        transition: 0.2s ease background-color;
+
+        &:not(:has(.number-of-rooms__el-checkbox[disabled])) {
+            cursor: pointer;
+        }
+
+        &:has(.number-of-rooms__el-checkbox[disabled]) {
+            background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+
+            & .number-of-rooms__el-label {
+                color: var(--#{variables.$prefix}-silver, #c6c6c6);
+            }
+        }
+
+        &:has(.number-of-rooms__el-checkbox:not([disabled])) {
+            &:hover {
+                @include mixins.hover-only {
+                    @include active-checkbox-state;
+                }
+            }
+        }
+
+        &:has(.number-of-rooms__el-checkbox:focus-visible:not([disabled])),
+        &:has(.number-of-rooms__el-checkbox:active:not([disabled])),
+        &:has(.number-of-rooms__el-checkbox:checked):has(.number-of-rooms__el-checkbox[disabled]),
+        &:has(.number-of-rooms__el-checkbox:checked) {
+            @include active-checkbox-state;
+        }
+
+        @include mixins.breakpoint('phones') {
+            padding-left: functions.spacing-step(4);
+            padding-right: functions.spacing-step(4);
+        }
+    }
+
+    &__el-checkbox {
+        @include mixins.reset-checkbox;
+    }
+
+    &__el-label {
+        transition: 0.2s ease color;
+
+        @include mixins.text-style(1.6rem);
+    }
+}
