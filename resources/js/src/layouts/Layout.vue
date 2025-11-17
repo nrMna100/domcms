@@ -100,14 +100,12 @@ const isEnabled = ref(false);
         <AppRangeSlider
             label="Price Range"
             name="price"
-            :min-value="minPrice"
-            :max-value="maxPrice"
+            v-model:min-value="minPrice"
+            v-model:max-value="maxPrice"
             :format="{
                 thousand: ' ',
                 decimals: 0,
             }"
-            @update:min-value="minPrice = $event"
-            @update:max-value="maxPrice = $event"
         />
 
         <NumberOfRooms label="Number of Rooms" :rooms="[0, 1, 2, 3, 4]" v-model="selectedRooms" />

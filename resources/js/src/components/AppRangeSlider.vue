@@ -28,7 +28,7 @@ const lowerInputRef = ref<HTMLInputElement>();
 const upperInputRef = ref<HTMLInputElement>();
 const sliderLineRef = ref<HTMLElement>();
 
-const { initSlider, setValues, currentValues } = useRangeSlider({
+const { initSlider, currentValues } = useRangeSlider({
     handlesValues: [props.minValue, props.maxValue],
     format: props.format,
     lowerInputRef,
@@ -38,27 +38,18 @@ const { initSlider, setValues, currentValues } = useRangeSlider({
 
 onMounted(() => {
     initSlider();
-
-    watch(currentValues, (newValues) => {
-        emit('update:minValue', newValues[0]);
-        emit('update:maxValue', newValues[1]);
-        emit('change', newValues[0], newValues[1]);
-    });
 });
 
-watch(
-    () => [props.minValue, props.maxValue],
-    ([newMin, newMax]) => {
-        if (currentValues.value[0] !== newMin || currentValues.value[1] !== newMax) {
-            setValues([newMin as number, newMax as number]);
-        }
-    }
-);
+watch(currentValues, (newValues) => {
+    emit('update:minValue', newValues[0]);
+    emit('update:maxValue', newValues[1]);
+    emit('change', newValues[0], newValues[1]);
+});
 </script>
 
 <template>
     <div class="input-label-wrapper">
-        <span class="input-label-wrapper__label">
+        <span v-if="label" class="input-label-wrapper__label">
             {{ label }}
         </span>
 
