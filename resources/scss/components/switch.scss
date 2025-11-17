@@ -1,0 +1,99 @@
+@use '../abstracts/mixins';
+@use '../abstracts/variables';
+@use '../abstracts/functions';
+
+.switch {
+    @mixin hovered-switch-state {
+        border-color: var(--input-accent-color);
+    }
+
+    --offset: 2px;
+
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    width: fit-content;
+    cursor: pointer;
+
+    &:has(.switch__checkbox[disabled]) {
+        cursor: auto;
+
+        & .switch__entity {
+            background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+            border-color: var(--#{variables.$prefix}-dark-grey, #787878);
+
+            &::after {
+                background-color: var(--#{variables.$prefix}-silver, #c6c6c6);
+            }
+        }
+
+        & .switch__label {
+            color: var(--#{variables.$prefix}-dark-grey, #787878);
+        }
+    }
+
+    &:has(.switch__checkbox:not([disabled])) {
+        &:hover {
+            @include mixins.hover-only {
+                & .switch__entity {
+                    @include hovered-switch-state;
+                }
+            }
+        }
+    }
+
+    &:has(.switch__checkbox:focus-visible:not([disabled])),
+    &:has(.switch__checkbox:active:not([disabled])) {
+        & .switch__entity {
+            @include hovered-switch-state;
+        }
+    }
+
+    &__entity {
+        position: relative;
+        box-sizing: border-box;
+        display: block;
+        min-width: 4.8rem;
+        height: 2.6rem;
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-dark-grey, #787878);
+        border-radius: 3.2rem;
+        transition:
+            0.3s background-color,
+            0.3s border-color;
+
+        &::after {
+            position: absolute;
+            top: var(--offset, 2px);
+            left: var(--offset, 2px);
+            content: '';
+            background-color: var(--#{variables.$prefix}-black, #151515);
+            border-radius: 50%;
+            transition: 0.3s;
+
+            @include mixins.square-size(2rem);
+        }
+
+        &:has(.switch__checkbox:checked) {
+            background-color: var(--input-accent-color);
+            border-color: var(--input-accent-color);
+
+            &::after {
+                background-color: var(--#{variables.$prefix}-white, #fff);
+                left: calc(100% - var(--offset, 2px));
+                transform: translateX(-100%);
+            }
+        }
+    }
+
+    &__checkbox {
+        @include mixins.reset-checkbox;
+    }
+
+    &__label {
+        transition: 0.2 color;
+        padding-left: functions.spacing-step(2);
+
+        @include mixins.text-style(1.6rem);
+    }
+}

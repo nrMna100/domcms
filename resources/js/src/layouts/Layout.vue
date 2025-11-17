@@ -20,6 +20,7 @@ import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import NumberOfRooms from '@/components/NumberOfRooms.vue';
+import AppSwitch from '@/components/AppSwitch.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -62,6 +63,7 @@ const minPrice = ref(0);
 const maxPrice = ref(100000);
 
 const selectedRooms = ref([]);
+const isEnabled = ref(false);
 </script>
 
 <template>
@@ -109,6 +111,8 @@ const selectedRooms = ref([]);
         />
 
         <NumberOfRooms label="Number of Rooms" :rooms="[0, 1, 2, 3, 4]" v-model="selectedRooms" />
+
+        <AppSwitch v-model="isEnabled" name="toggle-feature" label="Enable Feature" />
 
         <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
     </Main>
