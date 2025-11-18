@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 interface Props {
     theme?: 'dark' | 'hollow';
+    withBorder?: false;
     label?: string;
     isLink?: boolean;
     ariaLabel?: string;
@@ -36,6 +37,7 @@ const btnClasses = computed(() => [
     {
         'btn--loading': showPreloader.value && (props.buttonData.isLoading || isSubmitting.value),
         'btn--disabled': disabled.value,
+        'btn--with-border': props.withBorder,
     },
 ]);
 

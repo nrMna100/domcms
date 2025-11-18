@@ -23,6 +23,7 @@ import NumberOfRooms from '@/components/NumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
 import AppThanksModal from '@/components/AppThanksModal.vue';
+import AppCatalog from '@/components/AppCatalog.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -116,6 +117,8 @@ const isEnabled = ref(false);
         <AppSwitch v-model="isEnabled" name="toggle-feature" label="Enable Feature" />
 
         <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
+
+        <AppCatalog />
 
         <AppFullSizeForm :footerData="footerData" :thanksModalMenu="thanksModalMenu" />
     </Main>
