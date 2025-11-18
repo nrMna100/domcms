@@ -233,7 +233,7 @@ class ShareCommonData
         foreach ($settings->where([
             'name' => 'contacts_phone_number',
             'bool_value' => false]
-        )->get() as $p) {
+        ) as $p) {
             $data['phones'][] = [
                 'phone' => $p->string_value,
                 'label' => $p->children()->where('name', 'contacts_phone_label')->first()?->string_value,
