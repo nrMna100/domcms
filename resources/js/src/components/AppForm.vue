@@ -28,7 +28,6 @@ const handleSubmit = async (event: Event) => {
 
     try {
         await submitForm(new FormData(formRef.value), () => {
-            formRef.value?.reset();
             emit('success');
         });
     } finally {

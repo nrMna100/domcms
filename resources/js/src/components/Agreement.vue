@@ -4,33 +4,41 @@ import ErrorHint from '@/components/ErrorHint.vue';
 import AppCheckbox from '@/components/AppCheckbox.vue';
 import { usePrivacyAgreement } from '@/composables/usePrivacyAgreement';
 
-const { theme = 'black' } = defineProps<{
+interface Props {
     theme?: 'black' | 'white';
     agreementText: string;
     agreementLinkText: string;
     customErrorColor?: string;
-}>();
+    modelValue?: boolean;
+}
 
-const emit = defineEmits(['agreementChange', 'registerValidator']);
+const props = withDefaults(defineProps<Props>(), {
+    theme: 'black',
+    modelValue: false,
+});
 
-const { errorMessage, validatePrivacyAgreement, isPrivacyAgreed } = usePrivacyAgreement();
+const emit = defineEmits(['agreementChange', 'registerValidator', 'update:modelValue']);
+
+const { errorMessage, validatePrivacyAgreement } = usePrivacyAgreement();
 
 const name = 'agreement';
 
-onMounted(() => {
-    emit('registerValidator', name, (): boolean => validatePrivacyAgreement(isPrivacyAgreed.value));
-});
-
 const handleModelUpdate = (newValue: boolean) => {
+    emit('update:modelValue', newValue);
+
     const isValid = validatePrivacyAgreement(newValue);
     emit('agreementChange', isValid, name);
 };
+
+onMounted(() => {
+    emit('registerValidator', name, (): boolean => validatePrivacyAgreement(props?.modelValue));
+});
 </script>
 
 <template>
     <div>
         <AppCheckbox
-            v-model="isPrivacyAgreed"
+            :modelValue="modelValue"
             :name="name"
             :theme="theme"
             @update:modelValue="handleModelUpdate"

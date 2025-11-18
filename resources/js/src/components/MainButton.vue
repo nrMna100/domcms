@@ -85,7 +85,6 @@ function handleClick() {
 <template>
     <component
         :is="tag"
-        :aria-busy="isSubmitting"
         :aria-label="ariaLabel"
         :class="btnClasses"
         :disabled="disabled"

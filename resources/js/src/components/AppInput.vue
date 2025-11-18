@@ -8,7 +8,7 @@ interface Props {
     inputmode?: string;
     autocomplete?: string;
     isRequired?: boolean;
-    value?: string;
+    modelValue?: string;
     name?: string;
     type?: string;
     isDisabled?: boolean;
@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<Props>(), {
     inputmode: 'text',
     autocomplete: 'on',
     isRequired: false,
-    value: '',
+    modelValue: '',
     name: '',
     type: 'text',
     isDisabled: false,
@@ -34,26 +34,24 @@ const props = withDefaults(defineProps<Props>(), {
     customErrorColor: null,
 });
 
-const emit = defineEmits(['validation', 'registerValidator']);
+const emit = defineEmits(['validation', 'registerValidator', 'update:modelValue']);
 
-const localValue = ref(props.value);
 const inputRef = ref<HTMLInputElement>();
 
 const { errorMessage, hasError, validatePhone, validateRequired } = useInputValidation();
 
 const validateInput = (): boolean => {
     if (props.name === 'phone') {
-        return validatePhone(localValue.value);
+        return validatePhone(props.modelValue || '');
     } else if (props.isRequired) {
-        return validateRequired(localValue.value);
+        return validateRequired(props.modelValue || '');
     }
     return true;
 };
 
 const handleInput = (event: Event) => {
-    localValue.value = (event.target as HTMLInputElement).value;
+    emit('update:modelValue', (event.target as HTMLInputElement).value);
 };
-
 const handleBlur = () => {
     const isValid = validateInput();
     emit('validation', isValid, props.name);
@@ -64,17 +62,10 @@ const applyMasks = () => {
 
     if (props.name === 'phone') {
         usePhoneInputMask(inputRef.value);
-    } else if (props.isRequired) {
+    } else if (props.name === 'first_name') {
         useNameInputMask(inputRef.value);
     }
 };
-
-watch(
-    () => props.value,
-    (newValue) => {
-        localValue.value = newValue;
-    }
-);
 
 onMounted(() => {
     applyMasks();
@@ -89,7 +80,7 @@ const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
 </script>
 
 <template>
-    <input v-if="type === 'hidden'" :name="name" :type="type" :value="value" />
+    <input v-if="type === 'hidden'" :name="name" :type="type" :value="modelValue" />
 
     <div
         v-else
@@ -109,7 +100,7 @@ const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
                 :name="name"
                 :readonly="isReadonly"
                 :type="type"
-                :value="localValue"
+                :value="modelValue"
                 class="input__text"
                 placeholder="&nbsp;"
                 @blur="handleBlur"

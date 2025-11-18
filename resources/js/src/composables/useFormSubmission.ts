@@ -9,10 +9,12 @@ export function useFormSubmission() {
         isSubmitting.value = true;
 
         try {
+            // @ts-ignore
             if (typeof window.leadgets !== 'function') {
                 throw new Error('Leadgets не подключен');
             }
 
+            // @ts-ignore
             window.leadgets('lead', formData, (response: any) => {
                 isSubmitting.value = false;
 

@@ -14,8 +14,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits(['update:modelValue']);
 
 const handleChange = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    emit('update:modelValue', target.checked);
+    emit('update:modelValue', (event.target as HTMLInputElement).checked);
 };
 </script>
 

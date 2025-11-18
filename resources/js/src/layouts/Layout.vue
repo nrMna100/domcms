@@ -21,6 +21,8 @@ import FooterData = App.Data.FooterData;
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import NumberOfRooms from '@/components/NumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
+import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
+import AppThanksModal from '@/components/AppThanksModal.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -36,6 +38,7 @@ const title = props.headData?.title ?? 'Главная';
 
 const anchorsMenu = new Menu('anchorsMenu');
 const modalMenu = new Menu('modalMenu');
+const thanksModalMenu = new Menu('thanksModalMenu');
 
 onMounted(() => {
     initializeLeadgets('9c5286f2e44f400db482d1354902ad2b');
@@ -113,6 +116,8 @@ const isEnabled = ref(false);
         <AppSwitch v-model="isEnabled" name="toggle-feature" label="Enable Feature" />
 
         <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
+
+        <AppFullSizeForm :footerData="footerData" :thanksModalMenu="thanksModalMenu" />
     </Main>
 
     <AppFooter :footerData="footerData" :headData="headerData" :inert="menuManager.isAnyMenuOpen" />
@@ -122,7 +127,16 @@ const isEnabled = ref(false);
         <AnchorsMenu :headerData="headerData" />
     </Sidebar>
 
-    <Sidebar v-slot="{ menuIsOpened }" :menu="modalMenu" contentClass="sidebar__modal">
-        <AppModal :footerData="footerData" :menuIsOpened="menuIsOpened" :modalData="modalData" />
+    <Sidebar :menu="modalMenu" contentClass="sidebar__modal">
+        <AppModal
+            :menu="modalMenu"
+            :footerData="footerData"
+            :modalData="modalData"
+            :thanksModalMenu="thanksModalMenu"
+        />
+    </Sidebar>
+
+    <Sidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
+        <AppThanksModal />
     </Sidebar>
 </template>

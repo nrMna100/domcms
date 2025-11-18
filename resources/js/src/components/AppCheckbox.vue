@@ -6,6 +6,10 @@ const { theme = 'black' } = defineProps<{
 }>();
 
 const emit = defineEmits(['update:modelValue']);
+
+const handleChange = (event: Event) => {
+    emit('update:modelValue', (event.target as HTMLInputElement).checked);
+};
 </script>
 
 <template>
@@ -15,7 +19,7 @@ const emit = defineEmits(['update:modelValue']);
             :name="name"
             class="checkbox__input"
             type="checkbox"
-            @change="$emit('update:modelValue', $event.target.checked)"
+            @change="handleChange"
         />
         <span class="checkbox__custom">
             <svg
