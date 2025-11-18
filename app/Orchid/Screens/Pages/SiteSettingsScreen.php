@@ -8,12 +8,19 @@ use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\DropDown;
+use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Fields\Attach;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
+use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
+use Orchid\Screen\TD;
 use Orchid\Support\Facades\Layout;
+use Orchid\Support\Facades\Toast;
+use ReflectionException;
 
 class SiteSettingsScreen extends Screen
 {
@@ -118,6 +125,9 @@ class SiteSettingsScreen extends Screen
         $settings = Settings::all();
         $data = [];
 
+        // Базовые данные
+        $data['phones'] = $settings->where('name', 'contacts_phone_number');
+
         foreach ($this->types as $name => $type) {
             if ($type === 'attachment') {
                 $data[$name] = $settings->where('name', $name)->first()?->attachments()->first()?->id;
@@ -152,6 +162,11 @@ class SiteSettingsScreen extends Screen
     public function commandBar(): iterable
     {
         return [
+            ModalToggle::make('Добавить телефон')
+                ->icon('plus-square')
+                ->method('addOrEditPhone')
+                ->modal('addOrEditPhoneModal')
+                ->modalTitle('Добавление телефона'),
             Button::make('Сохранить')
                 ->canSee(auth()->user()->hasAnyAccess(['platform.access.admin', 'site.settings']))
                 ->icon('save')
@@ -163,10 +178,45 @@ class SiteSettingsScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
+     * @throws ReflectionException
      */
     public function layout(): iterable
     {
         return [
+            Layout::modal('addOrEditPhoneModal', [
+                Layout::rows([
+                    Switcher::make('contacts_phone_main')
+                        ->title('Основной телефон')
+                        ->sendTrueOrFalse(),
+                    Input::make('contacts_phone_label')
+                        ->title('Загловок'),
+                    Input::make('contacts_phone_number')
+                        ->title('Номер'),
+                    Attach::make('contacts_phone_icon')
+                        ->title('Иконка'),
+                    Input::make('contacts_phone_icon_bg')
+                        ->title('Цвет фона иконки')
+                        ->type('color'),
+                    Input::make('contacts_whatsapp_url')
+                        ->title('WhatsApp ссылка'),
+                    Attach::make('contacts_whatsapp_icon')
+                        ->title('Иконка WhatsApp'),
+                    Input::make('contacts_whatsapp_icon_bg')
+                        ->title('Цвет фона иконки WhatsApp')
+                        ->type('color'),
+                    Input::make('contacts_telegram_url')
+                        ->title('Telegram ссылка'),
+                    Attach::make('contacts_telegram_icon')
+                        ->title('Иконка Telegram'),
+                    Input::make('contacts_telegram_icon_bg')
+                        ->title('Цвет фона иконки Telegram')
+                        ->type('color'),
+                ])
+            ])
+                ->applyButton('Сохранить')
+                ->async('asyncGetPhone')
+                ->title('Редактирование телефона')
+                ->withoutCloseButton(),
             Layout::accordion([
                 'Шапка' => [
                     Layout::split([
@@ -220,34 +270,95 @@ class SiteSettingsScreen extends Screen
                         ])
                     ])->title('Фавиконки')
                 ],
-                'Контакты' => Layout::columns([
-                    Layout::rows([
-                        Input::make('contacts_sale_department_label')
-                            ->placeholder('Офис продаж')
-                            ->title('Заголовок'),
-                        Input::make('contacts_sale_department_text')
-                            ->placeholder('Москва, Красная площадь, 1')
-                            ->title('Значение')
-                    ])->title('Офис продаж'),
-                    Layout::rows([
-                        Input::make('contacts_work_hours_label')
-                            ->placeholder('График работы')
-                            ->title('Заголовок'),
-                        Quill::make('contacts_work_hours_text')
-                            ->height('100px')
-                            ->placeholder("Будни: с 10:00 до 20:00\nВыходные: с 11:00 до 17:00")
-                            ->title('Значение')
-                            ->toolbar(['text'])
-                    ])->title('Режим работы'),
-                    Layout::rows([
-                        Input::make('contacts_email_label')
-                            ->placeholder('Email')
-                            ->title('Заголовок'),
-                        Input::make('contacts_email_text')
-                            ->placeholder('login@mail.ru')
-                            ->title('Значение')
-                    ])->title('Email'),
-                ]),
+                'Контакты' => [
+                    Layout::columns([
+                        Layout::rows([
+                            Input::make('contacts_sale_department_label')
+                                ->placeholder('Офис продаж')
+                                ->title('Заголовок'),
+                            Input::make('contacts_sale_department_text')
+                                ->placeholder('Москва, Красная площадь, 1')
+                                ->title('Значение')
+                        ])->title('Офис продаж'),
+                        Layout::rows([
+                            Input::make('contacts_email_label')
+                                ->placeholder('Email')
+                                ->title('Заголовок'),
+                            Input::make('contacts_email_text')
+                                ->placeholder('login@mail.ru')
+                                ->title('Значение')
+                        ])->title('Email'),
+                        Layout::rows([
+                            Input::make('contacts_work_hours_label')
+                                ->placeholder('График работы')
+                                ->title('Заголовок'),
+                            Quill::make('contacts_work_hours_text')
+                                ->height('100px')
+                                ->placeholder("Будни: с 10:00 до 20:00\nВыходные: с 11:00 до 17:00")
+                                ->title('Значение')
+                                ->toolbar(['text'])
+                        ])->title('Режим работы'),
+                    ]),
+                    Layout::table('phones', [
+                        TD::make('bool_value', 'Основной')
+                            ->usingComponent(Boolean::class)
+                            ->width(50),
+                        TD::make('', 'Загловок')
+                            ->render(function($phone) {
+                                return $phone->children()->where('name', 'contacts_phone_label')->first()?->string_value;
+                            })->width(150),
+                        TD::make('string_value', 'Номер телефона')->width(200),
+                        TD::make('', 'Социальные сети')->render(function($phone) {
+                            $icons = "";
+
+                            $whatsapp_icon = $phone->children()
+                                ->where('name', 'contacts_whatsapp_icon')
+                                ->first()?->attachments()
+                                ->first()?->url();
+                            $telegram_icon = $phone->children()
+                                ->where('name', 'contacts_telegram_icon')
+                                ->first()?->attachments()
+                                ->first()?->url();
+
+                            if ($whatsapp_icon) {
+                                $bg_color = $phone->children()
+                                    ->where('name', 'contacts_whatsapp_icon_bg')
+                                    ->first()?->string_value ?? '#666666';
+                                $icons .= "<span style='width: 30px; height: 30px; background-color: $bg_color; border-radius: 50%; font-size: 0' class='d-inline-block me-3 p-2'><img src='$whatsapp_icon' class='img-fluid' alt='whatsapp'/></span>";
+                            }
+                            if ($telegram_icon) {
+                                $bg_color = $phone->children()
+                                    ->where('name', 'contacts_telegram_icon_bg')
+                                    ->first()?->string_value ?? '#666666';
+                                $icons .= "<span style='width: 30px; height: 30px; background-color: $bg_color; border-radius: 50%; font-size: 0' class='d-inline-block me-3 p-2'><img src='$telegram_icon' class='img-fluid' alt='telegram'/></span>";
+                            }
+
+                            return $icons;
+                        }),
+                        TD::make()
+                            ->render(function ($phone) {
+                            return DropDown::make()
+                                ->icon('three-dots-vertical')
+                                ->list([
+                                    ModalToggle::make('Редактировать')
+                                        ->icon('pencil')
+                                        ->method('addOrEditPhone')
+                                        ->modal('addOrEditPhoneModal')
+                                        ->modalTitle('Редактирование телефона')
+                                        ->parameters([
+                                            'id' => $phone->id,
+                                        ]),
+                                    Button::make('Удалить')
+                                        ->icon('trash')
+                                        ->method('deletePhone')
+                                        ->parameters([
+                                            'id' => $phone->id,
+                                        ])
+                                ]);
+                        })
+                            ->alignRight()->width(50)
+                    ])->title('Телефоны')
+                ],
                 'Подвал' => Layout::rows([
                     Input::make('footer_copyright_text')
                         ->placeholder('ООО "Ваша компания" @ Все права защищены')
@@ -371,6 +482,84 @@ class SiteSettingsScreen extends Screen
         ];
     }
 
+    public function asyncGetPhone(Request $request):array{
+        if ($request->has('id')) {
+            $phone = Settings::find($request->get('id'));
+
+            return [
+                'contacts_phone_main' => $phone->bool_value,
+                'contacts_phone_label' => $phone->children()->where('name', 'contacts_phone_label')->first()?->string_value,
+                'contacts_phone_number' => $phone?->string_value,
+                'contacts_phone_icon' => $phone->children()->where('name', 'contacts_phone_icon')->first()?->attachments()->first()?->id,
+                'contacts_phone_icon_bg' => $phone->children()->where('name', 'contacts_phone_icon_bg')->first()?->string_value,
+                'contacts_whatsapp_url' => $phone->children()->where('name', 'contacts_whatsapp_url')->first()?->string_value,
+                'contacts_whatsapp_icon' => $phone->children()->where('name', 'contacts_whatsapp_icon')->first()?->attachments()->first()?->id,
+                'contacts_whatsapp_icon_bg' => $phone->children()->where('name', 'contacts_whatsapp_icon_bg')->first()?->string_value,
+                'contacts_telegram_url' => $phone->children()->where('name', 'contacts_telegram_url')->first()?->string_value,
+                'contacts_telegram_icon' => $phone->children()->where('name', 'contacts_telegram_icon')->first()?->attachments()->first()?->id,
+                'contacts_telegram_icon_bg' => $phone->children()->where('name', 'contacts_telegram_icon_bg')->first()?->string_value,
+            ];
+        }
+
+        return [];
+    }
+
+    public function addOrEditPhone(Request $request):void
+    {
+        $phone = Settings::where([
+            'name' => 'contacts_phone_number',
+            'string_value' => $request->get('contacts_phone_number')
+        ])->firstOrNew();
+
+        $phone->fill([
+            'name' => 'contacts_phone_number',
+            'string_value' => $request->get('contacts_phone_number'),
+            'bool_value' => $request->get('contacts_phone_main')
+        ])->save();
+
+        foreach ([
+            'contacts_phone_label',
+            'contacts_phone_icon_bg',
+            'contacts_whatsapp_url',
+            'contacts_whatsapp_icon_bg',
+            'contacts_telegram_url',
+            'contacts_telegram_icon_bg',
+        ] as $name) {
+            $phone->children()->where('name', $name)->updateOrCreate([
+                'settings_id' => $phone->id,
+                'name' => $name
+            ], [
+                'string_value' => $request->get($name)
+            ]);
+        }
+        foreach ([
+            'contacts_phone_icon',
+            'contacts_whatsapp_icon',
+            'contacts_telegram_icon',
+        ] as $name) {
+            $icon = $phone->children()->where('name', $name)->updateOrCreate([
+                'settings_id' => $phone->id,
+                'name' => $name
+            ], [
+                'name' => $name
+            ]);
+            $icon->attachments()->sync($request->input($name, []));
+        }
+
+        Toast::success('Информация успешно сохранена');
+    }
+
+    public function deletePhone(Request $request):void
+    {
+        $phone = Settings::find($request->get('id'));
+
+        $phone->children()->each(function ($s) {
+            $s->attachments()->each(fn ($a) => $a->delete());
+            $s->delete();
+        });
+        $phone->delete();
+    }
+
     public function save(Request $request): void
     {
         foreach ($this->types as $name => $type) {
@@ -385,6 +574,8 @@ class SiteSettingsScreen extends Screen
                 ])->save();
             }
         }
+
+        Toast::success('Информация успешно сохранена');
 
         ShareCommonData::clearCache();
     }
