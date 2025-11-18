@@ -9,17 +9,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class HeaderContactsData extends Data
 {
     public function __construct(
-        public ?ContactItemData $phone = null,
-        public ?ContactItemData $whatsapp = null,
-        public ?ContactItemData $telegram = null
+        public ?string $phone = null,
+        public ?string $label = null,
+        public ?string $icon = null,
+        public ?string $icon_bg = null,
+        public ?string $whatsapp_url = null,
+        public ?string $whatsapp_icon = null,
+        public ?string $whatsapp_icon_bg = null,
+        public ?string $telegram_url = null,
+        public ?string $telegram_icon = null,
+        public ?string $telegram_icon_bg = null,
     ) {}
-
-    public static function fromArray(array $contacts): self
-    {
-        return new self(
-            phone: isset($contacts['phone']) ? ContactItemData::from($contacts['phone']) : null,
-            whatsapp: isset($contacts['whatsapp']) ? ContactItemData::from($contacts['whatsapp']) : null,
-            telegram: isset($contacts['telegram']) ? ContactItemData::from($contacts['telegram']) : null
-        );
-    }
 }
