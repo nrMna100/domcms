@@ -47,7 +47,7 @@ const socials = (['whatsapp', 'telegram'] as const)
                             :src="headerData?.logo"
                             :style="{
                                 'max-width': `${headerData?.settings?.header_logo_max_width}px`,
-                                'max-height': `${headerData?.settings?.header_logo_max_width}px`,
+                                'max-height': `${headerData?.settings?.header_logo_max_height}px`,
                             }"
                             class="logo__image"
                         />

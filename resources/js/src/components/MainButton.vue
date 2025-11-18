@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, useSlots } from 'vue';
 
 interface Props {
     theme?: 'dark' | 'hollow';
@@ -82,6 +82,9 @@ function handleClick() {
         emit('open-modal', props.modalData);
     }
 }
+
+const slots = useSlots();
+const hasIconSlot = computed(() => !!slots.icon);
 </script>
 
 <template>
@@ -97,8 +100,12 @@ function handleClick() {
         v-bind="dataAttributes"
         @click="handleClick"
     >
+        <span class="btn__icon" v-if="hasIconSlot">
+            <slot name="icon"></slot>
+        </span>
+
         <span :class="{ 'btn__label--hidden': isSubmitting }" class="btn__label">
-            <slot>{{ label }}</slot>
+            {{ label }}
         </span>
 
         <span
