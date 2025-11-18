@@ -24,7 +24,7 @@ use ReflectionException;
 
 class SiteSettingsScreen extends Screen
 {
-    public array $types = [
+    public static array $types = [
         // Шапка
         'header_logo' => 'attachment',
         'header_height' => 'int_value',
@@ -128,7 +128,7 @@ class SiteSettingsScreen extends Screen
         // Базовые данные
         $data['phones'] = $settings->where('name', 'contacts_phone_number');
 
-        foreach ($this->types as $name => $type) {
+        foreach (self::$types as $name => $type) {
             if ($type === 'attachment') {
                 $data[$name] = $settings->where('name', $name)->first()?->attachments()->first()?->id;
             } else {
@@ -252,19 +252,19 @@ class SiteSettingsScreen extends Screen
                     ])->ratio('20/80'),
                     Layout::rows([
                         Group::make([
-                            Attach::make('favicon_512')
+                            Attach::make('header_favicon_512')
                                 ->accept('.png')
                                 ->title('512x512 (png)'),
-                            Attach::make('favicon_192')
+                            Attach::make('header_favicon_192')
                                 ->accept('.png')
                                 ->title('192x192 (png)'),
-                            Attach::make('favicon_180')
+                            Attach::make('header_favicon_180')
                                 ->accept('.png')
                                 ->title('180x180 (png)'),
-                            Attach::make('favicon_100')
+                            Attach::make('header_favicon_100')
                                 ->accept('.svg')
                                 ->title('100x100 (svg)'),
-                            Attach::make('favicon_32')
+                            Attach::make('header_favicon_32')
                                 ->accept('.ico')
                                 ->title('32x32 (ico)')
                         ])
@@ -562,7 +562,7 @@ class SiteSettingsScreen extends Screen
 
     public function save(Request $request): void
     {
-        foreach ($this->types as $name => $type) {
+        foreach (self::$types as $name => $type) {
             $settings = Settings::firstOrCreate(['name' => $name]);
 
             if ($this->getSettingsType($name) === 'attachment') {
@@ -582,6 +582,11 @@ class SiteSettingsScreen extends Screen
 
     private function getSettingsType($name): ?string
     {
-        return $this->types[$name] ?? null;
+        return self::$types[$name] ?? null;
+    }
+
+    public static function getSettings():array
+    {
+        return self::$types;
     }
 }
