@@ -7,11 +7,12 @@ interface Props {
     label?: string;
     isLink?: boolean;
     ariaLabel?: string;
+    colors?: Object;
     buttonData?: {
         type?: string;
         hasPreloader?: boolean;
         disabled?: boolean;
-        isLoading?: boolean; // Add this new prop
+        isLoading?: boolean;
     };
     linkData?: {
         href?: string;

@@ -1,31 +1,40 @@
 export default function initializeLeadgets(projectKey) {
-    (function() {
-        window.leadgets = window.leadgets || function() {
-            (leadgets.q = leadgets.q || []).push(arguments);
-        };
+    if (!projectKey) {
+        return;
+    }
+    (function () {
+        window.leadgets =
+            window.leadgets ||
+            function () {
+                (leadgets.q = leadgets.q || []).push(arguments);
+            };
         const u = 'https://cdn.leadgets.ru/',
             v = 'v1.js',
             s = {
-                link: [{
-                    href: u,
-                    rel: 'dns-prefetch',
-                },
+                link: [
+                    {
+                        href: u,
+                        rel: 'dns-prefetch',
+                    },
                     {
                         href: u,
                         rel: 'preconnect',
-                    }, {
+                    },
+                    {
                         href: u + v,
                         rel: 'preload',
                         as: 'script',
                     },
                 ],
-                script: [{
-                    src: u + v,
-                    async: '',
-                }],
+                script: [
+                    {
+                        src: u + v,
+                        async: '',
+                    },
+                ],
             };
-        Object.keys(s).forEach(function(c) {
-            s[c].forEach(function(d) {
+        Object.keys(s).forEach(function (c) {
+            s[c].forEach(function (d) {
                 let e = document.createElement(c),
                     a;
                 for (a in d) e.setAttribute(a, d[a]);
@@ -33,5 +42,5 @@ export default function initializeLeadgets(projectKey) {
             });
         });
     })();
-    leadgets('init', projectKey.trim())
+    leadgets('init', projectKey.trim());
 }

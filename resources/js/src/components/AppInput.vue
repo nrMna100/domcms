@@ -73,21 +73,13 @@ onMounted(() => {
     emit('registerValidator', props.name, validateInput);
 });
 
-/* TODO доделать когда будут данные по цветам*/
-const inputAccentColor = '#000000';
-
 const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
 </script>
 
 <template>
     <input v-if="type === 'hidden'" :name="name" :type="type" :value="modelValue" />
 
-    <div
-        v-else
-        :class="{ 'has-error': hasError }"
-        :style="{ '--input-accent-color': inputAccentColor }"
-        class="input"
-    >
+    <div v-else :class="{ 'has-error': hasError }" class="input">
         <label class="input__field">
             <input
                 ref="inputRef"

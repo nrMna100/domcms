@@ -6,8 +6,7 @@ import { usePrivacyAgreement } from '@/composables/usePrivacyAgreement';
 
 interface Props {
     theme?: 'black' | 'white';
-    agreementText: string;
-    agreementLinkText: string;
+    agreementText?: string;
     customErrorColor?: string;
     modelValue?: boolean;
 }
@@ -33,6 +32,10 @@ const handleModelUpdate = (newValue: boolean) => {
 onMounted(() => {
     emit('registerValidator', name, (): boolean => validatePrivacyAgreement(props?.modelValue));
 });
+
+const cleanedText = props.agreementText
+    ?.replace(/<p>/g, '') // Remove opening <p> tags
+    .replace(/<\/p>/g, '<br>'); // Replace closing </p> tags with line breaks
 </script>
 
 <template>
@@ -43,7 +46,7 @@ onMounted(() => {
             :theme="theme"
             @update:modelValue="handleModelUpdate"
         >
-            {{ agreementText }} <a href="/policy">{{ agreementLinkText }}</a>
+            <span v-html="cleanedText"></span>
         </AppCheckbox>
 
         <ErrorHint :customErrorColor="customErrorColor">

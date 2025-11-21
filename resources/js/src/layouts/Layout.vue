@@ -18,6 +18,7 @@ import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
+import ColorsData = App.Data.ColorsData;
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import NumberOfRooms from '@/components/NumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
@@ -30,7 +31,9 @@ const props = defineProps({
     seoData: Object as PropType<SeoData>,
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
+    colorsData: Object as PropType<ColorsData>,
     pageData: Object,
+    settingsData: Object,
 });
 
 const canonical = window.location.origin;
@@ -42,12 +45,38 @@ const modalMenu = new Menu('modalMenu');
 const thanksModalMenu = new Menu('thanksModalMenu');
 
 onMounted(() => {
-    initializeLeadgets('9c5286f2e44f400db482d1354902ad2b');
+    initializeLeadgets(props.settingsData?.leadgets);
     setCssVariables();
 });
 
 const setCssVariables = () => {
     const vars = {
+        '--common-site-accent': props?.colorsData?.common_site_accent,
+        '--active-link-color': props?.colorsData?.link_active,
+        '--scroll-color': props?.colorsData?.scroll_thumb_bg,
+        '--input-accent-color': props?.colorsData?.input_bg,
+        '--slider-nav-button-border-color': props?.colorsData?.slider_nav_button_border,
+        '--slider-nav-button-background-color': props?.colorsData?.slider_nav_button_bg,
+        '--slider-nav-button-icon-color': props?.colorsData?.slider_nav_button_icon,
+        '--slider-pagination-active-bullet-color': props?.colorsData?.slider_pagination_active,
+        '--slider-pagination-inactive-bullets-on-light-background-color':
+            props?.colorsData?.slider_pagination_light_bg,
+        '--slider-pagination-inactive-bullets-on-dark-background-color':
+            props?.colorsData?.slider_pagination_dark_bg,
+
+        '--common-button-label-color': props?.colorsData?.button_label_color,
+        '--common-button-background-color': props?.colorsData?.button_label_color,
+        '--common-button-border-color': props?.colorsData?.button_border_color,
+        '--common-button-icon-fill-color': props?.colorsData?.button_icon_fill_color,
+        '--common-button-icon-border-color': props?.colorsData?.button_icon_border_color,
+
+        '--common-button-label-hover-color': props?.colorsData?.button_label_hover_color,
+        '--common-button-background-hover-color': props?.colorsData?.button_background_hover_color,
+        '--common-button-border-hover-color': props?.colorsData?.button_border_hover_color,
+        '--common-button-icon-fill_hover-color': props?.colorsData?.button_icon_fill_hover_color,
+        '--common-button-icon-border-hover-color':
+            props?.colorsData?.button_icon_border_hover_color,
+
         '--header-base-height': `${props?.headerData?.settings?.header_height}px`,
     };
 
@@ -120,11 +149,11 @@ const isEnabled = ref(false);
 
         <AppCatalog />
 
-        <AppFullSizeForm :footerData="footerData" :thanksModalMenu="thanksModalMenu" />
+        <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
     </Main>
 
     <AppFooter :footerData="footerData" :headData="headerData" :inert="menuManager.isAnyMenuOpen" />
-    <CookieAgreementBanner :inert="menuManager.isAnyMenuOpen" />
+    <CookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
 
     <Sidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
         <AnchorsMenu :headerData="headerData" />
@@ -133,13 +162,13 @@ const isEnabled = ref(false);
     <Sidebar :menu="modalMenu" contentClass="sidebar__modal">
         <AppModal
             :menu="modalMenu"
-            :footerData="footerData"
+            :settingsData="settingsData"
             :modalData="modalData"
             :thanksModalMenu="thanksModalMenu"
         />
     </Sidebar>
 
     <Sidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
-        <AppThanksModal />
+        <AppThanksModal :settingsData="settingsData" />
     </Sidebar>
 </template>

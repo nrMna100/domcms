@@ -4,11 +4,10 @@ import { PropType, ref, watch } from 'vue';
 import Agreement from '@/components/Agreement.vue';
 import AppInput from '@/components/AppInput.vue';
 import MainButton from '@/components/MainButton.vue';
-import FooterData = App.Data.FooterData;
 import Menu from '@/classes/Menu';
 
 const props = defineProps({
-    footerData: Object as PropType<FooterData>,
+    settingsData: Object,
     thanksModalMenu: Menu,
 });
 
@@ -56,7 +55,7 @@ const handleFormSuccess = () => {
                         :maxlength="100"
                         inputmode="text"
                         name="first_name"
-                        placeholder="Имя"
+                        :placeholder="settingsData?.form_name_placeholder"
                         type="text"
                     />
 
@@ -65,7 +64,7 @@ const handleFormSuccess = () => {
                         inputmode="tel"
                         isRequired
                         name="phone"
-                        placeholder="Телефон"
+                        :placeholder="settingsData?.form_phone_placeholder"
                         type="tel"
                         @registerValidator="registerValidator"
                         @validation="updateFieldValidation"
@@ -86,8 +85,7 @@ const handleFormSuccess = () => {
 
                     <Agreement
                         v-model="isAgreed"
-                        :agreementLinkText="footerData?.agreement_link_text"
-                        :agreementText="footerData?.agreement_text"
+                        :agreementText="settingsData?.form_agreement_text"
                         class="full-size-form__agreement"
                         theme="white"
                         @agreementChange="updateAgreementValidation"

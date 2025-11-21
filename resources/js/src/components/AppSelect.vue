@@ -41,7 +41,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="select input-label-wrapper" :style="{ '--input-accent-color': '#000000' }">
+    <div class="select input-label-wrapper">
         <span class="input-label-wrapper__label">
             {{ label }}
         </span>

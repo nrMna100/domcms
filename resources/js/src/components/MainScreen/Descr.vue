@@ -55,9 +55,9 @@ const emit = defineEmits(['open-modal']);
             </div>
 
             <div class="main-screen-descr__sliders-nav-buttons">
-                <SliderButton class="main-screen-descr__navigation-button" />
+                <SliderButton :is-prev="true" class="main-screen-descr__navigation-button" />
 
-                <SliderButton :is-prev="false" class="main-screen-descr__navigation-button" />
+                <SliderButton class="main-screen-descr__navigation-button" />
             </div>
         </div>
     </div>
