@@ -9,9 +9,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class FooterData extends Data
 {
     public function __construct(
-        public ?string $footer_copyright_text,
-        public ?string $footer_policy_link_text,
-        public ?string $footer_info_text,
-        public ?string $footer_bg_color,
+        public ?string $copyright_text,
+        public ?string $policy_link_text,
+        public ?string $info_text,
+        public ?string $bg_color,
     ) {}
 }

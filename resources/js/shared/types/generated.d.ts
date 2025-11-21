@@ -59,6 +59,39 @@ ogTitle: string | null;
 ogDescription: string | null;
 ogImage: string | null;
 };
+export type SettingsData = {
+contacts_sale_department_label: string | null;
+contacts_sale_department_text: string | null;
+contacts_work_hours_label: string | null;
+contacts_work_hours_text: string | null;
+contacts_email_label: string | null;
+contacts_email_text: string | null;
+popup_cookie_agreement_text: string | null;
+popup_cookie_border_color: string | null;
+popup_cookie_button_label: string | null;
+popup_cookie_button_background_color: string | null;
+popup_cookie_button_label_color: string | null;
+popup_cookie_button_border_color: string | null;
+popup_cookie_button_icon_fill_color: string | null;
+popup_cookie_button_icon_border_color: string | null;
+popup_cookie_button_background_hover_color: string | null;
+popup_cookie_button_label_hover_color: string | null;
+popup_cookie_button_border_hover_color: string | null;
+popup_cookie_button_icon_fill_hover_color: string | null;
+popup_cookie_button_icon_border_hover_color: string | null;
+form_agreement_text: string | null;
+form_name_placeholder: string | null;
+form_phone_placeholder: string | null;
+form_success_title: string | null;
+form_success_text: string | null;
+error_404_text: string | null;
+error_404_link_text: string | null;
+leadgets: string | null;
+yandex_counter: string | null;
+yandex_default_goal: string | null;
+yandex_map_api_key: string | null;
+phones: Array<any> | null;
+};
 }
 declare namespace App.Data.Header {
 export type HeaderContactsData = {

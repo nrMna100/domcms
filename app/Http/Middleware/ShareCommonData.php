@@ -126,10 +126,9 @@ class ShareCommonData
             'telegram_icon_bg' => null,
         ];
 
-        $phone = $settings->where([
-            'name' => 'contacts_phone_number',
-            'bool_value' => true,
-        ])->first();
+        $phone = $settings->where('name', 'contacts_phone_number')
+            ->where('bool_value', true)->first();
+
         if ($phone) {
             $contacts = [
                 'phone' => $phone->string_value,
@@ -189,7 +188,7 @@ class ShareCommonData
         return [
             'copyright_text' => $settings->where('name', 'footer_copyright_text')->first()?->string_value,
             'policy_link_text' => $settings->where('name', 'footer_policy_link_text')->first()?->string_value,
-            'info_text' => $settings->where('name', 'footer_info_text')->first()?->string_value,
+            'info_text' => $settings->where('name', 'footer_info_text')->first()?->text_value,
             'bg_color' => $settings->where('name', 'footer_bg_color')->first()?->string_value,
         ];
     }
@@ -230,10 +229,7 @@ class ShareCommonData
             'phones' => []
         ];
 
-        foreach ($settings->where([
-            'name' => 'contacts_phone_number',
-            'bool_value' => false]
-        ) as $p) {
+        foreach ($settings->where('name', 'contacts_phone_number')->where('bool_value', false) as $p) {
             $data['phones'][] = [
                 'phone' => $p->string_value,
                 'label' => $p->children()->where('name', 'contacts_phone_label')->first()?->string_value,
