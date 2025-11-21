@@ -88,6 +88,7 @@ class SiteSettingsScreen extends Screen
         'colors_button_border_color' => 'string_value',
         'colors_button_icon_fill_color' => 'string_value',
         'colors_button_icon_border_color' => 'string_value',
+        'colors_button_background_color' => 'string_value',
         'colors_button_background_hover_color' => 'string_value',
         'colors_button_label_hover_color' => 'string_value',
         'colors_button_border_hover_color' => 'string_value',
@@ -97,6 +98,7 @@ class SiteSettingsScreen extends Screen
         'colors_modal_submit_border_color' => 'string_value',
         'colors_modal_submit_icon_fill_color' => 'string_value',
         'colors_modal_submit_icon_border_color' => 'string_value',
+        'colors_modal_submit_background_color' => 'string_value',
         'colors_modal_submit_background_hover_color' => 'string_value',
         'colors_modal_submit_label_hover_color' => 'string_value',
         'colors_modal_submit_border_hover_color' => 'string_value',
@@ -386,7 +388,7 @@ class SiteSettingsScreen extends Screen
                             ->title('Текст кнопки согласия'),
                     ]),
                     (new ButtonColorsLayout())->title('Цвета кнопки')
-                        ->prefix('')
+                        ->prefix('popup_cookie_button')
                 ],
                 'Настройки форм отправки заявок' => [
                     Layout::rows([
@@ -565,12 +567,12 @@ class SiteSettingsScreen extends Screen
         foreach (self::$types as $name => $type) {
             $settings = Settings::firstOrCreate(['name' => $name]);
 
-            if ($this->getSettingsType($name) === 'attachment') {
+            if ($type === 'attachment') {
                 $settings->attachments()->sync($request->input($name, []));
             } else {
                 $settings->fill([
                     'name' => $name,
-                    $this->getSettingsType($name) => $request->get($name),
+                    $type => $request->get($name),
                 ])->save();
             }
         }
@@ -578,11 +580,6 @@ class SiteSettingsScreen extends Screen
         Toast::success('Информация успешно сохранена');
 
         ShareCommonData::clearCache();
-    }
-
-    private function getSettingsType($name): ?string
-    {
-        return self::$types[$name] ?? null;
     }
 
     public static function getSettings():array
