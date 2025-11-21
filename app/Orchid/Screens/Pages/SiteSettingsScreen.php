@@ -403,9 +403,8 @@ class SiteSettingsScreen extends Screen
                     Layout::rows([
                         Input::make('form_success_title')
                             ->title('Заголовок'),
-                        Quill::make('form_success_text')
-                            ->title('Текст')
-                            ->toolbar(['text', 'color', 'list', 'format']),
+                        Input::make('form_success_text')
+                            ->title('Подзаголовок'),
                     ])->title('Успешная отправка')
                 ],
                 'Настройки страницы «404»' => Layout::rows([
