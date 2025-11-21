@@ -387,7 +387,8 @@ class SiteSettingsScreen extends Screen
                         Input::make('popup_cookie_button_label')
                             ->title('Текст кнопки согласия'),
                     ]),
-                    (new ButtonColorsLayout())->title('Цвета кнопки')
+                    (new ButtonColorsLayout())
+                        ->title('Цвета кнопки')
                         ->prefix('popup_cookie_button')
                 ],
                 'Настройки форм отправки заявок' => [
