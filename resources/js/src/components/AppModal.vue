@@ -1,16 +1,18 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import { PropType, ref, watch } from 'vue';
 import AppForm from '@/components/AppForm.vue';
 import AppInput from '@/components/AppInput.vue';
 import MainButton from '@/components/MainButton.vue';
 import Agreement from '@/components/Agreement.vue';
 import Menu from '@/classes/Menu';
+import ColorsData = App.Data.ColorsData;
 
 const props = defineProps({
     settingsData: Object,
     modalData: Object,
     thanksModalMenu: Menu,
     menu: Menu,
+    colorsData: Object as PropType<ColorsData>,
 });
 
 const formIsSubmitted = ref(false);
@@ -93,6 +95,18 @@ const handleFormSuccess = () => {
                         disabled: !isFormValid || isSubmitting,
                         hasPreloader: true,
                         isLoading: isSubmitting,
+                    }"
+                    :colors="{
+                        labelColor: colorsData?.modal_submit_label_color,
+                        backgroundColor: colorsData?.modal_submit_background_color,
+                        borderColor: colorsData?.modal_submit_border_color,
+                        iconFillColor: colorsData?.modal_submit_icon_fill_color,
+                        iconBorderColor: colorsData?.modal_submit_icon_border_color,
+                        labelHoverColor: colorsData?.modal_submit_label_hover_color,
+                        backgroundHoverColor: colorsData?.modal_submit_background_hover_color,
+                        borderHoverColor: colorsData?.modal_submit_border_hover_color,
+                        iconFillHoverColor: colorsData?.modal_submit_icon_fill_hover_color,
+                        iconBorderHoverColor: colorsData?.modal_submit_icon_border_hover_color,
                     }"
                     :label="modalData?.submit_label"
                     class="modal__submit-btn"

@@ -73,7 +73,7 @@ onMounted(() => {
     emit('registerValidator', props.name, validateInput);
 });
 
-const inputLabel = props.placeholder + (props.isRequired ? '*' : '');
+const inputLabel = props.placeholder ? props.placeholder + (props.isRequired ? '*' : '') : '';
 </script>
 
 <template>

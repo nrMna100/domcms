@@ -108,7 +108,6 @@ class SiteSettingsScreen extends Screen
         'colors_input_bg' => 'string_value',
         'colors_link_active' => 'string_value',
         'colors_404_error' => 'string_value',
-        'colors_404_button_bg' => 'string_value',
 
         // Настройка внешних сервисов
         'leadgets' => 'string_value',
@@ -363,10 +362,10 @@ class SiteSettingsScreen extends Screen
                 ],
                 'Подвал' => Layout::rows([
                     Input::make('footer_copyright_text')
-                        ->placeholder('ООО "Ваша компания" @ Все права защищены')
+                        ->placeholder('ООО "Ваша компания". Все права защищены')
                         ->title('Текст копирайта'),
                     Input::make('footer_policy_link_text')
-                        ->placeholder('политику конфиденциальности и даю согласие на обработку персональных данных')
+                        ->placeholder('Политика конфиденциальности')
                         ->title('Текст ссылки на страницу политики конфиденциальности'),
                     Quill::make('footer_info_text')
                         ->height('100px')
@@ -385,7 +384,8 @@ class SiteSettingsScreen extends Screen
                             ->title('Цвет рамки попапа')
                             ->type('color'),
                         Input::make('popup_cookie_button_label')
-                            ->title('Текст кнопки согласия'),
+                            ->placeholder('Принять')
+                            ->title('Текст кнопки согласия')
                     ]),
                     (new ButtonColorsLayout())
                         ->title('Цвета кнопки')
@@ -397,14 +397,18 @@ class SiteSettingsScreen extends Screen
                             ->title('Текст согласия на обработку персональных данных')
                             ->toolbar(['text', 'color', 'list', 'format']),
                         Input::make('form_name_placeholder')
+                            ->placeholder('Имя')
                             ->title('Плейсхолдер поля ввода имени'),
                         Input::make('form_phone_placeholder')
+                            ->placeholder('Телефон')
                             ->title('Плейсхолдер поля ввода телефона'),
                     ]),
                     Layout::rows([
                         Input::make('form_success_title')
+                            ->placeholder('Спасибо за заявку')
                             ->title('Заголовок'),
                         Input::make('form_success_text')
+                            ->placeholder('Наш менеджер свяжется с вами в ближайшее время')
                             ->title('Подзаголовок'),
                     ])->title('Успешная отправка')
                 ],
@@ -423,6 +427,20 @@ class SiteSettingsScreen extends Screen
                         Input::make('colors_common_site_accent')
                             ->title('Акцент всего сайта')
                             ->type('color'),
+                        Input::make('colors_scroll_thumb_bg')
+                            ->title('Скролл')
+                            ->type('color'),
+                        Input::make('colors_input_bg')
+                            ->title('Фон поля ввода')
+                            ->type('color'),
+                        Input::make('colors_link_active')
+                            ->title('Активная ссылка')
+                            ->type('color'),
+                        Input::make('colors_404_error')
+                            ->title('Номер ошибки 404')
+                            ->type('color'),
+                    ]),
+                    Layout::rows([
                         Input::make('colors_slider_pagination_active')
                             ->title('Активный элемент пагинации слайдера')
                             ->type('color'),
@@ -441,42 +459,27 @@ class SiteSettingsScreen extends Screen
                         Input::make('colors_slider_nav_button_icon')
                             ->title('Иконка кнопки навигации')
                             ->type('color'),
-                    ]),
+                    ])->title('Слайдер'),
                     (new ButtonColorsLayout())
                         ->title('Кнопка')
                         ->prefix('colors_button'),
                     (new ButtonColorsLayout())
                         ->title('Кнопка отправки в модальном окне')
                         ->prefix('colors_modal_submit'),
-                    Layout::rows([
-                        Input::make('colors_scroll_thumb_bg')
-                            ->title('Скролл')
-                            ->type('color'),
-                        Input::make('colors_input_bg')
-                            ->title('Фон поля ввода')
-                            ->type('color'),
-                        Input::make('colors_link_active')
-                            ->title('Активная ссылка')
-                            ->type('color'),
-                    ]),
-                    Layout::rows([
-                        Input::make('colors_404_error')
-                            ->title('Номер ошибки')
-                            ->type('color'),
-                        Input::make('colors_404_button_bg')
-                            ->title('Фон кнопки')
-                            ->type('color'),
-                    ])->title('404 страница')
                 ],
                 'Настройка внешних сервисов' => Layout::rows([
                     Group::make([
                         Input::make('leadgets')
+                            ->placeholder('00000000000000000000000000000000')
                             ->title('Обработчик заявок Leadgets (код проекта)'),
                         Input::make('yandex_counter')
+                            ->placeholder('00000000')
                             ->title('Номер счётчика в Яндекс метрике'),
                         Input::make('yandex_default_goal')
+                            ->placeholder('goal')
                             ->title('Общая цель Яндекс метрики'),
                         Input::make('yandex_map_api_key')
+                            ->placeholder('00000000-0000-0000-0000-00000000000')
                             ->title('API ключ яндекс карт'),
                     ])
                 ])

@@ -16,6 +16,7 @@ class ColorsData extends Data
         public ?string $slider_nav_button_border,
         public ?string $slider_nav_button_bg,
         public ?string $slider_nav_button_icon,
+        public ?string $button_background_color,
         public ?string $button_label_color,
         public ?string $button_border_color,
         public ?string $button_icon_fill_color,
@@ -26,6 +27,7 @@ class ColorsData extends Data
         public ?string $button_icon_fill_hover_color,
         public ?string $button_icon_border_hover_color,
         public ?string $modal_submit_label_color,
+        public ?string $modal_submit_background_color,
         public ?string $modal_submit_border_color,
         public ?string $modal_submit_icon_fill_color,
         public ?string $modal_submit_icon_border_color,
@@ -38,6 +40,5 @@ class ColorsData extends Data
         public ?string $input_bg,
         public ?string $link_active,
         public ?string $page_404_error,
-        public ?string $page_404_button_bg,
     ) {}
 }

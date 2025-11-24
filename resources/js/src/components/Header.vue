@@ -12,10 +12,7 @@ const props = defineProps({
     menu: Menu,
 });
 
-const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone?.value);
-const socials = (['whatsapp', 'telegram'] as const)
-    .filter((social) => props?.headerData?.contacts?.[social]?.value)
-    .map((social) => props.headerData!.contacts![social]);
+const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
 </script>
 
 <template>
@@ -66,17 +63,24 @@ const socials = (['whatsapp', 'telegram'] as const)
 
                 <div class="header__contacts">
                     <ContactIcon
-                        v-if="headerData?.contacts?.phone?.value"
-                        :backgroundColor="headerData!.contacts!.phone!.background_color"
+                        v-if="headerData?.contacts?.phone"
+                        :backgroundColor="headerData!.contacts!.icon_bg"
                         :href="phoneLink"
-                        :icon="headerData!.contacts!.phone!.icon"
+                        :icon="headerData!.contacts!.icon"
                     ></ContactIcon>
 
                     <ContactIcon
-                        v-for="social in socials"
-                        :backgroundColor="social?.background_color"
-                        :href="social?.value"
-                        :icon="social?.icon"
+                        v-if="headerData?.contacts?.whatsapp_url"
+                        :backgroundColor="headerData!.contacts!.whatsapp_icon_bg"
+                        :href="headerData!.contacts!.whatsapp_url"
+                        :icon="headerData!.contacts!.whatsapp_icon"
+                    ></ContactIcon>
+
+                    <ContactIcon
+                        v-if="headerData?.contacts?.telegram_url"
+                        :backgroundColor="headerData!.contacts!.telegram_icon_bg"
+                        :href="headerData!.contacts!.telegram_url"
+                        :icon="headerData!.contacts!.telegram_icon"
                     ></ContactIcon>
                 </div>
             </div>

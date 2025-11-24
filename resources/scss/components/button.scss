@@ -7,8 +7,8 @@
     position: relative;
     box-sizing: border-box;
     min-height: 5.6rem;
-    background-color: var(--default-background-color);
-    border: 1px solid var(--default-border-color);
+    background-color: var(--button-background-color, var(--common-button-background-color));
+    border: 1px solid var(--button-border-color, var(--common-button-border-color));
     border-radius: var(--#{variables.$prefix}-b-4, 4px);
     transition:
         0.2s border-color,
@@ -16,16 +16,16 @@
 
     &:where(a, button:not([disabled])) {
         @include mixins.interactive-states {
-            background-color: var(--active-background-color);
-            border-color: var(--active-border-color);
+            background-color: var(--button-background-hover-color, var(--common-button-background-hover-color));
+            border-color: var(--button-border-hover-color, var(--common-button-border-hover-color));
 
             & .btn__label {
-                color: var(--active-label-color);
+                color: var(--button-label-hover-color, var(--common-button-label-hover-color));
             }
 
             & .btn__icon svg path {
-                fill: var(--active-icon-fill-color);
-                stroke: var(--active-icon-stroke-color);
+                fill: var(--button-icon-fill-hover-color, var(--common-button-icon-fill-hover-color));
+                stroke: var(--button-icon-border-hover-color, var(--common-button-icon-border-hover-color));
             }
         }
     }
@@ -68,14 +68,7 @@
     }
 
     &:where(:is(button[disabled])) {
-        &.btn--with-border {
-            border-color: var(--#{variables.$prefix}-dark-grey, #787878);
-        }
-
-        &:not(.btn--with-border) {
-            border-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
-        }
-
+        border-color: var(--#{variables.$prefix}-dark-grey, #787878);
         background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
 
         & .btn__label {
@@ -88,7 +81,7 @@
     }
 
     &__label {
-        color: var(--default-label-color);
+        color: var(--button-label-color, var(--common-button-label-color));
 
         @include mixins.text-style($size: 1.6rem, $weight: 500, $color: false);
 
@@ -104,8 +97,8 @@
         @include mixins.square-size(2.4rem);
 
         svg path {
-            fill: var(--default-icon-fill-color);
-            stroke: var(--default-icon-stroke-color);
+            fill: var(--button-icon-fill-color, var(--common-button-icon-fill-color));
+            stroke: var(--button-icon-border-color, var(--common-button-icon-border-color));
             transition: 0.2s ease fill;
         }
     }

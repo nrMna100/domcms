@@ -3,7 +3,6 @@ import { computed, useSlots } from 'vue';
 
 interface Props {
     theme?: 'dark' | 'hollow';
-    withBorder?: false;
     label?: string;
     isLink?: boolean;
     ariaLabel?: string;
@@ -20,7 +19,6 @@ interface Props {
     };
     dataAttr?: Record<string, any>;
     modalData?: Object;
-    color?: Object;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -38,7 +36,6 @@ const btnClasses = computed(() => [
     {
         'btn--loading': showPreloader.value && (props.buttonData.isLoading || isSubmitting.value),
         'btn--disabled': disabled.value,
-        'btn--with-border': props.withBorder,
     },
 ]);
 
@@ -100,6 +97,19 @@ const hasIconSlot = computed(() => !!slots.icon);
         class="btn"
         v-bind="dataAttributes"
         @click="handleClick"
+        :style="{
+            '--button-label-color': colors?.labelColor,
+            '--button-background-color': colors?.backgroundColor,
+            '--button-border-color': colors?.borderColor,
+            '--button-icon-fill-color': colors?.iconFillColor,
+            '--button-icon-border-color': colors?.iconBorderColor,
+
+            '--button-label-hover-color': colors?.labelHoverColor,
+            '--button-background-hover-color': colors?.backgroundHoverColor,
+            '--button-border-hover-color': colors?.borderHoverColor,
+            '--button-icon-fill-hover-color': colors?.iconFillHoverColor,
+            '--button-icon-border-hover-color': colors?.iconBorderHoverColor,
+        }"
     >
         <span class="btn__icon" v-if="hasIconSlot">
             <slot name="icon"></slot>

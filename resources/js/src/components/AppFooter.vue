@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, PropType } from 'vue';
+import { inject, PropType } from 'vue';
 import FooterData = App.Data.FooterData;
 
 const props = defineProps({
@@ -13,27 +13,17 @@ const props = defineProps({
     },
 });
 
-const copyright = `© ${new Date().getFullYear()} ${props?.footerData?.copyright_text}`;
-
-const footerStyles = computed(() => {
-    const variables: Record<string, string> = {};
-
-    if (props.theme === 'custom') {
-        variables['--footer-background-color'] = 'orange';
-        variables['--footer-elements-color'] = '#fff';
-    } else {
-        variables['--footer-background-color'] = '#fff';
-        variables['--footer-elements-color'] = '#151515';
-    }
-
-    return Object.entries(variables)
-        .map(([variable, value]) => `${variable}:${value};`)
-        .join('');
-});
+const copyright = props?.footerData?.copyright_text
+    ? `© ${new Date().getFullYear()} ${props?.footerData?.copyright_text}`
+    : '';
 </script>
 
 <template>
-    <footer :style="footerStyles" class="footer">
+    <footer
+        :style="{ '--background-color': footerData?.bg_color }"
+        class="footer"
+        :class="`footer--theme--${theme}`"
+    >
         <div class="container">
             <div class="footer__wrapper">
                 <div class="footer__el-group">
@@ -44,15 +34,21 @@ const footerStyles = computed(() => {
                         class="footer__privacy-policy footer__text"
                         href="/policy"
                     >
-                        {{ footerData.policy_link_text }}
+                        {{ footerData!.policy_link_text }}
                     </a>
                 </div>
 
-                <div v-if="footerData?.description" class="footer__descr">
-                    {{ footerData.description }}
-                </div>
+                <div
+                    v-if="footerData?.info_text"
+                    class="footer__descr"
+                    v-html="footerData!.info_text"
+                ></div>
 
-                <a class="footer__development-company footer__text" href="#" target="_blank">
+                <a
+                    class="footer__development-company footer__text"
+                    href="https://kadema.ru/?utm_source=site&utm_medium=razrabotka&utm_campaign=demo-zhk.kadema.ru"
+                    target="_blank"
+                >
                     Сделано
 
                     <svg

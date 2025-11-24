@@ -1,4 +1,8 @@
 import { ref } from 'vue';
+import { inject } from 'vue';
+
+const yandexDefaultGoal = inject('yandex_default_goal');
+const yandexCounter = inject('yandex_counter');
 
 export function useFormSubmission() {
     const isSubmitting = ref(false);
@@ -19,6 +23,12 @@ export function useFormSubmission() {
                 isSubmitting.value = false;
 
                 if (response?.status === 1) {
+                    // @ts-ignore
+                    if (typeof ym == 'function' && yandexCounter && yandexDefaultGoal) {
+                        // @ts-ignore
+                        ym(yandexCounter, 'reachGoal', yandexDefaultGoal);
+                    }
+
                     onSuccess();
                 } else {
                     const errorMessage = response?.errors

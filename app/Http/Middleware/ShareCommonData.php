@@ -55,7 +55,7 @@ class ShareCommonData
 
     private function getCommonData(): array
     {
-        $settings = Settings::all()->keyBy('name');
+        $settings = Settings::all();
         $fields = Field::where('page', 'main')
             ->where('int_value', 1)
             ->orderBy('order')
@@ -157,6 +157,7 @@ class ShareCommonData
             'slider_nav_button_border' => $settings->where('name', 'colors_slider_nav_button_border')->first()?->string_value,
             'slider_nav_button_bg' => $settings->where('name', 'colors_slider_nav_button_bg')->first()?->string_value,
             'slider_nav_button_icon' => $settings->where('name', 'colors_slider_nav_button_icon')->first()?->string_value,
+            'button_background_color' => $settings->where('name', 'colors_button_background_color')->first()?->string_value,
             'button_label_color' => $settings->where('name', 'colors_button_label_color')->first()?->string_value,
             'button_border_color' => $settings->where('name', 'colors_button_border_color')->first()?->string_value,
             'button_icon_fill_color' => $settings->where('name', 'colors_button_icon_fill_color')->first()?->string_value,
@@ -167,6 +168,7 @@ class ShareCommonData
             'button_icon_fill_hover_color' => $settings->where('name', 'colors_button_icon_fill_hover_color')->first()?->string_value,
             'button_icon_border_hover_color' => $settings->where('name', 'colors_button_icon_border_hover_color')->first()?->string_value,
             'modal_submit_label_color' => $settings->where('name', 'colors_modal_submit_label_color')->first()?->string_value,
+            'modal_submit_background_color' => $settings->where('name', 'colors_modal_submit_background_color')->first()?->string_value,
             'modal_submit_border_color' => $settings->where('name', 'colors_modal_submit_border_color')->first()?->string_value,
             'modal_submit_icon_fill_color' => $settings->where('name', 'colors_modal_submit_icon_fill_color')->first()?->string_value,
             'modal_submit_icon_border_color' => $settings->where('name', 'colors_modal_submit_icon_border_color')->first()?->string_value,
@@ -179,7 +181,6 @@ class ShareCommonData
             'input_bg' => $settings->where('name', 'colors_input_bg')->first()?->string_value,
             'link_active' => $settings->where('name', 'colors_link_active')->first()?->string_value,
             'page_404_error' => $settings->where('name', 'colors_404_error')->first()?->string_value,
-            'page_404_button_bg' => $settings->where('name', 'colors_404_button_bg')->first()?->string_value,
         ];
     }
 

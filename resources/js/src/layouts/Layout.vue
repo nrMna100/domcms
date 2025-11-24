@@ -2,7 +2,7 @@
 import Header from '@/components/Header.vue';
 import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
-import { onMounted, PropType, ref } from 'vue';
+import { onMounted, PropType, ref, provide, inject } from 'vue';
 import Main from '@/components/Main.vue';
 import Menu from '@/classes/Menu';
 import { menuManager } from '@/classes/MenuManager';
@@ -19,6 +19,7 @@ import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
 import ColorsData = App.Data.ColorsData;
+import SettingsData = App.Data.SettingsData;
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import NumberOfRooms from '@/components/NumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
@@ -32,8 +33,8 @@ const props = defineProps({
     headerData: Object as PropType<HeaderData>,
     footerData: Object as PropType<FooterData>,
     colorsData: Object as PropType<ColorsData>,
+    settingsData: Object as PropType<SettingsData>,
     pageData: Object,
-    settingsData: Object,
 });
 
 const canonical = window.location.origin;
@@ -44,10 +45,8 @@ const anchorsMenu = new Menu('anchorsMenu');
 const modalMenu = new Menu('modalMenu');
 const thanksModalMenu = new Menu('thanksModalMenu');
 
-onMounted(() => {
-    initializeLeadgets(props.settingsData?.leadgets);
-    setCssVariables();
-});
+provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
+provide('yandex_counter', props.settingsData?.yandex_counter);
 
 const setCssVariables = () => {
     const vars = {
@@ -65,7 +64,7 @@ const setCssVariables = () => {
             props?.colorsData?.slider_pagination_dark_bg,
 
         '--common-button-label-color': props?.colorsData?.button_label_color,
-        '--common-button-background-color': props?.colorsData?.button_label_color,
+        '--common-button-background-color': props?.colorsData?.button_background_color,
         '--common-button-border-color': props?.colorsData?.button_border_color,
         '--common-button-icon-fill-color': props?.colorsData?.button_icon_fill_color,
         '--common-button-icon-border-color': props?.colorsData?.button_icon_border_color,
@@ -73,7 +72,7 @@ const setCssVariables = () => {
         '--common-button-label-hover-color': props?.colorsData?.button_label_hover_color,
         '--common-button-background-hover-color': props?.colorsData?.button_background_hover_color,
         '--common-button-border-hover-color': props?.colorsData?.button_border_hover_color,
-        '--common-button-icon-fill_hover-color': props?.colorsData?.button_icon_fill_hover_color,
+        '--common-button-icon-fill-hover-color': props?.colorsData?.button_icon_fill_hover_color,
         '--common-button-icon-border-hover-color':
             props?.colorsData?.button_icon_border_hover_color,
 
@@ -81,7 +80,9 @@ const setCssVariables = () => {
     };
 
     Object.entries(vars).forEach(([key, value]) => {
-        document.documentElement.style.setProperty(key, value);
+        if (value) {
+            document.documentElement.style.setProperty(key, value);
+        }
     });
 };
 
@@ -97,6 +98,11 @@ const maxPrice = ref(100000);
 
 const selectedRooms = ref([]);
 const isEnabled = ref(false);
+
+onMounted(() => {
+    initializeLeadgets(props.settingsData?.leadgets);
+    setCssVariables();
+});
 </script>
 
 <template>
@@ -152,7 +158,12 @@ const isEnabled = ref(false);
         <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
     </Main>
 
-    <AppFooter :footerData="footerData" :headData="headerData" :inert="menuManager.isAnyMenuOpen" />
+    <AppFooter
+        theme="custom"
+        :footerData="footerData"
+        :headData="headerData"
+        :inert="menuManager.isAnyMenuOpen"
+    />
     <CookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
 
     <Sidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
@@ -165,6 +176,7 @@ const isEnabled = ref(false);
             :settingsData="settingsData"
             :modalData="modalData"
             :thanksModalMenu="thanksModalMenu"
+            :colorsData="colorsData"
         />
     </Sidebar>
 
