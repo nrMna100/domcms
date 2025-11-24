@@ -23,7 +23,7 @@ import AppButton from '@/components/AppButton.vue';
                     </div>
                 </div>
 
-                <AppButton class="flats__open-filter-menu-btn" :withBorder="true" label="Фильтр">
+                <AppButton class="flats__open-filter-menu-btn" label="Фильтр">
                     <template v-slot:icon>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"

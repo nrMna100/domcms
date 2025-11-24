@@ -1,16 +1,6 @@
 export const getPhoneLink = (phone?: string | null): string =>
     phone ? 'tel:' + phone.replace(/[^0-9]/g, '') : '';
 
-export function getDataAttributes(dataAttr: object): string {
-    const attributesArray: string[] = [];
-
-    Object.entries(dataAttr).forEach(([key, value]) => {
-        attributesArray.push(`data-${key}="${String(value)}"`);
-    });
-
-    return attributesArray.join(' ');
-}
-
 export function getModalData(fields?: Object): Object {
     return {
         title: fields?.modal_title ?? '',

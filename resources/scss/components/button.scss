@@ -123,7 +123,7 @@
         radial-gradient(circle closest-side, var(--#{variables.$prefix}-black, #151515) 90%, #0000);
     }
 
-    &.js-is-loading {
+    &--loading {
         & .btn__label {
             color: transparent;
         }
