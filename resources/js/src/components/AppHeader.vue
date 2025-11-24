@@ -3,7 +3,7 @@ import HeaderData = App.Data.HeaderData;
 import HeadData = App.Data.HeadData;
 import { PropType } from 'vue';
 import { getPhoneLink } from '@/utils/helpers';
-import ContactIcon from '@/components/ContactIcon.vue';
+import AppContactIcon from '@/components/AppContactIcon.vue';
 import Menu from '@/classes/Menu';
 
 const props = defineProps({
@@ -62,26 +62,26 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
                 </nav>
 
                 <div class="header__contacts">
-                    <ContactIcon
+                    <AppContactIcon
                         v-if="headerData?.contacts?.phone"
                         :backgroundColor="headerData!.contacts!.icon_bg"
                         :href="phoneLink"
                         :icon="headerData!.contacts!.icon"
-                    ></ContactIcon>
+                    ></AppContactIcon>
 
-                    <ContactIcon
+                    <AppContactIcon
                         v-if="headerData?.contacts?.whatsapp_url"
                         :backgroundColor="headerData!.contacts!.whatsapp_icon_bg"
                         :href="headerData!.contacts!.whatsapp_url"
                         :icon="headerData!.contacts!.whatsapp_icon"
-                    ></ContactIcon>
+                    ></AppContactIcon>
 
-                    <ContactIcon
+                    <AppContactIcon
                         v-if="headerData?.contacts?.telegram_url"
                         :backgroundColor="headerData!.contacts!.telegram_icon_bg"
                         :href="headerData!.contacts!.telegram_url"
                         :icon="headerData!.contacts!.telegram_icon"
-                    ></ContactIcon>
+                    ></AppContactIcon>
                 </div>
             </div>
         </div>

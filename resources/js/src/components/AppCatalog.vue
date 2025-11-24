@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MainButton from '@/components/MainButton.vue';
+import AppButton from '@/components/AppButton.vue';
 </script>
 
 <template>
@@ -23,7 +23,7 @@ import MainButton from '@/components/MainButton.vue';
                     </div>
                 </div>
 
-                <MainButton class="flats__open-filter-menu-btn" :withBorder="true" label="Фильтр">
+                <AppButton class="flats__open-filter-menu-btn" :withBorder="true" label="Фильтр">
                     <template v-slot:icon>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -38,7 +38,7 @@ import MainButton from '@/components/MainButton.vue';
                             />
                         </svg>
                     </template>
-                </MainButton>
+                </AppButton>
 
                 <div class="flats-catalog flats__catalog">
                     <div
@@ -53,7 +53,7 @@ import MainButton from '@/components/MainButton.vue';
                             </div>
                         </div>
 
-                        <MainButton
+                        <AppButton
                             class="flats-catalog__show-more-btn"
                             :withBorder="true"
                             :button-data="{

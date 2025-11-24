@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { onMounted } from 'vue';
-import ErrorHint from '@/components/ErrorHint.vue';
+import AppErrorHint from '@/components/AppErrorHint.vue';
 import AppCheckbox from '@/components/AppCheckbox.vue';
 import { usePrivacyAgreement } from '@/composables/usePrivacyAgreement';
 
@@ -49,8 +49,8 @@ const cleanedText = props.agreementText
             <span v-html="cleanedText"></span>
         </AppCheckbox>
 
-        <ErrorHint :customErrorColor="customErrorColor">
+        <AppErrorHint :customErrorColor="customErrorColor">
             {{ errorMessage }}
-        </ErrorHint>
+        </AppErrorHint>
     </div>
 </template>

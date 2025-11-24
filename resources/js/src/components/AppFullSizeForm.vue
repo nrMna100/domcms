@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import AppForm from '@/components/AppForm.vue';
-import { PropType, ref, watch } from 'vue';
-import Agreement from '@/components/Agreement.vue';
+import { ref, watch } from 'vue';
+import AppAgreement from '@/components/AppAgreement.vue';
 import AppInput from '@/components/AppInput.vue';
-import MainButton from '@/components/MainButton.vue';
+import AppButton from '@/components/AppButton.vue';
 import Menu from '@/classes/Menu';
 
 const props = defineProps({
@@ -73,7 +73,7 @@ const handleFormSuccess = () => {
                     <AppInput name="ya_goal" type="hidden" />
                     <AppInput name="email_title" type="hidden" />
 
-                    <MainButton
+                    <AppButton
                         :button-data="{
                             type: 'submit',
                             disabled: !isFormValid || isSubmitting,
@@ -83,7 +83,7 @@ const handleFormSuccess = () => {
                         label="Отправить"
                     />
 
-                    <Agreement
+                    <AppAgreement
                         v-model="isAgreed"
                         :agreementText="settingsData?.form_agreement_text"
                         class="full-size-form__agreement"

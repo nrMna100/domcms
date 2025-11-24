@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import ErrorHint from '@/components/ErrorHint.vue';
+import AppErrorHint from '@/components/AppErrorHint.vue';
 import { onMounted, ref, watch } from 'vue';
 import { useNameInputMask, usePhoneInputMask } from '@/composables/useInputMask';
 import { useInputValidation } from '@/composables/useInputValidation';
@@ -101,8 +101,8 @@ const inputLabel = props.placeholder ? props.placeholder + (props.isRequired ? '
             <span class="input__label"> {{ inputLabel }} </span>
         </label>
 
-        <ErrorHint :customErrorColor="customErrorColor">
+        <AppErrorHint :customErrorColor="customErrorColor">
             {{ errorMessage }}
-        </ErrorHint>
+        </AppErrorHint>
     </div>
 </template>

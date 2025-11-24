@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useStorage } from '@vueuse/core';
-import MainButton from '@/components/MainButton.vue';
+import MainButton from '@/components/AppButton.vue';
 
 const props = defineProps({
     settingsData: Object,

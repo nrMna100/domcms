@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import MainButton from '@/components/MainButton.vue';
-import SliderButton from '@/components/SliderButton.vue';
-import SliderPagination from '@/components/SliderPagination.vue';
+import AppButton from '@/components/AppButton.vue';
+import AppSliderButton from '@/components/AppSliderButton.vue';
+import AppSliderPagination from '@/components/AppSliderPagination.vue';
 import Menu from '@/classes/Menu';
 import { getButtonColors, getModalData } from '@/utils/helpers';
 
@@ -39,7 +39,7 @@ const emit = defineEmits(['open-modal']);
                 {{ fields.subtitle_value }}
             </p>
 
-            <MainButton
+            <AppButton
                 :colors="getButtonColors(fields)"
                 :label="fields?.button_value"
                 :modalData="getModalData(fields)"
@@ -51,13 +51,13 @@ const emit = defineEmits(['open-modal']);
 
         <div class="main-screen-descr__navigation-wrapper">
             <div class="main-screen-descr__pagination">
-                <SliderPagination />
+                <AppSliderPagination />
             </div>
 
             <div class="main-screen-descr__sliders-nav-buttons">
-                <SliderButton :is-prev="true" class="main-screen-descr__navigation-button" />
+                <AppSliderButton :is-prev="true" class="main-screen-descr__navigation-button" />
 
-                <SliderButton class="main-screen-descr__navigation-button" />
+                <AppSliderButton class="main-screen-descr__navigation-button" />
             </div>
         </div>
     </div>

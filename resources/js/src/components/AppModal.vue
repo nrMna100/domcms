@@ -2,8 +2,8 @@
 import { PropType, ref, watch } from 'vue';
 import AppForm from '@/components/AppForm.vue';
 import AppInput from '@/components/AppInput.vue';
-import MainButton from '@/components/MainButton.vue';
-import Agreement from '@/components/Agreement.vue';
+import AppButton from '@/components/AppButton.vue';
+import AppAgreement from '@/components/AppAgreement.vue';
 import Menu from '@/classes/Menu';
 import ColorsData = App.Data.ColorsData;
 
@@ -81,7 +81,7 @@ const handleFormSuccess = () => {
                     <AppInput name="flat" type="hidden" />
                 </div>
 
-                <Agreement
+                <AppAgreement
                     v-model="isAgreed"
                     :agreementText="settingsData?.form_agreement_text"
                     class="modal__agreement"
@@ -89,7 +89,7 @@ const handleFormSuccess = () => {
                     @registerValidator="registerValidator"
                 />
 
-                <MainButton
+                <AppButton
                     :button-data="{
                         type: 'submit',
                         disabled: !isFormValid || isSubmitting,

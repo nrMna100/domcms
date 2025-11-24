@@ -1,16 +1,16 @@
 <script lang="ts" setup>
-import Header from '@/components/Header.vue';
+import AppHeader from '@/components/AppHeader.vue';
 import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
-import { onMounted, PropType, ref, provide, inject } from 'vue';
-import Main from '@/components/Main.vue';
+import { onMounted, PropType, ref, provide } from 'vue';
+import AppMain from '@/components/AppMain.vue';
 import Menu from '@/classes/Menu';
 import { menuManager } from '@/classes/MenuManager';
-import Sidebar from '@/components/Sidebar.vue';
-import AnchorsMenu from '@/components/AnchorsMenu.vue';
+import AppSidebar from '@/components/AppSidebar.vue';
+import AppAnchorsMenu from '@/components/AppAnchorsMenu.vue';
 import AppModal from '@/components/AppModal.vue';
 
-import CookieAgreementBanner from '@/components/CookieAgreementBanner.vue';
+import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
 import MainScreen from '@/components/MainScreen/MainScreen.vue';
 import { getModalData } from '@/utils/helpers';
@@ -21,7 +21,7 @@ import FooterData = App.Data.FooterData;
 import ColorsData = App.Data.ColorsData;
 import SettingsData = App.Data.SettingsData;
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
-import NumberOfRooms from '@/components/NumberOfRooms.vue';
+import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
 import AppThanksModal from '@/components/AppThanksModal.vue';
@@ -129,13 +129,13 @@ onMounted(() => {
         </template>
     </Head>
 
-    <Header
+    <AppHeader
         :headData="headData"
         :headerData="headerData"
         :inert="menuManager.isAnyMenuOpen"
         :menu="anchorsMenu"
     />
-    <Main :inert="menuManager.isAnyMenuOpen">
+    <AppMain :inert="menuManager.isAnyMenuOpen">
         <AppRangeSlider
             label="Price Range"
             name="price"
@@ -147,7 +147,11 @@ onMounted(() => {
             }"
         />
 
-        <NumberOfRooms label="Number of Rooms" :rooms="[0, 1, 2, 3, 4]" v-model="selectedRooms" />
+        <AppNumberOfRooms
+            label="Number of Rooms"
+            :rooms="[0, 1, 2, 3, 4]"
+            v-model="selectedRooms"
+        />
 
         <AppSwitch v-model="isEnabled" name="toggle-feature" label="Enable Feature" />
 
@@ -156,7 +160,7 @@ onMounted(() => {
         <AppCatalog />
 
         <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
-    </Main>
+    </AppMain>
 
     <AppFooter
         theme="custom"
@@ -164,13 +168,13 @@ onMounted(() => {
         :headData="headerData"
         :inert="menuManager.isAnyMenuOpen"
     />
-    <CookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
+    <AppCookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
 
-    <Sidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
-        <AnchorsMenu :headerData="headerData" />
-    </Sidebar>
+    <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
+        <AppAnchorsMenu :headerData="headerData" />
+    </AppSidebar>
 
-    <Sidebar :menu="modalMenu" contentClass="sidebar__modal">
+    <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
         <AppModal
             :menu="modalMenu"
             :settingsData="settingsData"
@@ -178,9 +182,9 @@ onMounted(() => {
             :thanksModalMenu="thanksModalMenu"
             :colorsData="colorsData"
         />
-    </Sidebar>
+    </AppSidebar>
 
-    <Sidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
+    <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
         <AppThanksModal :settingsData="settingsData" />
-    </Sidebar>
+    </AppSidebar>
 </template>
