@@ -23,8 +23,6 @@ class PaymentTypesScreen extends Screen
 {
     public string $page_slug = 'payment_types';
 
-    public string $card_prefix = '';
-
 
     /**
      * Список полей, которые передаются в контроллер для Vue
@@ -220,7 +218,7 @@ class PaymentTypesScreen extends Screen
 
     public function asyncGetCard(Request $request):array
     {
-        $card = $request->has('id') ? Field::find($request->get('id')) : new Field();
+        $card = $request->has('id') ? Field::find($request->get('id')) : null;
         if ($card) {
             return [
                 'card_title' => $card->string_value,

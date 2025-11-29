@@ -192,6 +192,7 @@ class SiteSettingsScreen extends Screen
                     Input::make('contacts_phone_label')
                         ->title('Загловок'),
                     Input::make('contacts_phone_number')
+                        ->placeholder('+7999999999')
                         ->title('Номер'),
                     Attach::make('contacts_phone_icon')
                         ->title('Иконка'),
@@ -199,6 +200,7 @@ class SiteSettingsScreen extends Screen
                         ->title('Цвет фона иконки')
                         ->type('color'),
                     Input::make('contacts_whatsapp_url')
+                        ->placeholder('https://wa.me/79999999999')
                         ->title('WhatsApp ссылка'),
                     Attach::make('contacts_whatsapp_icon')
                         ->title('Иконка WhatsApp'),
@@ -206,6 +208,7 @@ class SiteSettingsScreen extends Screen
                         ->title('Цвет фона иконки WhatsApp')
                         ->type('color'),
                     Input::make('contacts_telegram_url')
+                        ->placeholder('https://t.me/+79999999999')
                         ->title('Telegram ссылка'),
                     Attach::make('contacts_telegram_icon')
                         ->title('Иконка Telegram'),
@@ -238,14 +241,14 @@ class SiteSettingsScreen extends Screen
                                     ->help('Ширина в px. Минимум 20, максимум 200')
                                     ->min(20)
                                     ->max(200)
-                                    ->placeholder(20)
+                                    ->placeholder(150)
                                     ->title('Ширина логотипа')
                                     ->type('number'),
                                 Input::make('header_logo_max_height')
                                     ->help('Высота в px. Минимум 20, максимум 200')
                                     ->min(20)
                                     ->max(200)
-                                    ->placeholder(20)
+                                    ->placeholder(40)
                                     ->title('Высота логотипа')
                                     ->type('number'),
                                 ])
@@ -291,7 +294,7 @@ class SiteSettingsScreen extends Screen
                         ])->title('Email'),
                         Layout::rows([
                             Input::make('contacts_work_hours_label')
-                                ->placeholder('График работы')
+                                ->placeholder('Режим работы')
                                 ->title('Заголовок'),
                             Quill::make('contacts_work_hours_text')
                                 ->height('100px')
