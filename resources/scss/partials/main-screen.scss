@@ -350,6 +350,10 @@ $z-images-wrapper-elements: images, descr;
 }
 
 .main-screen-images {
+    &__pointer-wrapper {
+        cursor: pointer;
+    }
+
     &__image {
         position: absolute;
         display: block;

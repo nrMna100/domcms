@@ -4,10 +4,9 @@ import { useMediaQuery } from '@vueuse/core';
 import { A11y, EffectFade, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { calculateDiscountedPrice, formatNumberRanges, formatPrice } from '@/utils/helpers';
-import { computed, ref, onMounted, watch, onUnmounted, nextTick } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { Fancybox } from '@fancyapps/ui';
 import tippy from 'tippy.js';
-import FancyboxWrapper from '@/components/FancyboxWrapper.vue';
 
 const props = defineProps<{
     flat?: Object;
@@ -24,9 +23,6 @@ const maxVisibleTags = 4;
 const visibleTags = props?.flat?.tags.slice(0, maxVisibleTags);
 const hiddenTags = props?.flat?.tags.slice(maxVisibleTags);
 
-const fancyboxSelector = `flat-${props?.flat.id}`;
-let slideTag = '';
-
 const newPrice = computed(() => {
     if (!props?.flat?.price) return null;
 
@@ -41,6 +37,16 @@ const oldPrice = computed(() => {
     if (!props?.flat?.price) return null;
 
     return [formatPrice(props.flat.price), props?.config?.price_postfix].join(' ');
+});
+
+const originalImages = computed(() => {
+    if (!props?.flat?.media) return [];
+
+    return props?.flat?.media.map((item: Object) => {
+        return {
+            src: item.original,
+        };
+    });
 });
 
 function onSwiper(swiper: Object) {
@@ -66,29 +72,15 @@ function initTippy() {
     });
 }
 
-watch(
-    isTouchDevice,
-    (newVal) => {
-        if (newVal) {
-            slideTag = 'a';
-        } else {
-            slideTag = 'div';
-        }
-    },
-    { immediate: true }
-);
+function onSlideClick(e: Event | null) {
+    if (originalImages.value.length === 0) return;
 
-function onSlideClick(e: Event) {
-    e.preventDefault();
-
-    const images = [];
-
-    flatCardSliderHoverRef.value?.querySelectorAll('a').forEach((el) => {
-        images.push({ src: el.href });
+    Fancybox.show(originalImages.value, {
+        startIndex: e?.currentTarget?.dataset?.pageNumber,
+        autoFocus: false,
     });
-
-    Fancybox.show(images);
 }
+
 onMounted(() => {
     initTippy();
 });
@@ -130,12 +122,10 @@ onMounted(() => {
                 class="flat-card__images"
             >
                 <SwiperSlide v-for="(item, index) in flat.media" :key="index">
-                    <component
-                        :is="slideTag"
-                        class="flat-card__link"
-                        :href="isTouchDevice ? item.original : null"
-                        :data-fancybox="isTouchDevice ? fancyboxSelector : null"
-                        :aria-label="isTouchDevice ? 'Просмотреть планировку' : null"
+                    <div
+                        class="flat-card__image-wrapper"
+                        @click="onSlideClick"
+                        :data-page-number="index"
                     >
                         <picture v-if="item.webp">
                             <source :srcset="item.resizes?.['400']?.webp" type="image/webp" />
@@ -158,7 +148,7 @@ onMounted(() => {
                             width="170"
                             height="280"
                         />
-                    </component>
+                    </div>
                 </SwiperSlide>
                 <div class="swiper-pagination flat-card__pagination"></div>
             </Swiper>
@@ -168,15 +158,13 @@ onMounted(() => {
                 class="flat-card__slider-hover"
                 ref="flatCardSliderHoverRef"
             >
-                <a
+                <div
                     @click="onSlideClick"
-                    :data-fancybox="!isTouchDevice ? fancyboxSelector : null"
                     v-for="(item, index) in flat.media"
                     :key="index"
                     class="flat-card__slider-hover-page"
                     :data-page-number="index"
-                    :href="item.original"
-                ></a>
+                ></div>
             </div>
         </div>
 

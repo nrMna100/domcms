@@ -3,6 +3,7 @@ import { A11y, Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import SlideImage from '@/components/MainScreen/SlideImage.vue';
 import { Fancybox } from '@fancyapps/ui';
+import { computed } from 'vue';
 
 const props = defineProps({
     slides: Array,
@@ -10,10 +11,23 @@ const props = defineProps({
     swiperBreakpoints: Object,
 });
 
-const fancyboxSelector = 'main-screen-image';
+const originalImages = computed(() => {
+    if (!props?.slides) return [];
 
-if (!props.isFullScreen) {
-    Fancybox.bind(`[data-fancybox='${fancyboxSelector}']`);
+    return props?.slides?.map((item: Object) => {
+        return {
+            src: item.original,
+        };
+    });
+});
+
+function onSlideClick(e: Event | null) {
+    if (originalImages.value.length === 0) return;
+
+    Fancybox.show(originalImages.value, {
+        startIndex: e?.currentTarget?.dataset?.pageNumber,
+        autoFocus: false,
+    });
 }
 </script>
 
@@ -36,19 +50,19 @@ if (!props.isFullScreen) {
             }"
             loop
         >
-            <SwiperSlide v-for="item in slides">
+            <SwiperSlide v-for="(item, index) in slides">
                 <template v-if="isFullScreen">
                     <SlideImage :slide="item" />
                 </template>
 
                 <template v-else>
-                    <a
-                        :data-fancybox="fancyboxSelector"
-                        :href="item?.original"
-                        aria-label="Просмотреть изображение в полном размере"
+                    <div
+                        class="main-screen-images__pointer-wrapper"
+                        @click="onSlideClick"
+                        :data-page-number="index"
                     >
                         <SlideImage :slide="item" />
-                    </a>
+                    </div>
                 </template>
             </SwiperSlide>
         </Swiper>
