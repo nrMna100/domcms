@@ -5,7 +5,7 @@ const props = defineProps({
 </script>
 
 <template>
-    <button class="swiper-button-prev main-screen-descr__navigation-button" type="button">
+    <button :class="`swiper-button-${isPrev ? 'prev' : 'next'}`" type="button">
         <svg
             fill="none"
             height="24"

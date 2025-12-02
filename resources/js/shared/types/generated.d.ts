@@ -92,8 +92,7 @@ declare namespace App.Data {
         form_phone_placeholder: string | null;
         form_success_title: string | null;
         form_success_text: string | null;
-        error_404_text: string | null;
-        error_404_link_text: string | null;
+        error_page_link_text: string | null;
         leadgets: string | null;
         yandex_counter: string | null;
         yandex_default_goal: string | null;

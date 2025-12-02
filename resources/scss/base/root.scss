@@ -15,9 +15,7 @@
   --#{variables.$prefix}-red-pink-gradient: linear-gradient(225deg, #f700a1 0%, #f02d13 100%);
 
   /* Scroll */
-  --#{variables.$prefix}-current-scrollbar-width: 0px;
   --#{variables.$prefix}-default-scrollbar-width: 0.6rem;
-  --#{variables.$prefix}-viewport-width-without-scrollbar: calc(100vw - var(--#{variables.$prefix}-current-scrollbar-width));
 
   /* Borders */
   --#{variables.$prefix}-b-8: 8px;

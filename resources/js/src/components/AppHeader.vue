@@ -8,6 +8,7 @@ import Menu from '@/classes/Menu';
 
 const props = defineProps({
     headerData: Object as PropType<HeaderData>,
+    pageData: Object,
     headData: Object as PropType<HeadData>,
     menu: Menu,
 });
@@ -21,6 +22,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
             <div class="header__content">
                 <div class="header__logo-hamburger-wrapper">
                     <button
+                        v-if="pageData"
                         aria-label="Открыть меню"
                         class="header__hamburger hamburger"
                         type="button"
@@ -51,7 +53,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
                     </a>
                 </div>
 
-                <nav v-if="headerData?.menu?.length > 0">
+                <nav v-if="pageData && headerData?.menu?.length > 0">
                     <ul class="anchor-menu header__anchor-menu">
                         <li v-for="item in headerData!.menu">
                             <a :href="`#${item.url}`" class="anchor-menu__item">

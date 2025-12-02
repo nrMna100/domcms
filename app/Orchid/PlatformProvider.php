@@ -40,7 +40,10 @@ class PlatformProvider extends OrchidServiceProvider
                 ->list([
                     Menu::make('Главная')
                         ->permission(['platform.access.admin', 'site.view'])
-                        ->route('site.pages.main')
+                        ->route('site.pages.main'),
+                     Menu::make('Политика конфиденциальности')
+                         ->permission(['platform.access.admin', 'site.view'])
+                         ->route('site.pages.policy')
                 ])
                 ->permission(['platform.access.admin', 'site.view'])
                 ->title('Сайт'),

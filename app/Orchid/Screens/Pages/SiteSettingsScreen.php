@@ -72,9 +72,8 @@ class SiteSettingsScreen extends Screen
         'form_success_title' => 'string_value',
         'form_success_text' => 'string_value',
 
-        // Настройки страницы «404»
-        'error_404_text' => 'text_value',
-        'error_404_link_text' => 'string_value',
+        // Настройки страницы ошибки
+        'error_page_link_text' => 'string_value',
 
         // Цвета
         'colors_common_site_accent' => 'string_value',
@@ -415,13 +414,8 @@ class SiteSettingsScreen extends Screen
                             ->title('Подзаголовок'),
                     ])->title('Успешная отправка')
                 ],
-                'Настройки страницы «404»' => Layout::rows([
-                    Quill::make('error_404_text')
-                        ->height('120px')
-                        ->placeholder("Страница, которую вы ищете, не существует, либо устарела.\nВы можете перейти на главную страницу")
-                        ->title('Текстовое описание')
-                        ->toolbar(['text', 'color', 'list', 'format']),
-                    Input::make('error_404_link_text')
+                'Настройки страницы ошибки' => Layout::rows([
+                    Input::make('error_page_link_text')
                         ->placeholder('Вернуться на главную')
                         ->title('Текст кнопки редиректа на главную страницу')
                 ]),

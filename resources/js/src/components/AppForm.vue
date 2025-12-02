@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, inject } from 'vue';
 import { useFormValidation } from '@/composables/useFormValidation';
 import { useFormSubmission } from '@/composables/useFormSubmission';
 
@@ -15,7 +15,7 @@ const {
     registerValidator,
 } = useFormValidation();
 
-const { submitForm } = useFormSubmission();
+const { submitForm } = useFormSubmission(inject('yandex_default_goal'), inject('yandex_counter'));
 
 const formRef = ref<HTMLFormElement>();
 

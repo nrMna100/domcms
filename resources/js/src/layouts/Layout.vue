@@ -2,48 +2,35 @@
 import AppHeader from '@/components/AppHeader.vue';
 import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
-import { onMounted, PropType, ref, provide } from 'vue';
-import AppMain from '@/components/AppMain.vue';
+import { onMounted, provide } from 'vue';
 import Menu from '@/classes/Menu';
 import { menuManager } from '@/classes/MenuManager';
-import AppSidebar from '@/components/AppSidebar.vue';
-import AppAnchorsMenu from '@/components/AppAnchorsMenu.vue';
-import AppModal from '@/components/AppModal.vue';
-
 import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
-import MainScreen from '@/components/MainScreen/MainScreen.vue';
-import { getModalData } from '@/utils/helpers';
+
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
 import ColorsData = App.Data.ColorsData;
 import SettingsData = App.Data.SettingsData;
-import AppRangeSlider from '@/components/AppRangeSlider.vue';
-import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
-import AppSwitch from '@/components/AppSwitch.vue';
-import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
-import AppThanksModal from '@/components/AppThanksModal.vue';
-import AppCatalog from '@/components/AppCatalog.vue';
 
-const props = defineProps({
-    headData: Object as PropType<HeadData>,
-    seoData: Object as PropType<SeoData>,
-    headerData: Object as PropType<HeaderData>,
-    footerData: Object as PropType<FooterData>,
-    colorsData: Object as PropType<ColorsData>,
-    settingsData: Object as PropType<SettingsData>,
-    pageData: Object,
-});
+const props = defineProps<{
+    headData?: HeadData;
+    seoData?: SeoData;
+    headerData?: HeaderData;
+    footerData?: FooterData;
+    colorsData?: ColorsData;
+    settingsData?: SettingsData;
+    pageData?: Object;
+    mainClass?: string;
+    anchorsMenu?: Menu;
+    footerTheme?: string;
+}>();
 
 const canonical = window.location.origin;
 const origin = canonical + window.location.pathname;
 const title = props.headData?.title ?? 'Главная';
-
-const anchorsMenu = new Menu('anchorsMenu');
-const modalMenu = new Menu('modalMenu');
-const thanksModalMenu = new Menu('thanksModalMenu');
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
@@ -86,19 +73,6 @@ const setCssVariables = () => {
     });
 };
 
-let modalData = ref(getModalData());
-
-function handleModalOpening(newModalData: Object) {
-    modalData.value = newModalData;
-}
-
-/*----*/
-const minPrice = ref(0);
-const maxPrice = ref(100000);
-
-const selectedRooms = ref([]);
-const isEnabled = ref(false);
-
 onMounted(() => {
     initializeLeadgets(props.settingsData?.leadgets);
     setCssVariables();
@@ -135,56 +109,17 @@ onMounted(() => {
         :inert="menuManager.isAnyMenuOpen"
         :menu="anchorsMenu"
     />
-    <AppMain :inert="menuManager.isAnyMenuOpen">
-        <AppRangeSlider
-            label="Price Range"
-            name="price"
-            v-model:min-value="minPrice"
-            v-model:max-value="maxPrice"
-            :format="{
-                thousand: ' ',
-                decimals: 0,
-            }"
-        />
 
-        <AppNumberOfRooms
-            label="Number of Rooms"
-            :rooms="[0, 1, 2, 3, 4]"
-            v-model="selectedRooms"
-        />
-
-        <AppSwitch v-model="isEnabled" name="toggle-feature" label="Enable Feature" />
-
-        <MainScreen :data="pageData?.slider" :menu="modalMenu" @open-modal="handleModalOpening" />
-
-        <AppCatalog />
-
-        <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
-    </AppMain>
+    <main :class="mainClass" class="main-content">
+        <slot></slot>
+    </main>
 
     <AppFooter
-        theme="custom"
+        :theme="footerTheme"
         :footerData="footerData"
         :headData="headerData"
         :inert="menuManager.isAnyMenuOpen"
     />
+
     <AppCookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
-
-    <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
-        <AppAnchorsMenu :headerData="headerData" />
-    </AppSidebar>
-
-    <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
-        <AppModal
-            :menu="modalMenu"
-            :settingsData="settingsData"
-            :modalData="modalData"
-            :thanksModalMenu="thanksModalMenu"
-            :colorsData="colorsData"
-        />
-    </AppSidebar>
-
-    <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
-        <AppThanksModal :settingsData="settingsData" />
-    </AppSidebar>
 </template>

@@ -1,0 +1,237 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+$z-flat-card: content, tag-tiles;
+
+.flat-card {
+    --tag-tiles-gap: 0.5rem;
+    --characteristic-offset: 1rem;
+
+    position: relative;
+    display: flex;
+    flex-flow: column nowrap;
+    padding: functions.spacing-step(4);
+    background-color: var(--#{variables.$prefix}-white, #fff);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+    & > *:not(.flat-card__tag-tiles) {
+        z-index:1;
+    }
+
+    &__tag-tiles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        padding: functions.spacing-step(2);
+    }
+
+    &__tag-tiles-list {
+        list-style: none;
+        padding-left: 0;
+        display: flex;
+        flex-wrap: wrap;
+        margin: calc(var(--tag-tiles-gap, 0.5rem) * -1) 0 0 calc(var(--tag-tiles-gap, 0.5rem) * -1);
+    }
+
+    &__tag-tiles-el {
+        padding: functions.spacing-step(1) functions.spacing-step(2);
+        margin: var(--tag-tiles-gap, 0.5rem) 0 0 var(--tag-tiles-gap, 0.5rem);
+        border-radius: functions.spacing-step(3);
+
+        @include mixins.text-style($size: 1.2rem, $color: false);
+
+        &:not(.flat-card__tag-tiles-el--theme--accent) {
+            color: var(--text-color);
+            background-color: var(--background-color);
+        }
+
+        &--theme {
+            &--accent {
+                color: var(--#{variables.$prefix}-white, #fff);
+                background-color: var(--accent-color);
+            }
+        }
+    }
+
+    &__images {
+        display: grid;
+        padding-bottom: functions.spacing-step(2);
+
+        & .swiper-wrapper {
+            min-width: 0;
+        }
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 17 / 20;
+
+        &:is(img) {
+            object-fit: contain;
+        }
+
+        @include mixins.property-plan-svg-path;
+    }
+
+    &__pagination {
+        --swiper-pagination-bullet-horizontal-gap: 2px;
+        --swiper-pagination-bullet-inactive-opacity: 1;
+        --swiper-pagination-color: var(--accent-color);
+        --swiper-pagination-bullet-inactive-color: var(--#{variables.$prefix}-dark-grey, #787878);
+
+        position: absolute;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+
+        & .swiper-pagination-bullet {
+            width: functions.spacing-step(8);
+            height: 0.2rem;
+            border-radius: 0;
+            transition: 0.2s background;
+        }
+    }
+
+    &__slider {
+        position: relative;
+    }
+
+    &__slider-hover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    &__slider-hover-page {
+        flex-grow: 1;
+    }
+
+    &__link {
+        text-decoration: none;
+        outline: none;
+        max-height: 39rem;
+        height: 100%;
+        overflow: hidden;
+        display: block;
+    }
+
+    &__content-part-wrapper {
+        margin-top: functions.spacing-step(8);
+        margin-bottom: functions.spacing-step(3);
+    }
+
+    &__name {
+        @include mixins.text-style($size: 2rem, $weight: 600);
+
+        @include mixins.breakpoint('phones') {
+            @include mixins.text-scale(1.8rem);
+        }
+    }
+
+    &__characteristics {
+        @include mixins.reset-list($margin-top: false);
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--characteristic-offset, 1rem);
+        align-items: flex-end;
+        margin-top: functions.spacing-step(2);
+
+        & > * + * {
+            &::before {
+                @include mixins.pseudo-element(block, relative);
+                @include mixins.square-size(0.6rem);
+
+                align-self: center;
+                background-color: var(--accent-color);
+                border-radius: 50%;
+            }
+        }
+    }
+
+    &__characteristic {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: var(--characteristic-offset, 1rem);
+    }
+
+    &__characteristic-value {
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+    }
+
+    &:not(:has(.flat-card__discount)) {
+        & .flat-card__price {
+            display: block;
+            margin-top: auto;
+        }
+    }
+
+    &__price-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(3);
+        align-items: center;
+        margin-top: auto;
+    }
+
+    &__price {
+        @include mixins.text-style($size: 2rem, $weight: 600, $color: var(--accent-color));
+
+        @include mixins.breakpoint('phones') {
+            @include mixins.text-scale(1.8rem);
+        }
+    }
+
+    &__old-price {
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+    }
+
+    &__discount {
+        padding: functions.spacing-step(1) functions.spacing-step(2);
+        background-color: var(--accent-color);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+        @include mixins.text-style($size: 1.2rem, $weight: var(--#{variables.$prefix}-white, #fff));
+    }
+
+    &__tags-wrapper {
+        margin-top: functions.spacing-step(3);
+    }
+
+    &__tags {
+        list-style: none;
+        padding-left: 0;
+
+        display: flex;
+        flex-wrap: wrap;
+        margin: calc(var(--tag-tiles-gap, 0.5rem) * -1) 0 0 calc(var(--tag-tiles-gap, 0.5rem) * -1);
+
+        & > .flat-card__tag {
+            margin: var(--tag-tiles-gap, 0.5rem) 0 0 var(--tag-tiles-gap, 0.5rem);
+        }
+    }
+
+    &__tag {
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+
+        width: fit-content;
+        padding: functions.spacing-step(1) functions.spacing-step(2);
+        white-space: nowrap;
+        background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+    }
+
+    &__open-modal-btn {
+        width: 100%;
+        margin-top: functions.spacing-step(4);
+    }
+}

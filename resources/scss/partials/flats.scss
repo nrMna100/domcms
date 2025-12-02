@@ -29,7 +29,7 @@
         }
     }
 
-    &__no-flats-title-on-init {
+    &__error-text {
         @include mixins.text-style(2.4rem);
 
         text-align: center;

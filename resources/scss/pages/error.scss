@@ -1,0 +1,33 @@
+@use "../abstracts/mixins";
+@use "../abstracts/functions";
+@use "../abstracts/variables";
+
+.page-error {
+    & ~ .main-footer {
+        @include mixins.section-spacing;
+    }
+
+    &__wrapper {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: functions.spacing-step(4);
+        align-items: center;
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    &__code {
+        color: var(--common-site-accent);
+        @include mixins.text-style(12.8rem, 14rem, 600, var(--common-site-accent));
+
+        @include mixins.breakpoint("tablets") {
+            @include mixins.text-scale(9.6rem, 12rem);
+        }
+    }
+
+    &__descr {
+        @include mixins.text-style(1.6rem);
+
+        text-align: center;
+    }
+}

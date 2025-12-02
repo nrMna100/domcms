@@ -1,0 +1,66 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.reset-filter-btn {
+    @include mixins.reset-btn();
+
+    display: flex;
+    flex-wrap: nowrap;
+    gap: functions.spacing-step(2);
+    align-items: center;
+
+    &__label {
+        transition: 0.2s color;
+    }
+
+    @include mixins.interactive-states {
+        & .reset-filter-btn__label {
+            //color: var(--accent-filter-color);
+        }
+    }
+
+    &__label {
+        &--size {
+            &--small {
+                @include mixins.text-style($size: 1.2rem, $color: false);
+            }
+
+            &--default {
+                @include mixins.text-style($size: 1.6rem, $color: false);
+            }
+        }
+
+        &--color {
+            &--grey {
+                color: var(--#{variables.$prefix}-dark-grey, #787878);
+            }
+
+            &--black {
+                color: var(--#{variables.$prefix}-black, #151515);
+            }
+        }
+    }
+
+    &__icon {
+        @include mixins.square-size(2.4rem);
+
+        & path {
+            fill: var(--accent-filter-color);
+        }
+    }
+
+    &[disabled] {
+        & .reset-filter-btn {
+            &__label {
+                color: var(--#{variables.$prefix}-silver, #c6c6c6);
+            }
+
+            &__icon {
+                & path {
+                    fill: var(--#{variables.$prefix}-silver, #c6c6c6);
+                }
+            }
+        }
+    }
+}

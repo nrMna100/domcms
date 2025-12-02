@@ -14,6 +14,7 @@ createInertiaApp({
         return pages[`./pages/${name}.vue`];
     },
     setup({ el, App, props, plugin }) {
+        el.removeAttribute('data-page');
         const app = createApp({ render: () => h(App, props) });
 
         app.use(plugin);

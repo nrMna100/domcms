@@ -1,0 +1,19 @@
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+@import '@node/tippy.js/dist/tippy.css';
+
+.tippy-box[data-theme~='white-border'] {
+    background: var(--#{variables.$prefix}-white, #fff);
+    border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+    box-shadow: 0 0.4rem 0.5rem 0 rgb(175 175 175 / 25%);
+
+    & .tippy-content {
+        padding: functions.spacing-step(3);
+
+        & > * + * {
+            margin-top: functions.spacing-step(1);
+        }
+    }
+}

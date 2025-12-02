@@ -1,0 +1,81 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.desktop-flats-filter {
+    &__wrapper {
+        display: flex;
+        flex-flow: column nowrap;
+        gap: functions.spacing-step(6);
+    }
+
+    &__inputs {
+        display: grid;
+        gap: functions.spacing-step(6);
+
+        &:has(select) {
+            grid-template-columns: min-content min-content auto auto;
+
+            @include mixins.breakpoint('large-desktops') {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        &:not(:has(select)) {
+            grid-template-columns: min-content auto auto;
+
+            @include mixins.breakpoint('large-desktops') {
+                & > *:first-child {
+                    grid-column: 2 span;
+                }
+
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    }
+
+    &__footer-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(4);
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__found-flats {
+        @include mixins.text-style(1.6rem);
+    }
+
+    &__amount-found-flats {
+        //color: var(--accent-filter-color);
+    }
+}
+
+.desktop-flats-filter-placeholders-loading {
+    display: grid;
+    grid-template-rows: 9rem 2.5rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: functions.spacing-step(6);
+
+    @include mixins.breakpoint('desktops') {
+        display: none;
+    }
+
+    @include mixins.breakpoint('large-desktops') {
+        grid-template-rows: 9rem 9rem 2.5rem;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    &__el:nth-child(5),
+    &__el:nth-child(6) {
+        width: 50%;
+    }
+
+    &__el:nth-child(6) {
+        justify-self: end;
+
+        @include mixins.breakpoint('large-desktops', min) {
+            grid-column: 4 / 1 span;
+        }
+    }
+}

@@ -1,10 +1,7 @@
 import { ref } from 'vue';
 import { inject } from 'vue';
 
-const yandexDefaultGoal = inject('yandex_default_goal');
-const yandexCounter = inject('yandex_counter');
-
-export function useFormSubmission() {
+export function useFormSubmission(yandexDefaultGoal?: string, yandexCounter?: string) {
     const isSubmitting = ref(false);
 
     const submitForm = async (formData: object, onSuccess: () => void): Promise<void> => {

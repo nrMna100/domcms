@@ -33,6 +33,11 @@ Route::screen('/pages/main', App\Orchid\Screens\Pages\MainScreen::class)
     ->breadcrumbs(fn (Trail $trail) => $trail
         ->push('Главная', route('site.pages.main')));
 
+Route::screen('/pages/policy', App\Orchid\Screens\Pages\PolicyScreen::class)
+    ->name('site.pages.policy')
+    ->breadcrumbs(fn (Trail $trail) => $trail
+        ->push('Политика конфиденциальности', route('site.pages.policy')));
+
 // Site -> Pages -> Main -> Blocks
 $mainPages = [
     [

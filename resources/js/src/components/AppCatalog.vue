@@ -2,8 +2,34 @@
 import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
 import FlatsFilter from '@/classes/FlatsFilter';
-import { watch, ref, computed } from 'vue';
+import { watch, ref, computed, type Ref, onMounted } from 'vue';
+import { useGetDataForRendering, useGetFlatsInResidentialComplex } from '@/composables/useCatalog';
+import { executeWithMinimumDelay } from '@/utils/helpers';
+import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
+import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
+import { Fancybox } from '@fancyapps/ui';
 const { width } = useWindowSize();
+interface Props {
+    limit?: number;
+    type?: string;
+    sort?: string;
+    residentialComplexId?: string;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    limit: 9,
+    type: 'apartment',
+    sort: 'room_count',
+    residentialComplexId: '9fe42bdb-79a6-4813-9d69-6a1a2bff4d7b',
+    // residentialComplexId: '9dfb5a79-bcf3-4cc0-a99c-3080fcd2b876',
+});
+
+let allFlatsInResidentialComplexResponse = ref<object | null>(null);
+let isLoading = ref<boolean>(true);
+let noFlatsInResidentialComplex = ref<boolean | null>(null);
+let allBuildings = ref<object | null>(null);
+let initFailed = ref<boolean | null>(null);
+let loadingMore = ref<boolean | null>(null);
 
 const getFlatsCardToDisplay = () => {
     if (width.value > 1376) return 9;
@@ -15,20 +41,46 @@ const flatsCardToDisplay = getFlatsCardToDisplay();
 
 const flatsFilter = new FlatsFilter();
 
-// watch(
-//     flatsFilter.allFlatsInResidentialComplexResponse,
-//     (newValue) => {
-//         noFlatsInResidentalComplex = newValue?.apartments?.items.length === 0;
-//     },
-//     { deep: true }
-// );
+async function init() {
+    try {
+        allFlatsInResidentialComplexResponse.value = await useGetFlatsInResidentialComplex(
+            {
+                limit: props.limit,
+                type: props.type,
+                sort: props.sort,
+            },
+            props.residentialComplexId
+        );
 
-const catalogDataIsDisplayed = computed(() => {
-    return (
-        (flatsFilter.allFlatsInResidentialComplexResponse.value &&
-            !flatsFilter.noFlatsInResidentialComplex) ||
-        flatsFilter.isLoading.value
-    );
+        isLoading.value = false;
+
+        if (!allFlatsInResidentialComplexResponse?.value) {
+            initFailed.value = true;
+            return;
+        }
+
+        noFlatsInResidentialComplex.value =
+            allFlatsInResidentialComplexResponse?.value?.apartments?.items?.length === 0;
+
+        if (noFlatsInResidentialComplex.value) {
+            initFailed.value = true;
+            return;
+        }
+
+        allBuildings = allFlatsInResidentialComplexResponse?.value?.apartments?.filters?.buildings;
+    } catch (error) {
+        initFailed.value = true;
+        console.error('An error occurred during initialization:', error);
+    }
+}
+
+onMounted(() => {
+    // Fancybox.show([
+    //     {
+    //         src: 'https://domcms.leadgets.ru/storage/apartments/9ff40662-df61-4881-8ed4-a67b6d4d270e/original/et-17.jpg',
+    //     },
+    // ]);
+    init();
 });
 </script>
 
@@ -38,15 +90,12 @@ const catalogDataIsDisplayed = computed(() => {
             <h2 class="section__title section__title--color--black">Выбрать квартиры</h2>
 
             <div class="section__content js-flats-content">
-                <template v-if="catalogDataIsDisplayed">
+                <template v-if="!initFailed">
                     <div class="desktop-flats-filter flats__desktop-flats-filter">
                         <div
                             class="js-block-to-insert-filter js-ajax-content-placeholder js-ajax-content-placeholder--background--dark"
                         >
-                            <div
-                                v-if="flatsFilter.isLoading.value"
-                                class="desktop-flats-filter-placeholders-loading"
-                            >
+                            <div v-if="isLoading" class="desktop-flats-filter-placeholders-loading">
                                 <div
                                     v-for="i in 6"
                                     class="desktop-flats-filter-placeholders-loading__el placeholder-loading"
@@ -54,6 +103,8 @@ const catalogDataIsDisplayed = computed(() => {
                                     <div class="placeholder-loading__el"></div>
                                 </div>
                             </div>
+
+                            <AppDesktopFlatsFilterData v-else />
                         </div>
                     </div>
 
@@ -78,18 +129,37 @@ const catalogDataIsDisplayed = computed(() => {
                         <div
                             class="js-ajax-content-placeholder js-ajax-content-placeholder--background--dark"
                         >
-                            <div v-if="flatsFilter.isLoading.value" class="flats-catalog__list">
+                            <div class="flats-catalog__list">
                                 <div
+                                    v-if="isLoading"
                                     v-for="i in flatsCardToDisplay"
                                     class="flats-catalog__placeholder-loading-el placeholder-loading"
                                 >
                                     <div class="placeholder-loading__el"></div>
                                 </div>
+
+                                <template
+                                    v-else
+                                    v-for="flat in allFlatsInResidentialComplexResponse?.apartments
+                                        ?.items"
+                                    :key="flat.id"
+                                >
+                                    <AppFlatCard
+                                        :flat="flat"
+                                        :config="
+                                            allFlatsInResidentialComplexResponse?.apartments?.config
+                                        "
+                                        :buildings="
+                                            allFlatsInResidentialComplexResponse?.apartments
+                                                ?.filters?.buildings
+                                        "
+                                    />
+                                </template>
                             </div>
 
                             <AppButton
+                                v-if="loadingMore"
                                 class="flats-catalog__show-more-btn"
-                                :withBorder="true"
                                 :button-data="{
                                     type: 'submit',
                                     hasPreloader: true,

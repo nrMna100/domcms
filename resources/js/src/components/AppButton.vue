@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<Props>(), {
         isLoading: false,
     }),
     linkData: () => ({
-        href: '#',
+        href: '/',
         target: '_self',
     }),
 });
