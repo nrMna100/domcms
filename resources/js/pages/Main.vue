@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
+import { PropType, provide, ref } from 'vue';
 import { menuManager } from '@/classes/MenuManager';
 import { getModalData } from '@/utils/helpers';
 
@@ -21,6 +21,7 @@ import AppMain from '@/components/AppMain.vue';
 import AppThanksModal from '@/components/AppThanksModal.vue';
 
 import Menu from '@/classes/Menu';
+import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -35,12 +36,16 @@ const props = defineProps({
 const anchorsMenu = new Menu('anchorsMenu');
 const modalMenu = new Menu('modalMenu');
 const thanksModalMenu = new Menu('thanksModalMenu');
+const filterMenu = new Menu('filterMenu');
 
 let modalData = ref(getModalData());
 
 function handleModalOpening(newModalData: Object) {
     modalData.value = newModalData;
 }
+
+provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
+provide('yandex_counter', props.settingsData?.yandex_counter);
 </script>
 
 <template>
@@ -63,27 +68,31 @@ function handleModalOpening(newModalData: Object) {
                 @open-modal="handleModalOpening"
             />
 
-            <AppCatalog />
+            <AppCatalog :filterMenu="filterMenu" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>
-
-        <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
-            <AppAnchorsMenu :headerData="headerData" />
-        </AppSidebar>
-
-        <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
-            <AppModal
-                :menu="modalMenu"
-                :settingsData="settingsData"
-                :modalData="modalData"
-                :thanksModalMenu="thanksModalMenu"
-                :colorsData="colorsData"
-            />
-        </AppSidebar>
-
-        <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
-            <AppThanksModal :settingsData="settingsData" />
-        </AppSidebar>
     </Layout>
+
+    <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
+        <AppAnchorsMenu :headerData="headerData" />
+    </AppSidebar>
+
+    <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
+        <AppModal
+            :menu="modalMenu"
+            :settingsData="settingsData"
+            :modalData="modalData"
+            :thanksModalMenu="thanksModalMenu"
+            :colorsData="colorsData"
+        />
+    </AppSidebar>
+
+    <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
+        <AppThanksModal :settingsData="settingsData" />
+    </AppSidebar>
+
+    <AppSidebar :menu="filterMenu" isFullSize :hasCloseButton="false">
+        <AppCatalogMobileMenu :menu="filterMenu" />
+    </AppSidebar>
 </template>

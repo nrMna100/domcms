@@ -1,0 +1,80 @@
+@use '../abstracts/mixins';
+@use '../abstracts/variables';
+@use '../abstracts/functions';
+
+.full-size-flats-filter-menu {
+    height: 100%;
+
+    &__wrapper,
+    &__content {
+        display: flex;
+        flex-flow: column nowrap;
+        height: 100%;
+    }
+
+    &__wrapper {
+        padding-top: functions.spacing-step(5);
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(4);
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__title {
+        @include mixins.text-style($size: 1.8rem, $weight: 600);
+    }
+
+    &__content {
+        margin-top: functions.spacing-step(8);
+    }
+
+    &__placeholders-loading {
+        display: grid;
+        grid-auto-rows: 9rem;
+        gap: functions.spacing-step(3);
+    }
+
+    &__inputs {
+        & > * + * {
+            margin-top: functions.spacing-step(3);
+        }
+    }
+
+    &__switch {
+        margin-top: functions.spacing-step(6);
+    }
+
+    &__button-wrapper {
+        padding-bottom: functions.spacing-step(5);
+        margin-top: auto;
+    }
+
+    &__show-filtered-flats-btn {
+        width: 100%;
+    }
+}
+
+.close-full-size-flats-filter-menu-btn {
+    @include mixins.reset-btn;
+
+    display: flex;
+    flex-wrap: nowrap;
+    gap: functions.spacing-step(2);
+    align-items: center;
+
+    &__icon {
+        @include mixins.square-size(2.4rem);
+
+        & path {
+            stroke: var(--accent-filter-color);
+        }
+    }
+
+    &__label {
+        @include mixins.text-style($size: 1.2rem, $color: var(--accent-filter-color));
+    }
+}

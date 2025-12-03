@@ -32,9 +32,6 @@ const canonical = window.location.origin;
 const origin = canonical + window.location.pathname;
 const title = props.headData?.title ?? 'Главная';
 
-provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
-provide('yandex_counter', props.settingsData?.yandex_counter);
-
 const setCssVariables = () => {
     const vars = {
         '--common-site-accent': props?.colorsData?.common_site_accent,

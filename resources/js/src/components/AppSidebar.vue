@@ -5,12 +5,14 @@ const {
     closeButtonSize = 'default',
     closeButtonTheme = 'light',
     isFullSize = false,
+    hasCloseButton = true,
 } = defineProps<{
     closeButtonSize?: 'default' | 'small';
     closeButtonTheme?: 'light' | 'dark';
     menu: Menu;
     contentClass?: string;
     isFullSize?: boolean;
+    hasCloseButton?: boolean;
 }>();
 </script>
 
@@ -23,6 +25,7 @@ const {
         <div class="sidebar__background" @click="menu.close()"></div>
         <div class="sidebar__content">
             <button
+                v-if="hasCloseButton"
                 class="close-sidebar-btn sidebar__close-btn"
                 :class="[
                     `close-sidebar-btn--size--${closeButtonSize}`,
@@ -48,9 +51,15 @@ const {
                 </svg>
             </button>
 
-            <div :class="contentClass">
+            <template v-if="contentClass">
+                <div :class="contentClass">
+                    <slot />
+                </div>
+            </template>
+
+            <template v-else>
                 <slot />
-            </div>
+            </template>
         </div>
     </div>
 </template>

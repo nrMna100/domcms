@@ -8,12 +8,14 @@ import { executeWithMinimumDelay } from '@/utils/helpers';
 import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
 import { Fancybox } from '@fancyapps/ui';
+import Menu from '@/classes/Menu';
 const { width } = useWindowSize();
 interface Props {
     limit?: number;
     type?: string;
     sort?: string;
     residentialComplexId?: string;
+    filterMenu?: Menu;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -145,8 +147,8 @@ watch(
         fetchCatalogData(newFilters, {
             limit: props.limit,
             type: props.type,
-            sort: props.sort,
             id: props.residentialComplexId,
+            sort: props.sort,
         });
     },
     { deep: true }
@@ -179,15 +181,19 @@ onMounted(() => {
                             </div>
 
                             <AppDesktopFlatsFilterData
+                                v-else
                                 v-model="filterDataForUpdate"
                                 :defaultFilter="defaultFilter"
                                 :pagination="pagination"
-                                v-else
                             />
                         </div>
                     </div>
 
-                    <AppButton class="flats__open-filter-menu-btn" label="Фильтр">
+                    <AppButton
+                        class="flats__open-filter-menu-btn"
+                        label="Фильтр"
+                        @click="filterMenu?.open()"
+                    >
                         <template v-slot:icon>
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"

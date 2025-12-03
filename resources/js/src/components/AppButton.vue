@@ -31,6 +31,7 @@ interface Props {
         target?: string;
     };
     modalData?: Object;
+    labelPostfix?: string | number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -119,6 +120,10 @@ function handleClick() {
 
         <span class="btn__label">
             {{ label }}
+
+            <span v-if="labelPostfix">
+                {{ labelPostfix }}
+            </span>
         </span>
 
         <span v-if="buttonProps?.hasPreloader" class="btn__preloader">
