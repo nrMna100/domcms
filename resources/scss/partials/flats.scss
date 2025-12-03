@@ -44,7 +44,7 @@
     &__list {
         margin-top: functions.spacing-step(8);
 
-        &:not(:has(.flats-catalog__no-flats-title-after-update)) {
+        &:not(:has(.flats-catalog-error-text)) {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: functions.spacing-step(5);
@@ -63,19 +63,19 @@
         height: 65rem;
     }
 
-    &__no-flats-title-after-update {
-        @include mixins.text-style(2rem);
-
-        text-align: center;
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.6rem);
-        }
-    }
-
     &__show-more-btn {
         left: 50%;
         margin-top: functions.spacing-step(6);
         translate: -50%;
+    }
+}
+
+.flats-catalog-error-text {
+    @include mixins.text-style(2rem);
+
+    text-align: center;
+
+    @include mixins.breakpoint('phones') {
+        @include mixins.text-scale(1.6rem);
     }
 }

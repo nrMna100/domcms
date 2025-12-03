@@ -26,7 +26,7 @@
         padding: functions.spacing-step(3) functions.spacing-step(4);
 
         @include mixins.breakpoint('large-desktops', min) {
-            width: 18rem;
+            width: 15rem;
         }
 
         &:last-child {

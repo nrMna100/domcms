@@ -17,7 +17,6 @@ const props = withDefaults(defineProps<Props>(), {
         class="reset-filter-btn js-reset-filter-btn"
         :class="`reset-filter-btn__label--size--${size} reset-filter-btn__label--color--${color}`"
         type="button"
-        disabled
     >
         <span class="reset-filter-btn__label">
             {{ label }}

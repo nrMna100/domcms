@@ -11,6 +11,7 @@ interface Props {
     options: string[];
     label?: string | null;
     niceSelectData?: object | null;
+    modelValue?: number[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -19,9 +20,13 @@ const props = withDefaults(defineProps<Props>(), {
     placeholder: null,
     label: null,
     niceSelectData: null,
+    options: () => [],
+    modelValue: () => [],
 });
 
-const selectRef = ref<HTMLInputElement>();
+const emit = defineEmits(['update:modelValue']);
+
+const selectRef = ref<HTMLSelectElement>();
 
 const hasOptions = computed(() => {
     return props.options.length > 0;
@@ -34,6 +39,19 @@ const isDisabled = computed(() => {
 const ariaLabel = computed(() => {
     return props.label || props.placeholder || '';
 });
+
+const getSelectedValues = (select: HTMLSelectElement) => {
+    if (props.multiple) {
+        return Array.from(select.selectedOptions).map((option) => option.value);
+    }
+    return select.value;
+};
+
+const handleChange = (event: Event) => {
+    const target = event.target as HTMLSelectElement;
+    const selectedValues = getSelectedValues(target);
+    emit('update:modelValue', selectedValues);
+};
 
 onMounted(() => {
     new NiceSelect(selectRef.value, props.niceSelectData);
@@ -53,6 +71,7 @@ onMounted(() => {
             :multiple="multiple"
             :disabled="isDisabled"
             :data-placeholder="placeholder"
+            @change="handleChange"
         >
             <option
                 v-for="(option, index) in options"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
-import FlatsFilter from '@/classes/FlatsFilter';
+// import FlatsFilter from '@/classes/FlatsFilter';
 import { watch, ref, computed, type Ref, onMounted } from 'vue';
 import { useGetDataForRendering, useGetFlatsInResidentialComplex } from '@/composables/useCatalog';
 import { executeWithMinimumDelay } from '@/utils/helpers';
@@ -20,8 +20,8 @@ const props = withDefaults(defineProps<Props>(), {
     limit: 9,
     type: 'apartment',
     sort: 'room_count',
-    residentialComplexId: '9fe42bdb-79a6-4813-9d69-6a1a2bff4d7b',
-    // residentialComplexId: '9dfb5a79-bcf3-4cc0-a99c-3080fcd2b876',
+    // residentialComplexId: '9fe42bdb-79a6-4813-9d69-6a1a2bff4d7b', // стройиндустрия
+    residentialComplexId: '9dfb5a79-bcf3-4cc0-a99c-3080fcd2b876', // Domcms
 });
 
 let allFlatsInResidentialComplexResponse = ref<object | null>(null);
@@ -29,7 +29,14 @@ let isLoading = ref<boolean>(true);
 let noFlatsInResidentialComplex = ref<boolean | null>(null);
 let allBuildings = ref<object | null>(null);
 let initFailed = ref<boolean | null>(null);
-let loadingMore = ref<boolean | null>(null);
+let showLoader = ref<boolean | null>(null);
+let allFlatsAreLoaded = ref<boolean | null>(null);
+let flats = ref([]);
+
+let defaultFilter = ref({});
+let filterDataForUpdate = ref({});
+
+let pagination = ref({});
 
 const getFlatsCardToDisplay = () => {
     if (width.value > 1376) return 9;
@@ -38,8 +45,6 @@ const getFlatsCardToDisplay = () => {
 };
 
 const flatsCardToDisplay = getFlatsCardToDisplay();
-
-const flatsFilter = new FlatsFilter();
 
 async function init() {
     try {
@@ -59,6 +64,14 @@ async function init() {
             return;
         }
 
+        defaultFilter.value = JSON.parse(
+            JSON.stringify(allFlatsInResidentialComplexResponse?.value?.apartments?.filters)
+        );
+
+        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
+
+        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
+
         noFlatsInResidentialComplex.value =
             allFlatsInResidentialComplexResponse?.value?.apartments?.items?.length === 0;
 
@@ -74,12 +87,72 @@ async function init() {
     }
 }
 
+const fetchCatalogData = async (filterDataForUpdate, params) => {
+    showLoader.value = true;
+
+    try {
+        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
+            filterDataForUpdate,
+            params
+        );
+
+        showLoader.value = false;
+
+        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
+
+        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
+
+        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
+    } catch (error) {
+        showLoader.value = false;
+        console.error('Failed to fetch:', error);
+    }
+};
+
+async function showMore(filterDataForUpdate) {
+    const params = {
+        limit: props.limit,
+        type: props.type,
+        sort: props.sort,
+        id: props.residentialComplexId,
+        page: pagination.value.current + 1,
+    };
+
+    showLoader.value = true;
+
+    try {
+        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
+            filterDataForUpdate,
+            params
+        );
+
+        showLoader.value = false;
+
+        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
+
+        flats.value.push(...allFlatsInResidentialComplexResponse?.value?.apartments?.items);
+
+        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
+    } catch (error) {
+        showLoader.value = false;
+        console.error('Failed to fetch:', error);
+    }
+}
+
+watch(
+    filterDataForUpdate,
+    (newFilters) => {
+        fetchCatalogData(newFilters, {
+            limit: props.limit,
+            type: props.type,
+            sort: props.sort,
+            id: props.residentialComplexId,
+        });
+    },
+    { deep: true }
+);
+
 onMounted(() => {
-    // Fancybox.show([
-    //     {
-    //         src: 'https://domcms.leadgets.ru/storage/apartments/9ff40662-df61-4881-8ed4-a67b6d4d270e/original/et-17.jpg',
-    //     },
-    // ]);
     init();
 });
 </script>
@@ -89,11 +162,12 @@ onMounted(() => {
         <div class="container">
             <h2 class="section__title section__title--color--black">Выбрать квартиры</h2>
 
-            <div class="section__content js-flats-content">
+            <div class="section__content">
                 <template v-if="!initFailed">
                     <div class="desktop-flats-filter flats__desktop-flats-filter">
                         <div
-                            class="js-block-to-insert-filter js-ajax-content-placeholder js-ajax-content-placeholder--background--dark"
+                            class="js-ajax-content-placeholder js-ajax-content-placeholder--background--dark"
+                            :class="{ 'js-active-ajax-content-placeholder': showLoader }"
                         >
                             <div v-if="isLoading" class="desktop-flats-filter-placeholders-loading">
                                 <div
@@ -104,7 +178,12 @@ onMounted(() => {
                                 </div>
                             </div>
 
-                            <AppDesktopFlatsFilterData v-else />
+                            <AppDesktopFlatsFilterData
+                                v-model="filterDataForUpdate"
+                                :defaultFilter="defaultFilter"
+                                :pagination="pagination"
+                                v-else
+                            />
                         </div>
                     </div>
 
@@ -128,6 +207,7 @@ onMounted(() => {
                     <div class="flats-catalog flats__catalog">
                         <div
                             class="js-ajax-content-placeholder js-ajax-content-placeholder--background--dark"
+                            :class="{ 'js-active-ajax-content-placeholder': showLoader }"
                         >
                             <div class="flats-catalog__list">
                                 <div
@@ -138,12 +218,12 @@ onMounted(() => {
                                     <div class="placeholder-loading__el"></div>
                                 </div>
 
-                                <template
-                                    v-else
-                                    v-for="flat in allFlatsInResidentialComplexResponse?.apartments
-                                        ?.items"
-                                    :key="flat.id"
-                                >
+                                <p v-else-if="flats.length === 0" class="flats-catalog-error-text">
+                                    По вашему запросу найдено 0 планировок. Измените настройки
+                                    фильтра или сбросьте его.
+                                </p>
+
+                                <template v-else v-for="flat in flats" :key="flat.id">
                                     <AppFlatCard
                                         :flat="flat"
                                         :config="
@@ -158,8 +238,10 @@ onMounted(() => {
                             </div>
 
                             <AppButton
-                                v-if="loadingMore"
+                                v-if="!allFlatsAreLoaded"
+                                :disabled="showLoader"
                                 class="flats-catalog__show-more-btn"
+                                @click="showMore"
                                 :button-data="{
                                     type: 'submit',
                                     hasPreloader: true,
@@ -170,7 +252,7 @@ onMounted(() => {
                     </div>
                 </template>
 
-                <p v-else class="flats__error-text">Что-то пошло не так</p>
+                <p v-else class="flats-catalog-error-text">Что-то пошло не так</p>
             </div>
         </div>
     </div>

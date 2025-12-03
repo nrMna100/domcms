@@ -62,6 +62,7 @@ export function useRangeSlider(params: RangeSliderParams) {
         });
 
         noUiSliderObj.value.on('update', handleSliderUpdate);
+        noUiSliderObj.value.on('change', handleSliderChange);
     };
 
     const setupEventHandlers = () => {
@@ -105,16 +106,16 @@ export function useRangeSlider(params: RangeSliderParams) {
         eventRegistry.set(input, inputHandlers);
     };
 
-    const unregisterAllHandlers = () => {
-        eventRegistry.forEach((handlers, input) => {
-            handlers.forEach((handler, event) => {
-                input.removeEventListener(event, handler);
-            });
-        });
-        eventRegistry.clear();
-    };
-
     const handleSliderUpdate = (values: (string | number)[], handle: number) => {
+        const value = values[handle].toString();
+        const input = handle === 0 ? params.lowerInputRef.value : params.upperInputRef.value;
+
+        if (input) {
+            input.value = value;
+            resizeInput(input);
+        }
+    };
+    const handleSliderChange = (values: (string | number)[], handle: number) => {
         const value = values[handle].toString();
 
         const input = handle === 0 ? params.lowerInputRef.value : params.upperInputRef.value;
@@ -123,19 +124,13 @@ export function useRangeSlider(params: RangeSliderParams) {
         input.value = value;
         resizeInput(input);
 
-        const cleanValue = Number(value.replace(/\s/g, ''));
+        const cleanValue = parseFloat(value.replace(/\s/g, '').replace(',', '.'));
+
         currentValues.value =
             handle === 0
                 ? [cleanValue, currentValues.value[1]]
                 : [currentValues.value[0], cleanValue];
     };
-
-    const destroy = () => {
-        unregisterAllHandlers();
-        noUiSliderObj.value?.destroy();
-    };
-
-    onUnmounted(destroy);
 
     return {
         initSlider,
