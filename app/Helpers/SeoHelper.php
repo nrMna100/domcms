@@ -19,7 +19,7 @@
             FieldsHelper::save($parent, $strings, $files, $model);
         }
 
-        public static function seoFields(Collection $seo_fields, string $target = 'database', $model = null): array
+        public static function seoFields(Collection $seo_fields, string $target = 'database'): array
         {
             if ($target === 'database') {
                 return [
@@ -35,36 +35,16 @@
                 $og_image = $og_image_id ? Attachment::find($og_image_id)?->url : null;
 
                 return [
-                    'title' => self::parse_variables($seo_fields->where('name', 'title')->first()?->string_value, $model),
-                    'description' => self::parse_variables($seo_fields->where('name', 'description')->first()?->string_value, $model),
-                    'keywords' => self::parse_variables($seo_fields->where('name', 'keywords')->first()?->string_value, $model),
-                    'ogTitle' => self::parse_variables($seo_fields->where('name', 'og_title')->first()?->string_value, $model),
-                    'ogDescription' => self::parse_variables($seo_fields->where('name', 'og_description')->first()?->string_value, $model),
+                    'title' => $seo_fields->where('name', 'title')->first()?->string_value,
+                    'description' => $seo_fields->where('name', 'description')->first()?->string_value,
+                    'keywords' => $seo_fields->where('name', 'keywords')->first()?->string_value,
+                    'ogTitle' => $seo_fields->where('name', 'og_title')->first()?->string_value,
+                    'ogDescription' => $seo_fields->where('name', 'og_description')->first()?->string_value,
                     'ogImage' => $og_image,
                 ];
             }
 
             return [];
-        }
-
-        public static function parse_variables($string, $model = null):?string
-        {
-            if ($string && $model) {
-                // Извлекаем все переменные из шаблона
-                preg_match_all('/{{\s*([^}]+)\s*}}/', $string, $matches);
-                $variables = $matches[1];
-
-                // Заменяем переменные значениями из модели
-                foreach ($variables as $variable) {
-                    $cleanVar = trim($variable);
-                    if (isset($model->$cleanVar)) {
-                        $pattern = "/{{\s*{$variable}\s*}}/";
-                        $string = preg_replace($pattern, $model->$cleanVar, $string);
-                    }
-                }
-            }
-
-            return $string;
         }
 
 	}

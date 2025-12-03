@@ -61,10 +61,6 @@ class ApartmentApiController extends Controller
             $filter_query = clone $query;
 
             $apartments = [
-                'config' => [
-                    'price_prefix' => $residential_complex->price_prefix ?? null,
-                    'price_postfix' => $residential_complex->price_postfix ?? null,
-                ],
                 'items' => $this->processApartments($apartments_query, $request, (int)$request->get('limit', 10) < 101 ? (int)$request->get('limit', 10) : 100),
                 'filters' => $this->processFilters($filter_query, $request),
                 'pagination' => [
@@ -77,9 +73,8 @@ class ApartmentApiController extends Controller
         }
 
         return response()->json([
-            'name' => $residential_complex->name,
-            'external_id' => $residential_complex->external_id,
-            'apartments' => $apartments,
+            'result' => $apartments,
+            'status' => 'success',
         ]);
     }
 

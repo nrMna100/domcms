@@ -226,7 +226,9 @@ class ShareCommonData
             'yandex_counter' => $settings->where('name', 'yandex_counter')->first()?->string_value,
             'yandex_default_goal' => $settings->where('name', 'yandex_default_goal')->first()?->string_value,
             'yandex_map_api_key' => $settings->where('name', 'yandex_map_api_key')->first()?->string_value,
-            'phones' => []
+            'phones' => [],
+            'price_prefix' => $settings->where('name', 'price_prefix')->first()?->string_value,
+            'price_postfix' => $settings->where('name', 'price_postfix')->first()?->string_value,
         ];
 
         foreach ($settings->where('name', 'contacts_phone_number')->where('bool_value', false) as $p) {

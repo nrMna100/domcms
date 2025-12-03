@@ -27,26 +27,7 @@ class TagListScreen extends Screen
      */
     public function query(): iterable
     {
-        $user = auth()->user();
-        $tag_ids = null;
-
-        if (!auth()->user()->hasAccess('platform.access.admin')) {
-            $available_complexes = [];
-            foreach (auth()->user()->permissions as $key => $value) {
-                if (str_starts_with($key, 'complex') && $value === '1') {
-                    $available_complexes[] = explode('.', $key)[1];
-                }
-            }
-
-            $tag_ids = ResidentialComplexTag::whereIn('residential_complex_id', $available_complexes)
-                ->pluck('tag_id')
-                ->toArray();
-        }
-
         $query = Tag::query();
-        $query->when(!$user->hasAccess('platform.access.admin'), function($query) use ($tag_ids) {
-            return $query->whereIn('id', $tag_ids);
-        });
 
         return [
             'apartment_tags' => $query
@@ -116,12 +97,7 @@ class TagListScreen extends Screen
                             'parking' => 'Паркинг',
                             'storeroom' => 'Кладовая',
                         ])
-                        ->title('Тип помещения'),
-                    Relation::make('residential_complex')
-                        ->fromModel(ResidentialComplex::class, 'name', 'id')
-                        ->applyScope('user')
-                        ->multiple()
-                        ->title('Список жилых комплексов')
+                        ->title('Тип помещения')
                 ])
             ])
                 ->async('asyncGetTag'),
@@ -132,17 +108,6 @@ class TagListScreen extends Screen
                             $html = "<span class='badge' style='background-color:{$tag->bg_color}; color:{$tag->text_color}'>";
                             $html .= $tag->name;
                             $html .= "</span>";
-                            return $html;
-                        }),
-                    Sight::make('')
-                        ->render(function (Tag $tag) {
-                            $html = '<div>';
-                            foreach ($tag->residential_complexes() as $complex) {
-                                $html .= "<span class='badge me-1' style='background-color:gray;'>";
-                                $html .= $complex->name;
-                                $html .= "</span>";
-                            }
-                            $html .= '</div>';
                             return $html;
                         }),
                     Sight::make('')
@@ -248,9 +213,6 @@ class TagListScreen extends Screen
 
             return [
                 'tag' => $tag->toArray(),
-                'residential_complex' => ResidentialComplexTag::where('tag_id', $tag->id)
-                    ->pluck('residential_complex_id')
-                    ->toArray(),
             ];
         } else {
             return [];
@@ -261,17 +223,6 @@ class TagListScreen extends Screen
     {
         $tag = $request->get('id') ? Tag::find($request->get('id')) : new Tag();
         $tag->fill($request->get('tag'))->save();
-
-        if ($request->get('residential_complex')) {
-            ResidentialComplexTag::where('tag_id', $tag->id)->get()->each->delete();
-
-            foreach ($request->get('residential_complex') as $residential_complex) {
-                ResidentialComplexTag::create([
-                    'tag_id' => $tag->id,
-                    'residential_complex_id' => $residential_complex,
-                ]);
-            }
-        }
 
         $message = 'Тег успешно ';
         $message .= $request->get('id') ? 'обновлён' : 'добавлен';

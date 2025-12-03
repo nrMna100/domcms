@@ -27,25 +27,7 @@ class LabelListScreen extends Screen
      */
     public function query(): iterable
     {
-        $label_ids = null;
-
-        $available_complexes = [];
-        if (!auth()->user()->hasAccess('platform.access.admin')) {
-            foreach (auth()->user()->permissions as $key => $value) {
-                if (str_starts_with($key, 'complex') && $value === '1') {
-                    $available_complexes[] = explode('.', $key)[1];
-                }
-            }
-
-            $label_ids = ResidentialComplexLabel::whereIn('residential_complex_id', $available_complexes)
-                ->pluck('label_id')
-                ->toArray();
-        }
-
         $query = Label::query();
-        $query->when(!auth()->user()->hasAccess('platform.access.admin'), function($query) use ($label_ids) {
-            return $query->whereIn('id', $label_ids);
-        });
 
         return [
             'apartment_labels' => $query
@@ -116,11 +98,6 @@ class LabelListScreen extends Screen
                             'storeroom' => 'Кладовая',
                         ])
                         ->title('Тип помещения'),
-                    Relation::make('residential_complex')
-                        ->fromModel(ResidentialComplex::class, 'name', 'id')
-                        ->applyScope('user')
-                        ->multiple()
-                        ->title('Список жилых комплексов')
                 ])
             ])
                 ->async('asyncGetLabel'),
@@ -131,17 +108,6 @@ class LabelListScreen extends Screen
                             $html = "<span class='badge' style='background-color:{$label->bg_color}; color:{$label->text_color}'>";
                             $html .= $label->name;
                             $html .= "</span>";
-                            return $html;
-                        }),
-                    Sight::make('')
-                        ->render(function (Label $label) {
-                            $html = '<div>';
-                            foreach ($label->residential_complexes() as $complex) {
-                                $html .= "<span class='badge me-1' style='background-color:gray;'>";
-                                $html .= $complex->name;
-                                $html .= "</span>";
-                            }
-                            $html .= '</div>';
                             return $html;
                         }),
                     Sight::make('')
@@ -247,9 +213,6 @@ class LabelListScreen extends Screen
 
             return [
                 'label' => $label->toArray(),
-                'residential_complex' => ResidentialComplexLabel::where('label_id', $label->id)
-                    ->pluck('residential_complex_id')
-                    ->toArray(),
             ];
         } else {
             return [];
@@ -260,17 +223,6 @@ class LabelListScreen extends Screen
     {
         $label = $request->get('id') ? Label::find($request->get('id')) : new Label();
         $label->fill($request->get('label'))->save();
-
-        if ($request->get('residential_complex')) {
-            ResidentialComplexLabel::where('label_id', $label->id)->get()->each->delete();
-
-            foreach ($request->get('residential_complex') as $residential_complex) {
-                ResidentialComplexLabel::create([
-                    'label_id' => $label->id,
-                    'residential_complex_id' => $residential_complex,
-                ]);
-            }
-        }
 
         $message = 'Лейбл успешно ';
         $message .= $request->get('id') ? 'обновлён' : 'добавлен';

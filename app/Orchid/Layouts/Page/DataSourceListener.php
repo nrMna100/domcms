@@ -42,11 +42,6 @@ class DataSourceListener extends Listener
                         'domoplaner' => 'Домопланер'
                     ])
                     ->title('Источник данных'),
-                Relation::make('residential_complex_id')
-                    ->canSee($this->query->get('data_source') === 'domcms')
-                    ->allowEmpty()
-                    ->fromModel(ResidentialComplex::class, 'name')
-                    ->title('Жилой комплекс'),
                 Input::make('domoplaner_feed_id')
                     ->canSee($this->query->get('data_source') === 'domoplaner')
                     ->title('ID фида'),

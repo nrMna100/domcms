@@ -113,6 +113,10 @@ class SiteSettingsScreen extends Screen
         'yandex_counter' => 'string_value',
         'yandex_default_goal' => 'string_value',
         'yandex_map_api_key' => 'string_value',
+
+        // Цифровой каталог
+        'price_prefix' => 'string_value',
+        'price_postfix' => 'string_value',
     ];
 
     /**
@@ -479,6 +483,14 @@ class SiteSettingsScreen extends Screen
                             ->placeholder('00000000-0000-0000-0000-00000000000')
                             ->title('API ключ яндекс карт'),
                     ])
+                ]),
+                'Цифровой каталог' => Layout::rows([
+                    Input::make('price_prefix')
+                        ->placeholder('От')
+                        ->title('Префикс цены'),
+                    Input::make('price_postfix')
+                        ->placeholder('руб.')
+                        ->title('Постфикс цены'),
                 ])
             ]),
         ];
