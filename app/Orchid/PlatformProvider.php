@@ -50,7 +50,7 @@ class PlatformProvider extends OrchidServiceProvider
                 ->permission(['platform.access.admin', 'site.settings'])
                 ->divider(),
 
-            Menu::make('Список ЖК')
+            Menu::make('Список домов')
                 ->icon('buildings')
                 ->route(config('platform.index'))
                 ->title('Цифровой каталог'),
@@ -82,10 +82,6 @@ class PlatformProvider extends OrchidServiceProvider
      */
     public function permissions(): array
     {
-        $residential_complex_permission = ItemPermission::group('Доступ к ЖК');
-        foreach (ResidentialComplex::all() as $complex) {
-            $residential_complex_permission->addPermission('complex.'.$complex->id, $complex->name);
-        }
         return [
             ItemPermission::group(__('Access control'))
                 ->addPermission('platform.access.admin', __('Admin')),
@@ -94,10 +90,9 @@ class PlatformProvider extends OrchidServiceProvider
                 ->addPermission('site.edit', 'Редактирование')
                 ->addPermission('site.view', 'Просмотр'),
             ItemPermission::group('Цифровой каталог')
-                ->addPermission('site.settings', 'Настройки')
-                ->addPermission('site.edit', 'Редактирование')
-                ->addPermission('site.view', 'Просмотр'),
-            $residential_complex_permission,
+                ->addPermission('catalog.settings', 'Настройки')
+                ->addPermission('catalog.edit', 'Редактирование')
+                ->addPermission('catalog.view', 'Просмотр'),
             ItemPermission::group(__('System'))
                 ->addPermission('platform.systems.roles', __('Roles'))
                 ->addPermission('platform.systems.users', __('Users')),

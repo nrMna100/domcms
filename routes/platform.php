@@ -7,9 +7,6 @@ use App\Orchid\Screens\Apartment\ApartmentListScreen;
 use App\Orchid\Screens\Building\BuildingListScreen;
 use App\Orchid\Screens\Label\LabelListScreen;
 use App\Orchid\Screens\Pages\SiteSettingsScreen;
-use App\Orchid\Screens\ResidentialComplex\ResidentialComplexConfigScreen;
-use App\Orchid\Screens\ResidentialComplex\ResidentialComplexListScreen;
-use App\Orchid\Screens\ResidentialComplex\ResidentialComplexSettingsScreen;
 use App\Orchid\Screens\Role\RoleEditScreen;
 use App\Orchid\Screens\Role\RoleListScreen;
 use App\Orchid\Screens\Tag\TagListScreen;
@@ -114,46 +111,25 @@ Route::screen('/pages/settings', SiteSettingsScreen::class)
         ->push('Настройки', route('site.pages.settings')));
 
 
-// Catalog -> Residential complex -> Building -> Apartment -> edit
-Route::screen('/residential_complexes/{residential_complex}/buildings/{building}/apartments/{apartment}/edit', ApartmentEditScreen::class)
+// Catalog -> Building -> Apartment -> edit
+Route::screen('/buildings/{building}/apartments/{apartment}/edit', ApartmentEditScreen::class)
     ->name('catalog.apartment.edit')
-    ->breadcrumbs(fn (Trail $trail, $residential_complex, $building, $apartment) => $trail
-        ->parent('catalog.apartment.list', $residential_complex, $building)
-        ->push($apartment->getName(), route('catalog.apartment.edit', [$residential_complex, $building, $apartment])));
+    ->breadcrumbs(fn (Trail $trail, $building, $apartment) => $trail
+        ->parent('catalog.apartment.list', $building)
+        ->push($apartment->getName(), route('catalog.apartment.edit', [$building, $apartment])));
 
-// Catalog -> Residential complex -> Building -> Apartment -> list
-Route::screen('/residential_complexes/{residential_complex}/buildings/{building}/apartments', ApartmentListScreen::class)
+// Catalog -> Building -> Apartment -> list
+Route::screen('/buildings/{building}/apartments', ApartmentListScreen::class)
     ->name('catalog.apartment.list')
-    ->breadcrumbs(fn (Trail $trail, $residential_complex, $building) => $trail
-        ->parent('catalog.building.list', $residential_complex)
-        ->push('Дом №'.$building->number, route('catalog.apartment.list', [$residential_complex, $building])));
+    ->breadcrumbs(fn (Trail $trail, $building) => $trail
+        ->parent('catalog.building.list')
+        ->push('Дом №'.$building->number, route('catalog.apartment.list', [$building])));
 
-// Catalog -> Residential complex -> Building -> list
-Route::screen('/residential_complexes/{residential_complex}/buildings', BuildingListScreen::class)
+// Catalog -> Building -> list
+Route::screen('/buildings', BuildingListScreen::class)
     ->name('catalog.building.list')
-    ->breadcrumbs(fn (Trail $trail, $residential_complex) => $trail
-        ->parent('catalog.residential_complex.list')
-        ->push($residential_complex->name, route('catalog.building.list', $residential_complex)));
-
-// Catalog -> Residential complex -> Settings
-Route::screen('/residential_complexes/{residential_complex}/settings', ResidentialComplexSettingsScreen::class)
-    ->name('catalog.residential_complex.settings')
-    ->breadcrumbs(fn (Trail $trail, $residential_complex) => $trail
-        ->parent('catalog.building.list', $residential_complex)
-        ->push('Настройки', route('catalog.residential_complex.settings', $residential_complex)));
-
-// Catalog -> Residential complex -> Config
-/*Route::screen('/residential_complexes/{residential_complex}/config', ResidentialComplexConfigScreen::class)
-    ->name('catalog.residential_complex.config')
-    ->breadcrumbs(fn (Trail $trail, $residential_complex) => $trail
-        ->parent('catalog.residential_complex.list')
-        ->push('Настройки', route('catalog.residential_complex.config', $residential_complex)));*/
-
-// Catalog -> Residential complex -> List
-Route::screen('/residential_complexes', ResidentialComplexListScreen::class)
-    ->name('catalog.residential_complex.list')
     ->breadcrumbs(fn (Trail $trail) => $trail
-        ->push('Список ЖК', route('catalog.residential_complex.list')));
+        ->push("Список домов", route('catalog.building.list')));
 
 // Catalog -> Label -> List
 Route::screen('/labels', LabelListScreen::class)
@@ -161,7 +137,7 @@ Route::screen('/labels', LabelListScreen::class)
     ->breadcrumbs(fn (Trail $trail) => $trail
         ->push('Список лейблов', route('catalog.label.list')));
 
-// Catalog -> Label -> List
+// Catalog -> Tag -> List
 Route::screen('/tags', TagListScreen::class)
     ->name('catalog.tag.list')
     ->breadcrumbs(fn (Trail $trail) => $trail

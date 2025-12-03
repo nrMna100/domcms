@@ -15,7 +15,6 @@ class Building extends Model
     protected $fillable = [
         'number',
         'external_id',
-        'residential_complex_id'
     ];
 
     public function apartments(): HasMany

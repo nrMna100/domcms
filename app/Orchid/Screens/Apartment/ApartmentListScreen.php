@@ -4,7 +4,6 @@ namespace App\Orchid\Screens\Apartment;
 
 use App\Models\Apartment;
 use App\Models\Building;
-use App\Models\ResidentialComplex;
 use App\Orchid\Filters\Apartment\ApartmentActiveFilter;
 use App\Orchid\Filters\Apartment\ApartmentAreaFilter;
 use App\Orchid\Filters\Apartment\ApartmentDeadlineFilter;
@@ -41,7 +40,7 @@ use ReflectionException;
 
 class ApartmentListScreen extends Screen
 {
-    public $residential_complex;
+
     public $building;
     public $name;
     public $type;
@@ -51,10 +50,9 @@ class ApartmentListScreen extends Screen
      *
      * @return array
      */
-    public function query(ResidentialComplex $residential_complex, Building $building): iterable
+    public function query(Building $building): iterable
     {
         return [
-            'residential_complex' => $residential_complex,
             'building' => $building,
             'apartments' => Apartment::where('type', 'apartment')
                 ->where('building_id', $building->id)
@@ -403,7 +401,7 @@ class ApartmentListScreen extends Screen
                             }
                             return Link::make($name)
                                 ->icon('box-arrow-in-right')
-                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -444,7 +442,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -459,7 +457,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -474,7 +472,7 @@ class ApartmentListScreen extends Screen
                         ->render(function ($apartment) {
                             return Link::make($apartment->getName())
                                 ->icon('box-arrow-in-right')
-                                ->route('catalog.apartment.edit', [$this->residential_complex->id, $this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->building->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -509,7 +507,6 @@ class ApartmentListScreen extends Screen
         $apartment->fill($request->get('apartment'));
         $apartment->type = $request->get('type');
         $apartment->building_id = $this->building->id;
-        $apartment->residential_complex_id = $this->residential_complex->id;
         if (!$apartment->name) {
             $apartment->name = $apartment->getName();
         }
@@ -614,7 +611,6 @@ class ApartmentListScreen extends Screen
                             'plan_type' => $plan_type,
                             'price' => $price,
                             'price_per_meter' => $price_per_meter,
-                            'residential_complex_id' => $this->residential_complex->id,
                             'room_count' => $room_count,
                             'status' => $status,
                             'type' => $request->get('type'),

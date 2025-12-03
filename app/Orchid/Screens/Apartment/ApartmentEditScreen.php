@@ -9,7 +9,6 @@ use App\Models\ApartmentTag;
 use App\Models\Building;
 use App\Models\Label;
 use App\Models\Media;
-use App\Models\ResidentialComplex;
 use App\Models\Tag;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Http\Request;
@@ -33,7 +32,6 @@ use Orchid\Support\Facades\Layout;
 
 class ApartmentEditScreen extends Screen
 {
-    public $residential_complex;
     public $building;
     public $apartment;
     public $fields_show;
@@ -43,7 +41,7 @@ class ApartmentEditScreen extends Screen
      *
      * @return array
      */
-    public function query(ResidentialComplex $residential_complex, Building $building, Apartment $apartment): iterable
+    public function query(Building $building, Apartment $apartment): iterable
     {
         $fields_show = (object)[
             'entrance' => in_array($apartment->type, ['apartment']),
@@ -68,7 +66,6 @@ class ApartmentEditScreen extends Screen
         ];
 
         return [
-            'residential_complex' => $residential_complex,
             'building' => $building,
             'apartment' => $apartment,
             'fields_show' => $fields_show,
@@ -149,7 +146,7 @@ class ApartmentEditScreen extends Screen
                 Layout::rows([
                     Relation::make('label')
                         ->fromModel(Label::class, 'name', 'id')
-                        ->applyScope($this->apartment->type, $this->residential_complex->id)
+                        ->applyScope($this->apartment->type)
                         ->multiple()
                         ->title('Список лейблов')
                 ])
@@ -160,7 +157,7 @@ class ApartmentEditScreen extends Screen
                 Layout::rows([
                     Relation::make('tag')
                         ->fromModel(Tag::class, 'name', 'id')
-                        ->applyScope($this->apartment->type, $this->residential_complex->id)
+                        ->applyScope($this->apartment->type)
                         ->multiple()
                         ->title('Список тегов')
                 ])

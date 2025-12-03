@@ -3,7 +3,6 @@
 namespace App\Orchid\Screens\Building;
 
 use App\Models\Building;
-use App\Models\ResidentialComplex;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -18,18 +17,15 @@ use Orchid\Support\Facades\Layout;
 
 class BuildingListScreen extends Screen
 {
-    public $residential_complex;
-
     /**
      * Fetch data to be displayed on the screen.
      *
      * @return array
      */
-    public function query(ResidentialComplex $residential_complex): iterable
+    public function query(): iterable
     {
         return [
-            'residential_complex' => $residential_complex,
-            'buildings' => Building::where('residential_complex_id', $residential_complex->id)->sorted()->get()
+            'buildings' => Building::sorted()->get()
         ];
     }
 
@@ -40,7 +36,7 @@ class BuildingListScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'Список домов в ' . $this->residential_complex->name;
+        return 'Список домов';
     }
 
     /**
@@ -51,9 +47,6 @@ class BuildingListScreen extends Screen
     public function commandBar(): iterable
     {
         return [
-            Link::make('Настройки')
-                ->icon('gear')
-                ->route('catalog.residential_complex.settings', $this->residential_complex),
             ModalToggle::make('Добавить')
                 ->icon('plus-square')
                 ->method('addOrEditBuilding')
@@ -91,7 +84,7 @@ class BuildingListScreen extends Screen
                     ->render(function ($building) {
                         return Link::make('Дом №' . $building->number . ' (' . $building->apartments()->count() . ' кв.)')
                             ->icon('box-arrow-in-right')
-                            ->route('catalog.apartment.list', [$this->residential_complex->id, $building->id])
+                            ->route('catalog.apartment.list', [$building->id])
                             ->style('text-decoration: none');
                     }),
                 Sight::make('actions')
@@ -133,8 +126,7 @@ class BuildingListScreen extends Screen
         $building->fill([
             'number' => $request->get('number'),
             'order' => $request->get('order'),
-            'external_id' => $request->get('external_id'),
-            'residential_complex_id' => $this->residential_complex->id
+            'external_id' => $request->get('external_id')
         ])->save();
 
         $message = $request->has('id') ? 'Дом №' . $request->get('number') . ' успешно обновлён' : 'Дом №' . $request->get('number') . ' успешно добавлен';
