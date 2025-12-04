@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 // @ts-ignore
 import NiceSelect from '@node/nice-select2/dist/js/nice-select2';
 
@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
     modelValue: () => [],
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'nice-select-init']);
 
 const selectRef = ref<HTMLSelectElement>();
 
@@ -50,12 +50,31 @@ const getSelectedValues = (select: HTMLSelectElement) => {
 const handleChange = (event: Event) => {
     const target = event.target as HTMLSelectElement;
     const selectedValues = getSelectedValues(target);
+
     emit('update:modelValue', selectedValues);
 };
 
 onMounted(() => {
-    new NiceSelect(selectRef.value, props.niceSelectData);
+    // Create NiceSelect instance
+    const niceSelectInstance = new NiceSelect(selectRef.value, props.niceSelectData);
+
+    // Emit the instance to parent
+    emit('nice-select-init', niceSelectInstance);
 });
+
+// let niceSelect = null;
+// onMounted(() => {
+//     niceSelect = new NiceSelect(selectRef.value, props.niceSelectData);
+// });
+//
+// watch(
+//     () => props.modelValue,
+//     (newValue) => {
+//         if (newValue.length === 0 && niceSelect !== null) {
+//             niceSelect.clear();
+//         }
+//     }
+// );
 </script>
 
 <template>

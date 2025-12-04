@@ -25,24 +25,46 @@ const localFilter = ref({
 });
 
 watch(
-    () => localFilter.value,
+    () => localFilter,
     (newValue) => {
-        // Clean up empty values
-        const cleaned = Object.fromEntries(
-            Object.entries(newValue).filter(
-                ([_, v]) => v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0)
-            )
-        );
-        emit('update:modelValue', cleaned);
+        emit('update:modelValue', newValue.value);
     },
     { deep: true }
 );
 
 const resetFilter = () => {
-    localFilter.value = {};
+    localFilter.value = {
+        rooms: [],
+        buildings: [],
+        min_area: props?.defaultFilter?.min_area,
+        max_area: props?.defaultFilter?.max_area,
+        min_price: props?.defaultFilter?.min_price,
+        max_price: props?.defaultFilter?.max_price,
+        is_promotional: false,
+    };
+
+    // console.log(localFilter.value.);
+    niceSelectRef.clear();
 
     // Also emit an empty filter to parent
-    emit('update:modelValue', localFilter.value);
+    emit('update:modelValue', JSON.parse(JSON.stringify(localFilter.value)));
+};
+let niceSelectRef = null;
+const handleBuildingsUpdate = (newBuildings) => {
+    console.log(newBuildings);
+    localFilter.value.buildings = newBuildings;
+    // No need to manually emit here because the watch on localFilter will catch it
+};
+
+const handleNiceSelectInit = (instance: any) => {
+    niceSelectRef = instance;
+    // Now you can use niceSelectRef.value to call methods
+    console.log('NiceSelect instance:', niceSelectRef);
+
+    // Example usage:
+    // niceSelectRef.value.open();
+    // niceSelectRef.value.close();
+    // niceSelectRef.value.destroy();
 };
 </script>
 
@@ -67,7 +89,9 @@ const resetFilter = () => {
                     placeholder: 'Выберите дом',
                     selectedtext: 'выбрано',
                 }"
-                v-model="localFilter.buildings"
+                :modelValue="localFilter.buildings"
+                @update:modelValue="handleBuildingsUpdate"
+                @nice-select-init="handleNiceSelectInit"
             />
 
             <AppRangeSlider
