@@ -10,8 +10,8 @@ import tippy from 'tippy.js';
 
 const props = defineProps<{
     flat?: Object;
-    config?: Object;
     buildings?: Array<Number>;
+    settingsData?: Object;
 }>();
 
 const isTouchDevice = useMediaQuery('(pointer: coarse)');
@@ -27,16 +27,16 @@ const newPrice = computed(() => {
     if (!props?.flat?.price) return null;
 
     return [
-        props?.config?.price_prefix,
+        props?.settingsData?.price_prefix,
         formatPrice(calculateDiscountedPrice(props.flat.price, props?.flat?.discount ?? 0)),
-        props?.config?.price_postfix,
+        props?.settingsData?.price_postfix,
     ].join(' ');
 });
 
 const oldPrice = computed(() => {
     if (!props?.flat?.price) return null;
 
-    return [formatPrice(props.flat.price), props?.config?.price_postfix].join(' ');
+    return [formatPrice(props.flat.price), props?.settingsData?.price_postfix].join(' ');
 });
 
 const originalImages = computed(() => {

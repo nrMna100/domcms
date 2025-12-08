@@ -22,6 +22,8 @@ import AppThanksModal from '@/components/AppThanksModal.vue';
 
 import Menu from '@/classes/Menu';
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
+import { useCatalog } from '@/composables/useCatalog';
+import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -46,6 +48,25 @@ function handleModalOpening(newModalData: Object) {
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
+
+const {
+    flats,
+    pagination,
+    defaultFilter,
+    filterDataForUpdate,
+    isLoading,
+    initFailed,
+    showLoader,
+    shouldClear,
+    showMore,
+} = useCatalog();
+
+const handleFilterUpdate = (newFilter: Object) => {
+    filterDataForUpdate.value = newFilter;
+};
+const updateShouldClear = (newValue: boolean) => {
+    shouldClear.value = newValue;
+};
 </script>
 
 <template>
@@ -68,7 +89,21 @@ provide('yandex_counter', props.settingsData?.yandex_counter);
                 @open-modal="handleModalOpening"
             />
 
-            <AppCatalog :filterMenu="filterMenu" />
+            <AppCatalog
+                :settingsData="settingsData"
+                :filterMenu="filterMenu"
+                :flats="flats"
+                :pagination="pagination"
+                :defaultFilter="defaultFilter"
+                :filterDataForUpdate="filterDataForUpdate"
+                :showMore="showMore"
+                :showLoader="showLoader"
+                :initFailed="initFailed"
+                :isLoading="isLoading"
+                :shouldClear="shouldClear"
+                @update:filterDataForUpdate="handleFilterUpdate"
+                @update:shouldClear="updateShouldClear"
+            />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>
@@ -93,6 +128,16 @@ provide('yandex_counter', props.settingsData?.yandex_counter);
     </AppSidebar>
 
     <AppSidebar :menu="filterMenu" isFullSize :hasCloseButton="false">
-        <AppCatalogMobileMenu :menu="filterMenu" />
+        <AppCatalogMobileMenu
+            :menu="filterMenu"
+            :pagination="pagination"
+            :defaultFilter="defaultFilter"
+            :filterDataForUpdate="filterDataForUpdate"
+            :isLoading="isLoading"
+            :showLoader="showLoader"
+            :shouldClear="shouldClear"
+            @update:filterDataForUpdate="handleFilterUpdate"
+            @update:shouldClear="updateShouldClear"
+        />
     </AppSidebar>
 </template>

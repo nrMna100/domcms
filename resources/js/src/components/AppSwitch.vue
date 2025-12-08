@@ -21,7 +21,13 @@ const handleChange = (event: Event) => {
 <template>
     <label class="switch">
         <span class="switch__entity">
-            <input class="switch__checkbox" :name="name" type="checkbox" @change="handleChange" />
+            <input
+                class="switch__checkbox"
+                :name="name"
+                type="checkbox"
+                :checked="modelValue"
+                @change="handleChange"
+            />
         </span>
 
         <span v-if="label" class="switch__label">

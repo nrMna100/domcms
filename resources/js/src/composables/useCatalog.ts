@@ -1,48 +1,140 @@
-export async function useGetFlatsInResidentialComplex(requestParams, residentialComplexId) {
-    function formGetAllFlatsInResidentialComplexRequest(extraRequestParams) {
-        const requestParams = new URLSearchParams(extraRequestParams);
+import axios from 'axios';
+import { onMounted, ref, toRaw, unref, watch } from 'vue';
 
-        if (residentialComplexId) {
-            requestParams.set('id', residentialComplexId);
+export function useCatalog() {
+    let catalogApiResponse = ref<object | null>(null);
+
+    let flats = ref([]);
+    let pagination = ref({});
+    let defaultFilter = ref({});
+    let shouldClear = ref(true);
+
+    let filterDataForUpdate = ref({
+        rooms: [],
+        buildings: [],
+        min_area: defaultFilter.value?.min_area,
+        max_area: defaultFilter.value?.max_area,
+        min_price: defaultFilter.value?.min_price,
+        max_price: defaultFilter.value?.max_price,
+        is_promotional: false,
+    });
+    let isLoading = ref<boolean>(true);
+    let initFailed = ref<boolean | null>(null);
+    let showLoader = ref<boolean | null>(null);
+
+    async function useFetchCatalogData(queryParams?: Object) {
+        try {
+            const defaultQueryParams = {
+                limit: 1,
+                type: 'apartment',
+                sort: 'room_count',
+            };
+
+            const cleanQueryParams = (params: Record<string, any>): Record<string, any> => {
+                const result: Record<string, any> = {};
+
+                for (const [key, value] of Object.entries(params)) {
+                    const rawVal = toRaw(value);
+                    if (
+                        rawVal === null ||
+                        rawVal === undefined ||
+                        (Array.isArray(rawVal) && rawVal.length === 0)
+                    ) {
+                        continue;
+                    }
+
+                    result[key] = Array.isArray(rawVal) ? rawVal.join(',') : rawVal;
+                }
+
+                return result;
+            };
+
+            const cleanedCatalogParams = queryParams ? cleanQueryParams(queryParams) : {};
+
+            const response = await axios.get('/api/apartment.items.get', {
+                params: { ...cleanedCatalogParams, ...defaultQueryParams },
+            });
+
+            shouldClear.value = false;
+
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching catalog data:', error);
+            return null;
+        }
+    }
+    async function init() {
+        catalogApiResponse.value = await useFetchCatalogData();
+        isLoading.value = false;
+
+        if (!catalogApiResponse?.value) {
+            initFailed.value = true;
+            return;
         }
 
-        return `https://domcms.leadgets.ru/api/residential_complex.apartment.items.get?${requestParams.toString()}`;
+        defaultFilter.value = catalogApiResponse?.value?.result?.filters;
+        pagination.value = catalogApiResponse?.value?.result?.pagination;
+        flats.value = catalogApiResponse?.value?.result?.items;
+
+        if (catalogApiResponse?.value?.result?.items?.length === 0) {
+            initFailed.value = true;
+            return;
+        }
     }
 
-    try {
-        const response = await fetch(formGetAllFlatsInResidentialComplexRequest(requestParams));
-        const parsedResponse = await response.json();
+    const fetchCatalogData = async (queryParams: Object) => {
+        showLoader.value = true;
 
-        if (!response.ok) {
-            throw new Error(parsedResponse.message);
+        catalogApiResponse.value = await useFetchCatalogData(queryParams);
+        showLoader.value = false;
+
+        if (!catalogApiResponse?.value) {
+            return;
         }
 
-        return parsedResponse;
-    } catch (error) {
-        console.error('Failed to fetch:', error);
-        return null; // Return null to indicate failure
-    }
-}
+        pagination.value = catalogApiResponse?.value?.result?.pagination;
+        flats.value = catalogApiResponse?.value?.result?.items;
+    };
 
-export async function useGetDataForRendering(filterDataForUpdate, params) {
-    try {
-        const merged = { ...filterDataForUpdate, ...params };
+    async function showMore() {
+        showLoader.value = true;
 
-        const requestParams = new URLSearchParams(merged);
+        catalogApiResponse.value = await useFetchCatalogData({
+            ...filterDataForUpdate.value,
+            ...{ page: pagination.value.current + 1 },
+        });
+        showLoader.value = false;
 
-        const response = await fetch(
-            `https://domcms.leadgets.ru/api/residential_complex.apartment.items.get?${requestParams.toString()}`
-        );
-
-        const parsedResponse = await response.json();
-
-        if (!response.ok) {
-            throw new Error(parsedResponse.data);
+        if (!catalogApiResponse?.value) {
+            return;
         }
 
-        return parsedResponse;
-    } catch (error) {
-        console.error('Failed to fetch:', error);
-        return null; // Return null to indicate failure
+        pagination.value = catalogApiResponse?.value?.result?.pagination;
+
+        flats.value.push(...catalogApiResponse?.value?.result?.items);
     }
+
+    watch(
+        filterDataForUpdate,
+        (newFilters) => {
+            fetchCatalogData(newFilters);
+        },
+        { deep: true }
+    );
+
+    onMounted(() => {
+        init();
+    });
+
+    return {
+        flats,
+        pagination,
+        defaultFilter,
+        filterDataForUpdate,
+        isLoading,
+        initFailed,
+        showLoader,
+        shouldClear,
+        showMore,
+    };
 }

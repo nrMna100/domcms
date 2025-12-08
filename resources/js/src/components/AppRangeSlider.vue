@@ -7,6 +7,9 @@ interface Props {
     name?: string | null;
     minValue?: number;
     maxValue?: number;
+    defaultMinValue?: number;
+    defaultMaxValue?: number;
+    shouldClear?: boolean | null;
     format?: Object | null;
 }
 
@@ -15,7 +18,10 @@ const props = withDefaults(defineProps<Props>(), {
     name: null,
     minValue: 0,
     maxValue: 0,
+    defaultMinValue: 0,
+    defaultMaxValue: 0,
     format: null,
+    shouldClear: false,
 });
 
 const emit = defineEmits<{
@@ -28,7 +34,7 @@ const lowerInputRef = ref<HTMLInputElement>();
 const upperInputRef = ref<HTMLInputElement>();
 const sliderLineRef = ref<HTMLElement>();
 
-const { initSlider, currentValues } = useRangeSlider({
+const { noUiSliderObj, initSlider, currentValues } = useRangeSlider({
     handlesValues: [props.minValue, props.maxValue],
     format: props.format,
     lowerInputRef,
@@ -45,6 +51,15 @@ watch(currentValues, (newValues) => {
     emit('update:maxValue', newValues[1]);
     emit('change', newValues[0], newValues[1]);
 });
+
+watch(
+    () => props.shouldClear,
+    (newValue) => {
+        if (newValue) {
+            noUiSliderObj.value?.set([props.defaultMinValue, props.defaultMaxValue]);
+        }
+    }
+);
 </script>
 
 <template>

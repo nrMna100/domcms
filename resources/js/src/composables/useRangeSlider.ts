@@ -133,6 +133,7 @@ export function useRangeSlider(params: RangeSliderParams) {
     };
 
     return {
+        noUiSliderObj,
         initSlider,
         currentValues,
     };

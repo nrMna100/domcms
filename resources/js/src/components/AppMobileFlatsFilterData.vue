@@ -4,12 +4,13 @@ import { ref, watch } from 'vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
-import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 
 const props = defineProps<{
     defaultFilter?: Object;
     pagination?: Object;
     modelValue?: Object;
+    shouldClear?: Boolean;
+    localFilter?: Object;
 }>();
 
 const emit = defineEmits(['update:modelValue']);
@@ -25,25 +26,12 @@ const localFilter = ref({
 });
 
 watch(
-    () => localFilter.value,
+    () => localFilter,
     (newValue) => {
-        // Clean up empty values
-        const cleaned = Object.fromEntries(
-            Object.entries(newValue).filter(
-                ([_, v]) => v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0)
-            )
-        );
-        emit('update:modelValue', cleaned);
+        emit('update:modelValue', newValue.value);
     },
     { deep: true }
 );
-
-const resetFilter = () => {
-    localFilter.value = {};
-
-    // Also emit an empty filter to parent
-    emit('update:modelValue', localFilter.value);
-};
 </script>
 
 <template>
@@ -66,6 +54,7 @@ const resetFilter = () => {
                 placeholder: 'Выберите дом',
                 selectedtext: 'выбрано',
             }"
+            :shouldClear="shouldClear"
             v-model="localFilter.buildings"
         />
 
@@ -74,6 +63,9 @@ const resetFilter = () => {
             name="area"
             v-model:min-value="localFilter.min_area"
             v-model:max-value="localFilter.max_area"
+            :defaultMinValue="defaultFilter?.min_area"
+            :defaultMaxValue="defaultFilter?.max_area"
+            :shouldClear="shouldClear"
             :format="{
                 mark: ',',
                 decimals: 2,
@@ -85,6 +77,9 @@ const resetFilter = () => {
             name="price"
             v-model:min-value="localFilter.min_price"
             v-model:max-value="localFilter.max_price"
+            :defaultMinValue="defaultFilter?.min_price"
+            :defaultMaxValue="defaultFilter?.max_price"
+            :shouldClear="shouldClear"
             :format="{
                 thousand: ' ',
                 decimals: 0,

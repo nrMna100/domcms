@@ -10,9 +10,10 @@ const props = defineProps<{
     defaultFilter?: Object;
     pagination?: Object;
     modelValue?: Object;
+    shouldClear?: Boolean;
 }>();
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'update:shouldClear']);
 
 const localFilter = ref({
     rooms: [],
@@ -23,14 +24,6 @@ const localFilter = ref({
     max_price: props?.defaultFilter?.max_price,
     is_promotional: false,
 });
-
-watch(
-    () => localFilter,
-    (newValue) => {
-        emit('update:modelValue', newValue.value);
-    },
-    { deep: true }
-);
 
 const resetFilter = () => {
     localFilter.value = {
@@ -43,29 +36,16 @@ const resetFilter = () => {
         is_promotional: false,
     };
 
-    // console.log(localFilter.value.);
-    niceSelectRef.clear();
-
-    // Also emit an empty filter to parent
-    emit('update:modelValue', JSON.parse(JSON.stringify(localFilter.value)));
-};
-let niceSelectRef = null;
-const handleBuildingsUpdate = (newBuildings) => {
-    console.log(newBuildings);
-    localFilter.value.buildings = newBuildings;
-    // No need to manually emit here because the watch on localFilter will catch it
+    emit('update:shouldClear', true);
 };
 
-const handleNiceSelectInit = (instance: any) => {
-    niceSelectRef = instance;
-    // Now you can use niceSelectRef.value to call methods
-    console.log('NiceSelect instance:', niceSelectRef);
-
-    // Example usage:
-    // niceSelectRef.value.open();
-    // niceSelectRef.value.close();
-    // niceSelectRef.value.destroy();
-};
+watch(
+    localFilter,
+    (newValue) => {
+        emit('update:modelValue', newValue);
+    },
+    { deep: true }
+);
 </script>
 
 <template>
@@ -84,14 +64,13 @@ const handleNiceSelectInit = (instance: any) => {
                 :multiple="true"
                 :options="defaultFilter?.buildings"
                 label="Дома"
+                :shouldClear="shouldClear"
                 :niceSelectData="{
                     searchable: false,
                     placeholder: 'Выберите дом',
                     selectedtext: 'выбрано',
                 }"
-                :modelValue="localFilter.buildings"
-                @update:modelValue="handleBuildingsUpdate"
-                @nice-select-init="handleNiceSelectInit"
+                v-model="localFilter.buildings"
             />
 
             <AppRangeSlider
@@ -99,6 +78,9 @@ const handleNiceSelectInit = (instance: any) => {
                 name="area"
                 v-model:min-value="localFilter.min_area"
                 v-model:max-value="localFilter.max_area"
+                :defaultMinValue="defaultFilter?.min_area"
+                :defaultMaxValue="defaultFilter?.max_area"
+                :shouldClear="shouldClear"
                 :format="{
                     mark: ',',
                     decimals: 2,
@@ -110,6 +92,9 @@ const handleNiceSelectInit = (instance: any) => {
                 name="price"
                 v-model:min-value="localFilter.min_price"
                 v-model:max-value="localFilter.max_price"
+                :defaultMinValue="defaultFilter?.min_price"
+                :defaultMaxValue="defaultFilter?.max_price"
+                :shouldClear="shouldClear"
                 :format="{
                     thousand: ' ',
                     decimals: 0,

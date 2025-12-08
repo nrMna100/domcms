@@ -10,6 +10,7 @@ interface Props {
     inputClass?: string | null;
     options: string[];
     label?: string | null;
+    shouldClear?: boolean | null;
     niceSelectData?: object | null;
     modelValue?: number[];
 }
@@ -20,25 +21,19 @@ const props = withDefaults(defineProps<Props>(), {
     placeholder: null,
     label: null,
     niceSelectData: null,
+    shouldClear: false,
     options: () => [],
     modelValue: () => [],
 });
 
-const emit = defineEmits(['update:modelValue', 'nice-select-init']);
+const emit = defineEmits(['update:modelValue']);
 
 const selectRef = ref<HTMLSelectElement>();
+let niceSelectInstance: Object | null = null;
 
-const hasOptions = computed(() => {
-    return props.options.length > 0;
-});
-
-const isDisabled = computed(() => {
-    return props.options?.length === 1;
-});
-
-const ariaLabel = computed(() => {
-    return props.label || props.placeholder || '';
-});
+const hasOptions = computed(() => props.options.length > 0);
+const isDisabled = computed(() => props.options?.length === 1);
+const ariaLabel = computed(() => props.label || props.placeholder || '');
 
 const getSelectedValues = (select: HTMLSelectElement) => {
     if (props.multiple) {
@@ -55,26 +50,17 @@ const handleChange = (event: Event) => {
 };
 
 onMounted(() => {
-    // Create NiceSelect instance
-    const niceSelectInstance = new NiceSelect(selectRef.value, props.niceSelectData);
-
-    // Emit the instance to parent
-    emit('nice-select-init', niceSelectInstance);
+    niceSelectInstance = new NiceSelect(selectRef.value, props.niceSelectData);
 });
 
-// let niceSelect = null;
-// onMounted(() => {
-//     niceSelect = new NiceSelect(selectRef.value, props.niceSelectData);
-// });
-//
-// watch(
-//     () => props.modelValue,
-//     (newValue) => {
-//         if (newValue.length === 0 && niceSelect !== null) {
-//             niceSelect.clear();
-//         }
-//     }
-// );
+watch(
+    () => props.shouldClear,
+    (newValue) => {
+        if (newValue) {
+            niceSelectInstance?.clear();
+        }
+    }
+);
 </script>
 
 <template>

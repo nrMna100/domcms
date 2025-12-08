@@ -1,154 +1,58 @@
 <script setup lang="ts">
-import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
-// import FlatsFilter from '@/classes/FlatsFilter';
-import { watch, ref, computed, type Ref, onMounted } from 'vue';
-import { useGetDataForRendering, useGetFlatsInResidentialComplex } from '@/composables/useCatalog';
-import { executeWithMinimumDelay } from '@/utils/helpers';
-import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
-import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
-import { Fancybox } from '@fancyapps/ui';
 import Menu from '@/classes/Menu';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import AppMobileFlatsFilterData from '@/components/AppMobileFlatsFilterData.vue';
-const { width } = useWindowSize();
-interface Props {
-    limit?: number;
-    type?: string;
-    sort?: string;
-    residentialComplexId?: string;
+import { ref, watch, watchEffect } from 'vue';
+import AppSwitch from '@/components/AppSwitch.vue';
+import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
+import AppRangeSlider from '@/components/AppRangeSlider.vue';
+import AppSelect from '@/components/AppSelect.vue';
+
+const props = defineProps<{
     menu?: Menu;
-}
 
-const props = withDefaults(defineProps<Props>(), {
-    limit: 9,
-    type: 'apartment',
-    sort: 'room_count',
-    // residentialComplexId: '9fe42bdb-79a6-4813-9d69-6a1a2bff4d7b', // стройиндустрия
-    residentialComplexId: '9dfb5a79-bcf3-4cc0-a99c-3080fcd2b876', // Domcms
+    pagination?: Object;
+    defaultFilter?: Object;
+
+    filterDataForUpdate?: Object;
+    isLoading?: Boolean;
+    showLoader?: Boolean;
+
+    shouldClear?: Boolean;
+}>();
+
+const emit = defineEmits(['update:filterDataForUpdate', 'update:shouldClear']);
+
+const localFilter = ref({
+    rooms: [],
+    buildings: [],
+    min_area: props?.defaultFilter?.min_area,
+    max_area: props?.defaultFilter?.max_area,
+    min_price: props?.defaultFilter?.min_price,
+    max_price: props?.defaultFilter?.max_price,
+    is_promotional: false,
 });
-
-let allFlatsInResidentialComplexResponse = ref<object | null>(null);
-let isLoading = ref<boolean>(true);
-let noFlatsInResidentialComplex = ref<boolean | null>(null);
-let allBuildings = ref<object | null>(null);
-let initFailed = ref<boolean | null>(null);
-let showLoader = ref<boolean | null>(null);
-let allFlatsAreLoaded = ref<boolean | null>(null);
-let flats = ref([]);
-
-let defaultFilter = ref({});
-let filterDataForUpdate = ref({});
-
-let pagination = ref({});
-
-async function init() {
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetFlatsInResidentialComplex(
-            {
-                limit: props.limit,
-                type: props.type,
-                sort: props.sort,
-            },
-            props.residentialComplexId
-        );
-
-        isLoading.value = false;
-
-        if (!allFlatsInResidentialComplexResponse?.value) {
-            initFailed.value = true;
-            return;
-        }
-
-        defaultFilter.value = JSON.parse(
-            JSON.stringify(allFlatsInResidentialComplexResponse?.value?.apartments?.filters)
-        );
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
-
-        noFlatsInResidentialComplex.value =
-            allFlatsInResidentialComplexResponse?.value?.apartments?.items?.length === 0;
-
-        if (noFlatsInResidentialComplex.value) {
-            initFailed.value = true;
-            return;
-        }
-
-        allBuildings = allFlatsInResidentialComplexResponse?.value?.apartments?.filters?.buildings;
-    } catch (error) {
-        initFailed.value = true;
-        console.error('An error occurred during initialization:', error);
-    }
-}
-
-const fetchCatalogData = async (filterDataForUpdate, params) => {
-    showLoader.value = true;
-
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
-            filterDataForUpdate,
-            params
-        );
-
-        showLoader.value = false;
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
-
-        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
-    } catch (error) {
-        showLoader.value = false;
-        console.error('Failed to fetch:', error);
-    }
-};
-
-async function showMore(filterDataForUpdate) {
-    const params = {
-        limit: props.limit,
-        type: props.type,
-        sort: props.sort,
-        page: pagination.value.current + 1,
+const resetFilter = () => {
+    localFilter.value = {
+        rooms: [],
+        buildings: [],
+        min_area: props?.defaultFilter?.min_area,
+        max_area: props?.defaultFilter?.max_area,
+        min_price: props?.defaultFilter?.min_price,
+        max_price: props?.defaultFilter?.max_price,
+        is_promotional: false,
     };
 
-    showLoader.value = true;
-
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
-            filterDataForUpdate,
-            params
-        );
-
-        showLoader.value = false;
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value.push(...allFlatsInResidentialComplexResponse?.value?.apartments?.items);
-
-        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
-    } catch (error) {
-        showLoader.value = false;
-        console.error('Failed to fetch:', error);
-    }
-}
+    emit('update:shouldClear', true);
+};
 
 watch(
-    filterDataForUpdate,
-    (newFilters) => {
-        fetchCatalogData(newFilters, {
-            limit: props.limit,
-            type: props.type,
-            sort: props.sort,
-        });
+    localFilter,
+    (newValue) => {
+        emit('update:filterDataForUpdate', newValue);
     },
     { deep: true }
 );
-
-onMounted(() => {
-    init();
-});
 </script>
 
 <template>
@@ -184,6 +88,7 @@ onMounted(() => {
                 <p class="full-size-flats-filter-menu__title">Фильтр</p>
 
                 <AppResetFilterBtn
+                    @click="resetFilter"
                     :disabled="showLoader"
                     size="small"
                     color="grey"
@@ -201,12 +106,73 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <AppMobileFlatsFilterData
-                    v-else
-                    v-model="filterDataForUpdate"
-                    :defaultFilter="defaultFilter"
-                    :pagination="pagination"
-                />
+                <div v-else class="full-size-flats-filter-menu__inputs">
+                    <AppNumberOfRooms
+                        v-if="defaultFilter?.rooms"
+                        label="Количество комнат"
+                        :rooms="defaultFilter?.rooms"
+                        v-model="localFilter.rooms"
+                    />
+
+                    <AppSelect
+                        v-if="defaultFilter?.buildings && defaultFilter.buildings.length > 1"
+                        :firstOptionIsSelected="false"
+                        :multiple="true"
+                        :options="defaultFilter?.buildings"
+                        label="Дома"
+                        :niceSelectData="{
+                            searchable: false,
+                            placeholder: 'Выберите дом',
+                            selectedtext: 'выбрано',
+                        }"
+                        :shouldClear="shouldClear"
+                        v-model="localFilter.buildings"
+                    />
+
+                    <AppRangeSlider
+                        label="Площадь"
+                        name="area"
+                        v-model:min-value="localFilter.min_area"
+                        v-model:max-value="localFilter.max_area"
+                        :defaultMinValue="defaultFilter?.min_area"
+                        :defaultMaxValue="defaultFilter?.max_area"
+                        :shouldClear="shouldClear"
+                        :format="{
+                            mark: ',',
+                            decimals: 2,
+                        }"
+                    />
+
+                    <AppRangeSlider
+                        label="Цена"
+                        name="price"
+                        v-model:min-value="localFilter.min_price"
+                        v-model:max-value="localFilter.max_price"
+                        :defaultMinValue="defaultFilter?.min_price"
+                        :defaultMaxValue="defaultFilter?.max_price"
+                        :shouldClear="shouldClear"
+                        :format="{
+                            thousand: ' ',
+                            decimals: 0,
+                        }"
+                    />
+
+                    <AppSwitch
+                        class="full-size-flats-filter-menu__switch"
+                        v-if="props?.defaultFilter?.is_promotional"
+                        v-model="localFilter.is_promotional"
+                        name="has_sale"
+                        label="Только по акции"
+                    />
+                </div>
+
+                <!--                <AppMobileFlatsFilterData-->
+                <!--                    v-else-->
+                <!--                    @update:modelValue="updateFilterData"-->
+                <!--                    :defaultFilter="defaultFilter"-->
+                <!--                    :pagination="pagination"-->
+                <!--                    :shouldClear="shouldClear"-->
+                <!--                />-->
 
                 <div class="full-size-flats-filter-menu__button-wrapper">
                     <AppButton

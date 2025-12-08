@@ -1,45 +1,34 @@
 <script setup lang="ts">
 import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
-// import FlatsFilter from '@/classes/FlatsFilter';
-import { watch, ref, computed, type Ref, onMounted } from 'vue';
-import { useGetDataForRendering, useGetFlatsInResidentialComplex } from '@/composables/useCatalog';
-import { executeWithMinimumDelay } from '@/utils/helpers';
+import { computed } from 'vue';
 import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
-import { Fancybox } from '@fancyapps/ui';
 import Menu from '@/classes/Menu';
 const { width } = useWindowSize();
-interface Props {
-    limit?: number;
-    type?: string;
-    sort?: string;
-    residentialComplexId?: string;
+
+const props = defineProps<{
     filterMenu?: Menu;
-}
+    settingsData?: Object;
 
-const props = withDefaults(defineProps<Props>(), {
-    limit: 9,
-    type: 'apartment',
-    sort: 'room_count',
-    // residentialComplexId: '9fe42bdb-79a6-4813-9d69-6a1a2bff4d7b', // стройиндустрия
-    residentialComplexId: '9dfb5a79-bcf3-4cc0-a99c-3080fcd2b876', // Domcms
+    flats?: Array<any>;
+    pagination?: Object;
+    defaultFilter?: Object;
+
+    filterDataForUpdate?: Object;
+    isLoading?: Boolean;
+    initFailed?: Boolean;
+    showLoader?: Boolean;
+    shouldClear?: Boolean;
+
+    showMore?: Function;
+}>();
+
+const emit = defineEmits(['update:filterDataForUpdate', 'update:shouldClear']);
+
+let allFlatsAreLoaded = computed(() => {
+    return props?.flats?.length === props?.pagination?.total;
 });
-
-let allFlatsInResidentialComplexResponse = ref<object | null>(null);
-let isLoading = ref<boolean>(true);
-let noFlatsInResidentialComplex = ref<boolean | null>(null);
-let allBuildings = ref<object | null>(null);
-let initFailed = ref<boolean | null>(null);
-let showLoader = ref<boolean | null>(null);
-let allFlatsAreLoaded = ref<boolean | null>(null);
-let flats = ref([]);
-
-let defaultFilter = ref({});
-let filterDataForUpdate = ref({});
-
-let pagination = ref({});
-
 const getFlatsCardToDisplay = () => {
     if (width.value > 1376) return 9;
     if (width.value > 768) return 6;
@@ -48,115 +37,12 @@ const getFlatsCardToDisplay = () => {
 
 const flatsCardToDisplay = getFlatsCardToDisplay();
 
-async function init() {
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetFlatsInResidentialComplex(
-            {
-                limit: props.limit,
-                type: props.type,
-                sort: props.sort,
-            },
-            props.residentialComplexId
-        );
-
-        isLoading.value = false;
-
-        if (!allFlatsInResidentialComplexResponse?.value) {
-            initFailed.value = true;
-            return;
-        }
-
-        defaultFilter.value = JSON.parse(
-            JSON.stringify(allFlatsInResidentialComplexResponse?.value?.apartments?.filters)
-        );
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
-
-        noFlatsInResidentialComplex.value =
-            allFlatsInResidentialComplexResponse?.value?.apartments?.items?.length === 0;
-
-        if (noFlatsInResidentialComplex.value) {
-            initFailed.value = true;
-            return;
-        }
-
-        allBuildings = allFlatsInResidentialComplexResponse?.value?.apartments?.filters?.buildings;
-    } catch (error) {
-        initFailed.value = true;
-        console.error('An error occurred during initialization:', error);
-    }
-}
-
-const fetchCatalogData = async (filterDataForUpdate, params) => {
-    showLoader.value = true;
-
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
-            filterDataForUpdate,
-            params
-        );
-
-        showLoader.value = false;
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value = allFlatsInResidentialComplexResponse?.value?.apartments?.items;
-
-        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
-    } catch (error) {
-        showLoader.value = false;
-        console.error('Failed to fetch:', error);
-    }
+const updateFilterData = (newFilter: Object) => {
+    emit('update:filterDataForUpdate', newFilter);
 };
-
-async function showMore(filterDataForUpdate) {
-    const params = {
-        limit: props.limit,
-        type: props.type,
-        sort: props.sort,
-        id: props.residentialComplexId,
-        page: pagination.value.current + 1,
-    };
-
-    showLoader.value = true;
-
-    try {
-        allFlatsInResidentialComplexResponse.value = await useGetDataForRendering(
-            filterDataForUpdate,
-            params
-        );
-
-        showLoader.value = false;
-
-        pagination.value = allFlatsInResidentialComplexResponse?.value?.apartments?.pagination;
-
-        flats.value.push(...allFlatsInResidentialComplexResponse?.value?.apartments?.items);
-
-        allFlatsAreLoaded.value = flats.value.length === pagination.value.total;
-    } catch (error) {
-        showLoader.value = false;
-        console.error('Failed to fetch:', error);
-    }
-}
-
-watch(
-    filterDataForUpdate,
-    (newFilters) => {
-        fetchCatalogData(newFilters, {
-            limit: props.limit,
-            type: props.type,
-            id: props.residentialComplexId,
-            sort: props.sort,
-        });
-    },
-    { deep: true }
-);
-
-onMounted(() => {
-    init();
-});
+const updateShouldClear = (newValue: Boolean) => {
+    emit('update:shouldClear', newValue);
+};
 </script>
 
 <template>
@@ -182,9 +68,11 @@ onMounted(() => {
 
                             <AppDesktopFlatsFilterData
                                 v-else
-                                v-model="filterDataForUpdate"
+                                @update:modelValue="updateFilterData"
                                 :defaultFilter="defaultFilter"
                                 :pagination="pagination"
+                                :shouldClear="shouldClear"
+                                @update:shouldClear="updateShouldClear"
                             />
                         </div>
                     </div>
@@ -231,14 +119,9 @@ onMounted(() => {
 
                                 <template v-else v-for="flat in flats" :key="flat.id">
                                     <AppFlatCard
+                                        :settingsData="settingsData"
                                         :flat="flat"
-                                        :config="
-                                            allFlatsInResidentialComplexResponse?.apartments?.config
-                                        "
-                                        :buildings="
-                                            allFlatsInResidentialComplexResponse?.apartments
-                                                ?.filters?.buildings
-                                        "
+                                        :buildings="defaultFilter?.buildings"
                                     />
                                 </template>
                             </div>
