@@ -7,6 +7,8 @@ use App\Data\Main\SliderData;
 use App\Data\SeoData;
 use App\Helpers\SeoHelper;
 use App\Models\Field;
+use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
+use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 
@@ -53,11 +55,48 @@ class   MainController extends Controller
                 }
 
                 $page_data['slider'] = SliderData::from([
-                    'slides' => $slides,
+                    'fields' => $additionalFields,
                     'order' => $block->order,
-                    'fields' => $additionalFields
+                    'slides' => $slides,
                 ]);
             }
+            if ($block->string_value === 'about_project') {
+                $additionalFields = $slides = [];
+                foreach (AboutProjectScreen::getAdditionalFields() as $name => $type) {
+                    $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                }
+                foreach ($block->fields()->where('name', 'slide')->orderBy('order')->get() as $slide) {
+                    $slides[] = [
+                        'image' => $slide->media()->first()?->url() ?? $slide->attachments()->first()?->url(),
+                        'title' => $slide->string_value,
+                        'text' => $slide->text_value,
+                    ];
+                }
+                $page_data['about_project'] = [
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                    'slides' => $slides,
+                ];
+            }
+            if ($block->string_value === 'apartments') {
+                $additionalFields = [];
+                foreach (ApartmentsScreen::getAdditionalFields() as $name => $type) {
+                    $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                }
+                $page_data['apartments'] = [
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                ];
+            }
+            if ($block->string_value === 'gallery') {}
+            if ($block->string_value === 'infrastructure') {}
+            if ($block->string_value === 'payment_types') {}
+            if ($block->string_value === 'banks') {}
+            if ($block->string_value === 'non_residential') {}
+            if ($block->string_value === 'building_steps') {}
+            if ($block->string_value === 'about_developer') {}
+            if ($block->string_value === 'contacts') {}
+            if ($block->string_value === 'form') {}
         }
 
         return Inertia::render('Main', [

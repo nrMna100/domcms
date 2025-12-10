@@ -6,6 +6,7 @@ use App\Http\Middleware\ShareCommonData;
 use App\Models\Settings;
 use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
@@ -126,6 +127,8 @@ class SiteSettingsScreen extends Screen
      */
     public function query(): iterable
     {
+        Log::info('TEst');
+
         $settings = Settings::all();
         $data = [];
 
