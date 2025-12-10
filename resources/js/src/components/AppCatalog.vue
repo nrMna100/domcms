@@ -10,6 +10,8 @@ import AppSwitch from '@/components/AppSwitch.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
+import Descr from '@/components/MainScreen/Descr.vue';
+import { setButtonColors } from '@/utils/helpers';
 const { width } = useWindowSize();
 
 const props = defineProps<{
@@ -26,9 +28,11 @@ const props = defineProps<{
 
     showMore?: Function;
     getDefaultParams?: Function;
+    fields?: Object,
+    menu: Menu,
 }>();
 
-const emit = defineEmits(['update:filterDataForUpdate']);
+const emit = defineEmits(['update:filterDataForUpdate', 'open-modal']);
 
 let allFlatsAreLoaded = computed(() => {
     return props?.flats?.length === props?.pagination?.total;
@@ -66,7 +70,9 @@ watch(
 <template>
     <div class="flats section">
         <div class="container">
-            <h2 class="section__title section__title--color--black">Выбрать квартиры</h2>
+            <h2 v-if="fields?.title" class="section__title section__title--color--black">
+                {{ fields.title }}
+            </h2>
 
             <div class="section__content">
                 <template v-if="!initFailed">
@@ -84,11 +90,11 @@ watch(
                                 </div>
                             </div>
 
-                            <div v-else class="desktop-flats-filter__wrapper">
+                            <div v-else class="desktop-flats-filter__wrapper" :style="{'--accent-filter-color': fields?.main_color}">
                                 <div class="desktop-flats-filter__inputs">
                                     <AppNumberOfRooms
                                         v-if="defaultFilter?.rooms"
-                                        label="Количество комнат"
+                                        :label="fields?.rooms_count_label"
                                         :rooms="defaultFilter?.rooms"
                                         v-model="localFilter.rooms"
                                     />
@@ -102,7 +108,7 @@ watch(
                                         :firstOptionIsSelected="false"
                                         :multiple="true"
                                         :options="defaultFilter?.buildings"
-                                        label="Дома"
+                                        :label="fields?.building_number_label"
                                         :niceSelectData="{
                                             searchable: false,
                                             placeholder: 'Выберите дом',
@@ -113,7 +119,7 @@ watch(
 
                                     <AppRangeSlider
                                         ref="areaRangeSliderRef"
-                                        label="Площадь"
+                                        :label="fields?.area_label"
                                         name="area"
                                         v-model:min-value="localFilter.min_area"
                                         v-model:max-value="localFilter.max_area"
@@ -127,7 +133,7 @@ watch(
 
                                     <AppRangeSlider
                                         ref="priceRangeSliderRef"
-                                        label="Цена"
+                                        :label="fields?.cost_label"
                                         name="price"
                                         v-model:min-value="localFilter.min_price"
                                         v-model:max-value="localFilter.max_price"
@@ -144,12 +150,12 @@ watch(
                                     v-if="props?.defaultFilter?.is_promotional"
                                     v-model="localFilter.is_promotional"
                                     name="has_sale"
-                                    label="Только по акции"
+                                    :label="fields?.action_filter_label"
                                 />
 
                                 <div class="desktop-flats-filter__footer-wrapper">
                                     <span class="desktop-flats-filter__found-flats">
-                                        Найдено
+                                        {{ fields?.search_results_prefix }}
                                         <span class="desktop-flats-filter__amount-found-flats">
                                             {{ props?.pagination?.total }}
                                         </span>
@@ -159,7 +165,7 @@ watch(
                                         @click="resetFilter"
                                         size="default"
                                         color="black"
-                                        label="Сбросить"
+                                        :label="fields.clear_filter_label"
                                     />
                                 </div>
                             </div>
@@ -168,7 +174,8 @@ watch(
 
                     <AppButton
                         class="flats__open-filter-menu-btn"
-                        label="Фильтр"
+                        :label="fields?.open_filter_label"
+                        :colors="setButtonColors('open_filter', fields)"
                         @click="filterMenu?.open()"
                     >
                         <template v-slot:icon>
@@ -208,9 +215,12 @@ watch(
 
                                 <template v-else v-for="flat in flats" :key="flat.id">
                                     <AppFlatCard
+                                        :menu="menu"
+                                        :fields="fields"
                                         :settingsData="settingsData"
                                         :flat="flat"
                                         :buildings="defaultFilter?.buildings"
+                                        @open-modal="emit('open-modal', $event)"
                                     />
                                 </template>
                             </div>
@@ -224,7 +234,8 @@ watch(
                                     type: 'submit',
                                     hasPreloader: true,
                                 }"
-                                label="Показать еще"
+                                :colors="setButtonColors('show_more', fields)"
+                                :label="fields?.show_more_label"
                             />
                         </div>
                     </div>

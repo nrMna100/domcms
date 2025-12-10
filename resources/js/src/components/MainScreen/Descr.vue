@@ -3,7 +3,7 @@ import AppButton from '@/components/AppButton.vue';
 import AppSliderButton from '@/components/AppSliderButton.vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
 import Menu from '@/classes/Menu';
-import { getButtonColors, getModalData } from '@/utils/helpers';
+import {getModalData } from '@/utils/helpers';
 
 const props = defineProps({
     fields: Object,
@@ -40,7 +40,6 @@ const emit = defineEmits(['open-modal']);
             </p>
 
             <AppButton
-                :colors="getButtonColors(fields)"
                 :label="fields?.button_value"
                 :modalData="getModalData(fields)"
                 class="main-screen-descr__open-modal-btn"

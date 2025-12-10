@@ -26,7 +26,6 @@ class ApartmentsScreen extends Screen
     public static array $additional_fields = [
         'title' => 'string_value',
         'data_source' => 'string_value',
-        'residential_complex_id' => 'string_value',
         'domoplaner_feed_id' => 'string_value',
         'main_color' => 'string_value',
         'rooms_count_label' => 'string_value',
@@ -40,6 +39,19 @@ class ApartmentsScreen extends Screen
         'close_menu_label' => 'string_value',
         'filter_title_label' => 'string_value',
         'clear_filter_mobile_label' => 'string_value',
+
+        'open_filter_label' => 'string_value',
+        'open_filter_background_color' => 'string_value',
+        'open_filter_label_color' => 'string_value',
+        'open_filter_border_color' => 'string_value',
+        'open_filter_icon_fill_color' => 'string_value',
+        'open_filter_icon_border_color' => 'string_value',
+        'open_filter_background_hover_color' => 'string_value',
+        'open_filter_label_hover_color' => 'string_value',
+        'open_filter_border_hover_color' => 'string_value',
+        'open_filter_icon_fill_hover_color' => 'string_value',
+        'open_filter_icon_border_hover_color' => 'string_value',
+
         'modal_title' => 'string_value',
         'modal_subtitle' => 'string_value',
         'modal_submit_label' => 'string_value',
@@ -48,26 +60,51 @@ class ApartmentsScreen extends Screen
         'modal_submit_border_color' => 'string_value',
         'modal_submit_icon_fill_color' => 'string_value',
         'modal_submit_icon_border_color' => 'string_value',
+        'modal_submit_background_hover_color' => 'string_value',
+        'modal_submit_label_hover_color' => 'string_value',
+        'modal_submit_border_hover_color' => 'string_value',
+        'modal_submit_icon_fill_hover_color' => 'string_value',
+        'modal_submit_icon_border_hover_color' => 'string_value',
+
         'yandex_goal' => 'string_value',
         'action_button_label' => 'string_value',
         'discount_label' => 'string_value',
-        'show_more_label' => 'string_value',
+
         'filter_submit_label' => 'string_value',
-        'open_filter_background_color' => 'string_value',
-        'open_filter_label_color' => 'string_value',
-        'open_filter_border_color' => 'string_value',
-        'open_filter_icon_fill_color' => 'string_value',
-        'open_filter_icon_border_color' => 'string_value',
+
+        'open_modal_background_color' => 'string_value',
+        'open_modal_label_color' => 'string_value',
+        'open_modal_border_color' => 'string_value',
+        'open_modal_icon_fill_color' => 'string_value',
+        'open_modal_icon_border_color' => 'string_value',
+        'open_modal_background_hover_color' => 'string_value',
+        'open_modal_label_hover_color' => 'string_value',
+        'open_modal_border_hover_color' => 'string_value',
+        'open_modal_icon_fill_hover_color' => 'string_value',
+        'open_modal_icon_border_hover_color' => 'string_value',
+
         'submit_filter_background_color' => 'string_value',
         'submit_filter_label_color' => 'string_value',
         'submit_filter_border_color' => 'string_value',
         'submit_filter_icon_fill_color' => 'string_value',
         'submit_filter_icon_border_color' => 'string_value',
+        'submit_filter_background_hover_color' => 'string_value',
+        'submit_filter_label_hover_color' => 'string_value',
+        'submit_filter_border_hover_color' => 'string_value',
+        'submit_filter_icon_fill_hover_color' => 'string_value',
+        'submit_filter_icon_border_hover_color' => 'string_value',
+
+        'show_more_label' => 'string_value',
         'show_more_background_color' => 'string_value',
         'show_more_label_color' => 'string_value',
         'show_more_border_color' => 'string_value',
         'show_more_icon_fill_color' => 'string_value',
         'show_more_icon_border_color' => 'string_value',
+        'show_more_background_hover_color' => 'string_value',
+        'show_more_label_hover_color' => 'string_value',
+        'show_more_border_hover_color' => 'string_value',
+        'show_more_icon_fill_hover_color' => 'string_value',
+        'show_more_icon_border_hover_color' => 'string_value',
     ];
 
     /**
@@ -178,15 +215,32 @@ class ApartmentsScreen extends Screen
 
                             ]),
                             (new ButtonColorsLayout())
+                                ->prefix('open_modal')
+                                ->title('Цвета кнопки открытия модального окна'),
+                            (new ButtonColorsLayout())
                                 ->prefix('modal_submit')
                                 ->title('Цвета кнопки модального окна'),
                         ],
-                        'Кнопка открытия фильтра' => (new ButtonColorsLayout())
-                            ->prefix('open_filter'),
+                        'Кнопка открытия фильтра' => [
+                            Layout::rows([
+                                Input::make('open_filter_label')
+                                    ->title('Лейбл')
+                            ]),
+                            (new ButtonColorsLayout())
+                                ->prefix('open_filter')
+                                ->title('Цвета'),
+                        ],
                         'Кнопка применения фильтра' => (new ButtonColorsLayout())
                             ->prefix('submit_filter'),
-                        'Кнопка «Показать еще»' => (new ButtonColorsLayout())
-                            ->prefix('show_more'),
+                        'Кнопка «Показать еще»' => [
+                            Layout::rows([
+                                Input::make('show_more_label')
+                                    ->title('Лейбл')
+                            ]),
+                            (new ButtonColorsLayout())
+                                ->prefix('show_more')
+                                ->title('Цвета'),
+                        ]
                     ]),
 
                 ],

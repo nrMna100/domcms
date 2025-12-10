@@ -10,20 +10,21 @@ export function getModalData(fields?: Object): Object {
     };
 }
 
-export function getButtonColors(fields?: Object): Object {
+export function setButtonColors(prefix: string, fields?: Record<string, any>): Object {
     return {
-        button_background_color: fields?.button_background_color ?? '',
-        button_background_hover_color: fields?.button_background_hover_color ?? '',
-        button_border_color: fields?.button_border_color ?? '',
-        button_border_hover_color: fields?.button_border_hover_color ?? '',
-        button_icon_border_color: fields?.button_icon_border_color ?? '',
-        button_icon_border_hover_color: fields?.button_icon_border_hover_color ?? '',
-        button_icon_fill_color: fields?.button_icon_fill_color ?? '',
-        button_icon_fill_hover_color: fields?.button_icon_fill_hover_color ?? '',
-        button_label_color: fields?.button_label_color ?? '',
-        button_label_hover_color: fields?.button_label_hover_color ?? '',
-        button_value: fields?.button_value ?? '',
-    };
+        labelColor: fields?.[`${prefix}_label_color`],
+        backgroundColor: fields?.[`${prefix}_background_color`],
+        borderColor: fields?.[`${prefix}_border_color`],
+        iconFillColor: fields?.[`${prefix}_icon_fill_color`],
+        iconBorderColor: fields?.[`${prefix}_icon_border_color`],
+        labelHoverColor: fields?.[`${prefix}_label_hover_color`],
+        backgroundHoverColor:
+            fields?.[`${prefix}_background_hover_color`],
+        borderHoverColor: fields?.[`${prefix}_border_hover_color`],
+        iconFillHoverColor: fields?.[`${prefix}_icon_fill_hover_color`],
+        iconBorderHoverColor:
+            fields?.[`${prefix}_icon_border_hover_color`]
+    }
 }
 
 export const executeWithMinimumDelay = async (promise: Promise<any>, delayMs: number) => {

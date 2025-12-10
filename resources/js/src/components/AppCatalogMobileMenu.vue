@@ -7,6 +7,7 @@ import AppSwitch from '@/components/AppSwitch.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppSelect from '@/components/AppSelect.vue';
+import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps<{
     menu?: Menu;
@@ -19,6 +20,7 @@ const props = defineProps<{
 
     shouldClear?: Boolean;
     getDefaultParams?: Function;
+    fields?: Object,
 }>();
 
 const emit = defineEmits(['update:filterDataForUpdate', 'update:shouldClear']);
@@ -53,7 +55,6 @@ watch(
                     @click="menu.close()"
                     class="close-full-size-flats-filter-menu-btn"
                     type="button"
-                    aria-label="Закрыть меню"
                 >
                     <svg
                         class="close-full-size-flats-filter-menu-btn__icon"
@@ -72,17 +73,21 @@ watch(
                         />
                     </svg>
 
-                    <span class="close-full-size-flats-filter-menu-btn__label"> Назад </span>
+                    <span v-if="fields?.close_menu_label" class="close-full-size-flats-filter-menu-btn__label">
+                       {{ fields.close_menu_label }}
+                    </span>
                 </button>
 
-                <p class="full-size-flats-filter-menu__title">Фильтр</p>
+                <p class="full-size-flats-filter-menu__title">
+                    {{ fields.filter_title_label }}
+                </p>
 
                 <AppResetFilterBtn
                     @click="resetFilter"
                     :disabled="showLoader"
                     size="small"
                     color="grey"
-                    label="Сбросить"
+                    :label="fields.clear_filter_mobile_label"
                 />
             </div>
 
@@ -99,7 +104,7 @@ watch(
                 <div v-else class="full-size-flats-filter-menu__inputs">
                     <AppNumberOfRooms
                         v-if="defaultFilter?.rooms"
-                        label="Количество комнат"
+                        :label="fields?.rooms_count_label"
                         :rooms="defaultFilter?.rooms"
                         v-model="localFilter.rooms"
                     />
@@ -110,7 +115,7 @@ watch(
                         :firstOptionIsSelected="false"
                         :multiple="true"
                         :options="defaultFilter?.buildings"
-                        label="Дома"
+                        :label="fields?.building_number_label"
                         :niceSelectData="{
                             searchable: false,
                             placeholder: 'Выберите дом',
@@ -121,7 +126,7 @@ watch(
 
                     <AppRangeSlider
                         ref="areaRangeSliderRef"
-                        label="Площадь"
+                        :label="fields?.area_label"
                         name="area"
                         v-model:min-value="localFilter.min_area"
                         v-model:max-value="localFilter.max_area"
@@ -135,7 +140,7 @@ watch(
 
                     <AppRangeSlider
                         ref="priceRangeSliderRef"
-                        label="Цена"
+                        :label="fields?.cost_label"
                         name="price"
                         v-model:min-value="localFilter.min_price"
                         v-model:max-value="localFilter.max_price"
@@ -152,7 +157,7 @@ watch(
                         v-if="props?.defaultFilter?.is_promotional"
                         v-model="localFilter.is_promotional"
                         name="has_sale"
-                        label="Только по акции"
+                        :label="fields?.action_filter_label"
                     />
                 </div>
 
@@ -160,9 +165,10 @@ watch(
                     <AppButton
                         :disabled="showLoader"
                         :labelPostfix="pagination?.total"
+                        :colors="setButtonColors('submit_filter', fields)"
                         @click="menu.close()"
                         class="full-size-flats-filter-menu__show-filtered-flats-btn"
-                        label="Показать"
+                        :label="fields?.search_results_prefix"
                     />
                 </div>
             </div>

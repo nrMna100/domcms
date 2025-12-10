@@ -16,7 +16,7 @@
 
     @include mixins.interactive-states {
         & .reset-filter-btn__label {
-            //color: var(--accent-filter-color);
+            color: var(--accent-filter-color, var(--common-site-accent))
         }
     }
 
@@ -46,7 +46,7 @@
         @include mixins.square-size(2.4rem);
 
         & path {
-            fill: var(--accent-filter-color);
+            fill: var(--accent-filter-color, var(--common-site-accent))
         }
     }
 

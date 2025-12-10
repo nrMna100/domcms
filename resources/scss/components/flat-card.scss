@@ -50,7 +50,7 @@ $z-flat-card: content, tag-tiles;
         &--theme {
             &--accent {
                 color: var(--#{variables.$prefix}-white, #fff);
-                background-color: var(--accent-color);
+                background-color:  var(--accent-color, var(--common-site-accent));
             }
         }
     }
@@ -80,7 +80,7 @@ $z-flat-card: content, tag-tiles;
     &__pagination {
         --swiper-pagination-bullet-horizontal-gap: 2px;
         --swiper-pagination-bullet-inactive-opacity: 1;
-        --swiper-pagination-color: var(--accent-color);
+        --swiper-pagination-color:  var(--accent-color, var(--common-site-accent));
         --swiper-pagination-bullet-inactive-color: var(--#{variables.$prefix}-dark-grey, #787878);
 
         position: absolute;
@@ -152,7 +152,7 @@ $z-flat-card: content, tag-tiles;
                 @include mixins.square-size(0.6rem);
 
                 align-self: center;
-                background-color: var(--accent-color);
+                background-color:  var(--accent-color, var(--common-site-accent));
                 border-radius: 50%;
             }
         }
@@ -184,7 +184,7 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__price {
-        @include mixins.text-style($size: 2rem, $weight: 600, $color: var(--accent-color));
+        @include mixins.text-style($size: 2rem, $weight: 600, $color:  var(--accent-color, var(--common-site-accent)));
 
         @include mixins.breakpoint('phones') {
             @include mixins.text-scale(1.8rem);
@@ -197,10 +197,10 @@ $z-flat-card: content, tag-tiles;
 
     &__discount {
         padding: functions.spacing-step(1) functions.spacing-step(2);
-        background-color: var(--accent-color);
+        background-color:  var(--accent-color, var(--common-site-accent));
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
-        @include mixins.text-style($size: 1.2rem, $weight: var(--#{variables.$prefix}-white, #fff));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-white, #fff));
     }
 
     &__tags-wrapper {

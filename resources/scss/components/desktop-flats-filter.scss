@@ -47,7 +47,7 @@
     }
 
     &__amount-found-flats {
-        //color: var(--accent-filter-color);
+        color: var(--accent-filter-color, var(--common-site-accent))
     }
 }
 

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useStorage } from '@vueuse/core';
 import MainButton from '@/components/AppButton.vue';
+import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps({
     settingsData: Object,
@@ -32,20 +33,7 @@ const acceptCookies = () => {
                     theme="dark"
                     :label="settingsData?.popup_cookie_button_label"
                     @click="acceptCookies"
-                    :colors="{
-                        labelColor: settingsData?.popup_cookie_button_label_color,
-                        backgroundColor: settingsData?.popup_cookie_button_background_color,
-                        borderColor: settingsData?.popup_cookie_button_border_color,
-                        iconFillColor: settingsData?.popup_cookie_button_icon_fill_color,
-                        iconBorderColor: settingsData?.popup_cookie_button_icon_border_color,
-                        labelHoverColor: settingsData?.popup_cookie_button_label_hover_color,
-                        backgroundHoverColor:
-                            settingsData?.popup_cookie_button_background_hover_color,
-                        borderHoverColor: settingsData?.popup_cookie_button_border_hover_color,
-                        iconFillHoverColor: settingsData?.popup_cookie_button_icon_fill_hover_color,
-                        iconBorderHoverColor:
-                            settingsData?.popup_cookie_button_icon_border_hover_color,
-                    }"
+                    :colors="setButtonColors('popup_cookie_button', settingsData)"
                     :buttonData="{
                         type: 'button',
                         hasPreloader: false,

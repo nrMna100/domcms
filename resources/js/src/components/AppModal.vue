@@ -6,6 +6,7 @@ import AppButton from '@/components/AppButton.vue';
 import AppAgreement from '@/components/AppAgreement.vue';
 import Menu from '@/classes/Menu';
 import ColorsData = App.Data.ColorsData;
+import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps({
     settingsData: Object,
@@ -96,18 +97,7 @@ const handleFormSuccess = () => {
                         hasPreloader: true,
                         isLoading: isSubmitting,
                     }"
-                    :colors="{
-                        labelColor: colorsData?.modal_submit_label_color,
-                        backgroundColor: colorsData?.modal_submit_background_color,
-                        borderColor: colorsData?.modal_submit_border_color,
-                        iconFillColor: colorsData?.modal_submit_icon_fill_color,
-                        iconBorderColor: colorsData?.modal_submit_icon_border_color,
-                        labelHoverColor: colorsData?.modal_submit_label_hover_color,
-                        backgroundHoverColor: colorsData?.modal_submit_background_hover_color,
-                        borderHoverColor: colorsData?.modal_submit_border_hover_color,
-                        iconFillHoverColor: colorsData?.modal_submit_icon_fill_hover_color,
-                        iconBorderHoverColor: colorsData?.modal_submit_icon_border_hover_color,
-                    }"
+                    :colors="setButtonColors('modal_submit', colorsData)"
                     :label="modalData?.submit_label"
                     class="modal__submit-btn"
                 />

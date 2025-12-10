@@ -87,6 +87,8 @@ const handleFilterUpdate = (newFilter: Object) => {
             />
 
             <AppCatalog
+                :menu="modalMenu"
+                :fields="pageData?.apartments?.fields"
                 :settingsData="settingsData"
                 :filterMenu="filterMenu"
                 :flats="flats"
@@ -98,6 +100,7 @@ const handleFilterUpdate = (newFilter: Object) => {
                 :isLoading="isLoading"
                 :getDefaultParams="getDefaultParams"
                 @update:filterDataForUpdate="handleFilterUpdate"
+                @open-modal="handleModalOpening"
             />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
@@ -122,8 +125,9 @@ const handleFilterUpdate = (newFilter: Object) => {
         <AppThanksModal :settingsData="settingsData" />
     </AppSidebar>
 
-    <AppSidebar :menu="filterMenu" isFullSize :hasCloseButton="false">
+    <AppSidebar v-if="!initFailed" :menu="filterMenu" isFullSize :hasCloseButton="false">
         <AppCatalogMobileMenu
+            :fields="pageData?.apartments?.fields"
             :menu="filterMenu"
             :pagination="pagination"
             :defaultFilter="defaultFilter"

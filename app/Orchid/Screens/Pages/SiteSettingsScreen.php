@@ -55,6 +55,7 @@ class SiteSettingsScreen extends Screen
         'popup_cookie_agreement_text' => 'text_value',
         'popup_cookie_border_color' => 'string_value',
         'popup_cookie_button_label' => 'string_value',
+
         'popup_cookie_button_background_color' => 'string_value',
         'popup_cookie_button_label_color' => 'string_value',
         'popup_cookie_button_border_color' => 'string_value',
@@ -127,8 +128,6 @@ class SiteSettingsScreen extends Screen
      */
     public function query(): iterable
     {
-        Log::info('TEst');
-
         $settings = Settings::all();
         $data = [];
 
