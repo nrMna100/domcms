@@ -9,7 +9,6 @@ interface Props {
     maxValue?: number;
     defaultMinValue?: number;
     defaultMaxValue?: number;
-    shouldClear?: boolean | null;
     format?: Object | null;
 }
 
@@ -21,7 +20,6 @@ const props = withDefaults(defineProps<Props>(), {
     defaultMinValue: 0,
     defaultMaxValue: 0,
     format: null,
-    shouldClear: false,
 });
 
 const emit = defineEmits<{
@@ -35,7 +33,7 @@ const upperInputRef = ref<HTMLInputElement>();
 const sliderLineRef = ref<HTMLElement>();
 
 const { noUiSliderObj, initSlider, currentValues } = useRangeSlider({
-    handlesValues: [props.minValue, props.maxValue],
+    handlesValues: [props.defaultMinValue, props.defaultMaxValue],
     format: props.format,
     lowerInputRef,
     upperInputRef,
@@ -52,14 +50,11 @@ watch(currentValues, (newValues) => {
     emit('change', newValues[0], newValues[1]);
 });
 
-watch(
-    () => props.shouldClear,
-    (newValue) => {
-        if (newValue) {
-            noUiSliderObj.value?.set([props.defaultMinValue, props.defaultMaxValue]);
-        }
-    }
-);
+const clear = () => noUiSliderObj.value?.set([props.defaultMinValue, props.defaultMaxValue]);
+
+defineExpose({
+    clear,
+});
 </script>
 
 <template>

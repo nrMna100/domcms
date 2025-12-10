@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
 import Menu from '@/classes/Menu';
+import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
+import AppSwitch from '@/components/AppSwitch.vue';
+import AppSelect from '@/components/AppSelect.vue';
+import AppRangeSlider from '@/components/AppRangeSlider.vue';
+import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 const { width } = useWindowSize();
 
 const props = defineProps<{
@@ -15,16 +20,15 @@ const props = defineProps<{
     pagination?: Object;
     defaultFilter?: Object;
 
-    filterDataForUpdate?: Object;
     isLoading?: Boolean;
     initFailed?: Boolean;
     showLoader?: Boolean;
-    shouldClear?: Boolean;
 
     showMore?: Function;
+    getDefaultParams?: Function;
 }>();
 
-const emit = defineEmits(['update:filterDataForUpdate', 'update:shouldClear']);
+const emit = defineEmits(['update:filterDataForUpdate']);
 
 let allFlatsAreLoaded = computed(() => {
     return props?.flats?.length === props?.pagination?.total;
@@ -37,12 +41,26 @@ const getFlatsCardToDisplay = () => {
 
 const flatsCardToDisplay = getFlatsCardToDisplay();
 
-const updateFilterData = (newFilter: Object) => {
-    emit('update:filterDataForUpdate', newFilter);
+const localFilter = ref(props?.getDefaultParams());
+
+const selectHouseRef = ref(null);
+const priceRangeSliderRef = ref(null);
+const areaRangeSliderRef = ref(null);
+const resetFilter = () => {
+    localFilter.value = {};
+
+    selectHouseRef?.value?.clear();
+    priceRangeSliderRef?.value?.clear();
+    areaRangeSliderRef?.value?.clear();
 };
-const updateShouldClear = (newValue: Boolean) => {
-    emit('update:shouldClear', newValue);
-};
+
+watch(
+    localFilter,
+    (newValue) => {
+        emit('update:filterDataForUpdate', newValue);
+    },
+    { deep: true }
+);
 </script>
 
 <template>
@@ -66,14 +84,85 @@ const updateShouldClear = (newValue: Boolean) => {
                                 </div>
                             </div>
 
-                            <AppDesktopFlatsFilterData
-                                v-else
-                                @update:modelValue="updateFilterData"
-                                :defaultFilter="defaultFilter"
-                                :pagination="pagination"
-                                :shouldClear="shouldClear"
-                                @update:shouldClear="updateShouldClear"
-                            />
+                            <div v-else class="desktop-flats-filter__wrapper">
+                                <div class="desktop-flats-filter__inputs">
+                                    <AppNumberOfRooms
+                                        v-if="defaultFilter?.rooms"
+                                        label="Количество комнат"
+                                        :rooms="defaultFilter?.rooms"
+                                        v-model="localFilter.rooms"
+                                    />
+
+                                    <AppSelect
+                                        ref="selectHouseRef"
+                                        v-if="
+                                            defaultFilter?.buildings &&
+                                            defaultFilter.buildings.length > 1
+                                        "
+                                        :firstOptionIsSelected="false"
+                                        :multiple="true"
+                                        :options="defaultFilter?.buildings"
+                                        label="Дома"
+                                        :niceSelectData="{
+                                            searchable: false,
+                                            placeholder: 'Выберите дом',
+                                            selectedtext: 'выбрано',
+                                        }"
+                                        v-model="localFilter.buildings"
+                                    />
+
+                                    <AppRangeSlider
+                                        ref="areaRangeSliderRef"
+                                        label="Площадь"
+                                        name="area"
+                                        v-model:min-value="localFilter.min_area"
+                                        v-model:max-value="localFilter.max_area"
+                                        :defaultMinValue="defaultFilter?.min_area"
+                                        :defaultMaxValue="defaultFilter?.max_area"
+                                        :format="{
+                                            mark: ',',
+                                            decimals: 2,
+                                        }"
+                                    />
+
+                                    <AppRangeSlider
+                                        ref="priceRangeSliderRef"
+                                        label="Цена"
+                                        name="price"
+                                        v-model:min-value="localFilter.min_price"
+                                        v-model:max-value="localFilter.max_price"
+                                        :defaultMinValue="defaultFilter?.min_price"
+                                        :defaultMaxValue="defaultFilter?.max_price"
+                                        :format="{
+                                            thousand: ' ',
+                                            decimals: 0,
+                                        }"
+                                    />
+                                </div>
+
+                                <AppSwitch
+                                    v-if="props?.defaultFilter?.is_promotional"
+                                    v-model="localFilter.is_promotional"
+                                    name="has_sale"
+                                    label="Только по акции"
+                                />
+
+                                <div class="desktop-flats-filter__footer-wrapper">
+                                    <span class="desktop-flats-filter__found-flats">
+                                        Найдено
+                                        <span class="desktop-flats-filter__amount-found-flats">
+                                            {{ props?.pagination?.total }}
+                                        </span>
+                                    </span>
+
+                                    <AppResetFilterBtn
+                                        @click="resetFilter"
+                                        size="default"
+                                        color="black"
+                                        label="Сбросить"
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
 

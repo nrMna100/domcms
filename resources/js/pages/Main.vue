@@ -57,15 +57,12 @@ const {
     isLoading,
     initFailed,
     showLoader,
-    shouldClear,
     showMore,
+    getDefaultParams,
 } = useCatalog();
 
 const handleFilterUpdate = (newFilter: Object) => {
     filterDataForUpdate.value = newFilter;
-};
-const updateShouldClear = (newValue: boolean) => {
-    shouldClear.value = newValue;
 };
 </script>
 
@@ -95,14 +92,12 @@ const updateShouldClear = (newValue: boolean) => {
                 :flats="flats"
                 :pagination="pagination"
                 :defaultFilter="defaultFilter"
-                :filterDataForUpdate="filterDataForUpdate"
                 :showMore="showMore"
                 :showLoader="showLoader"
                 :initFailed="initFailed"
                 :isLoading="isLoading"
-                :shouldClear="shouldClear"
+                :getDefaultParams="getDefaultParams"
                 @update:filterDataForUpdate="handleFilterUpdate"
-                @update:shouldClear="updateShouldClear"
             />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
@@ -132,12 +127,10 @@ const updateShouldClear = (newValue: boolean) => {
             :menu="filterMenu"
             :pagination="pagination"
             :defaultFilter="defaultFilter"
-            :filterDataForUpdate="filterDataForUpdate"
             :isLoading="isLoading"
             :showLoader="showLoader"
-            :shouldClear="shouldClear"
+            :getDefaultParams="getDefaultParams"
             @update:filterDataForUpdate="handleFilterUpdate"
-            @update:shouldClear="updateShouldClear"
         />
     </AppSidebar>
 </template>

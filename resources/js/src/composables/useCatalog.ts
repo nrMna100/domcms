@@ -7,17 +7,8 @@ export function useCatalog() {
     let flats = ref([]);
     let pagination = ref({});
     let defaultFilter = ref({});
-    let shouldClear = ref(true);
 
-    let filterDataForUpdate = ref({
-        rooms: [],
-        buildings: [],
-        min_area: defaultFilter.value?.min_area,
-        max_area: defaultFilter.value?.max_area,
-        min_price: defaultFilter.value?.min_price,
-        max_price: defaultFilter.value?.max_price,
-        is_promotional: false,
-    });
+    let filterDataForUpdate = ref({});
     let isLoading = ref<boolean>(true);
     let initFailed = ref<boolean | null>(null);
     let showLoader = ref<boolean | null>(null);
@@ -54,8 +45,6 @@ export function useCatalog() {
             const response = await axios.get('/api/apartment.items.get', {
                 params: { ...cleanedCatalogParams, ...defaultQueryParams },
             });
-
-            shouldClear.value = false;
 
             return response.data;
         } catch (error) {
@@ -114,6 +103,18 @@ export function useCatalog() {
         flats.value.push(...catalogApiResponse?.value?.result?.items);
     }
 
+    const getDefaultParams = () => {
+        return {
+            rooms: [],
+            buildings: [],
+            min_area: defaultFilter.value?.min_area,
+            max_area: defaultFilter.value?.max_area,
+            min_price: defaultFilter.value?.min_price,
+            max_price: defaultFilter.value?.max_price,
+            is_promotional: false,
+        };
+    };
+
     watch(
         filterDataForUpdate,
         (newFilters) => {
@@ -131,10 +132,10 @@ export function useCatalog() {
         pagination,
         defaultFilter,
         filterDataForUpdate,
+        getDefaultParams,
         isLoading,
         initFailed,
         showLoader,
-        shouldClear,
         showMore,
     };
 }

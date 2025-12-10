@@ -10,7 +10,6 @@ interface Props {
     inputClass?: string | null;
     options: string[];
     label?: string | null;
-    shouldClear?: boolean | null;
     niceSelectData?: object | null;
     modelValue?: number[];
 }
@@ -21,7 +20,6 @@ const props = withDefaults(defineProps<Props>(), {
     placeholder: null,
     label: null,
     niceSelectData: null,
-    shouldClear: false,
     options: () => [],
     modelValue: () => [],
 });
@@ -53,14 +51,11 @@ onMounted(() => {
     niceSelectInstance = new NiceSelect(selectRef.value, props.niceSelectData);
 });
 
-watch(
-    () => props.shouldClear,
-    (newValue) => {
-        if (newValue) {
-            niceSelectInstance?.clear();
-        }
-    }
-);
+const clear = () => niceSelectInstance?.clear();
+
+defineExpose({
+    clear,
+});
 </script>
 
 <template>

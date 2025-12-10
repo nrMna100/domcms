@@ -2,7 +2,7 @@
 import AppButton from '@/components/AppButton.vue';
 import Menu from '@/classes/Menu';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import { ref, watch, watchEffect } from 'vue';
+import { ref, watch } from 'vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
@@ -14,36 +14,26 @@ const props = defineProps<{
     pagination?: Object;
     defaultFilter?: Object;
 
-    filterDataForUpdate?: Object;
     isLoading?: Boolean;
     showLoader?: Boolean;
 
     shouldClear?: Boolean;
+    getDefaultParams?: Function;
 }>();
 
 const emit = defineEmits(['update:filterDataForUpdate', 'update:shouldClear']);
 
-const localFilter = ref({
-    rooms: [],
-    buildings: [],
-    min_area: props?.defaultFilter?.min_area,
-    max_area: props?.defaultFilter?.max_area,
-    min_price: props?.defaultFilter?.min_price,
-    max_price: props?.defaultFilter?.max_price,
-    is_promotional: false,
-});
-const resetFilter = () => {
-    localFilter.value = {
-        rooms: [],
-        buildings: [],
-        min_area: props?.defaultFilter?.min_area,
-        max_area: props?.defaultFilter?.max_area,
-        min_price: props?.defaultFilter?.min_price,
-        max_price: props?.defaultFilter?.max_price,
-        is_promotional: false,
-    };
+const localFilter = ref(props?.getDefaultParams());
 
-    emit('update:shouldClear', true);
+const selectHouseRef = ref(null);
+const priceRangeSliderRef = ref(null);
+const areaRangeSliderRef = ref(null);
+const resetFilter = () => {
+    localFilter.value = {};
+
+    selectHouseRef?.value?.clear();
+    priceRangeSliderRef?.value?.clear();
+    areaRangeSliderRef?.value?.clear();
 };
 
 watch(
@@ -115,6 +105,7 @@ watch(
                     />
 
                     <AppSelect
+                        ref="selectHouseRef"
                         v-if="defaultFilter?.buildings && defaultFilter.buildings.length > 1"
                         :firstOptionIsSelected="false"
                         :multiple="true"
@@ -125,18 +116,17 @@ watch(
                             placeholder: 'Выберите дом',
                             selectedtext: 'выбрано',
                         }"
-                        :shouldClear="shouldClear"
                         v-model="localFilter.buildings"
                     />
 
                     <AppRangeSlider
+                        ref="areaRangeSliderRef"
                         label="Площадь"
                         name="area"
                         v-model:min-value="localFilter.min_area"
                         v-model:max-value="localFilter.max_area"
                         :defaultMinValue="defaultFilter?.min_area"
                         :defaultMaxValue="defaultFilter?.max_area"
-                        :shouldClear="shouldClear"
                         :format="{
                             mark: ',',
                             decimals: 2,
@@ -144,13 +134,13 @@ watch(
                     />
 
                     <AppRangeSlider
+                        ref="priceRangeSliderRef"
                         label="Цена"
                         name="price"
                         v-model:min-value="localFilter.min_price"
                         v-model:max-value="localFilter.max_price"
                         :defaultMinValue="defaultFilter?.min_price"
                         :defaultMaxValue="defaultFilter?.max_price"
-                        :shouldClear="shouldClear"
                         :format="{
                             thousand: ' ',
                             decimals: 0,
@@ -165,14 +155,6 @@ watch(
                         label="Только по акции"
                     />
                 </div>
-
-                <!--                <AppMobileFlatsFilterData-->
-                <!--                    v-else-->
-                <!--                    @update:modelValue="updateFilterData"-->
-                <!--                    :defaultFilter="defaultFilter"-->
-                <!--                    :pagination="pagination"-->
-                <!--                    :shouldClear="shouldClear"-->
-                <!--                />-->
 
                 <div class="full-size-flats-filter-menu__button-wrapper">
                     <AppButton
