@@ -26,7 +26,7 @@ class   MainController extends Controller
         ])->orderBy('order')->get();
         foreach ($blocks as $block) {
             if ($block->string_value === 'slider') {
-                $additionalFields = $slides = [];
+                $additionalFields = $slides = $widget_cards = [];
                 foreach ($block->fields()->where('name', 'slide_image')->get() as $slide) {
                     $resizes = [];
 
@@ -50,6 +50,12 @@ class   MainController extends Controller
                         ]);
                     }
                 }
+                foreach ($block->fields()->where('name', 'widget_card')->get() as $widget_card) {
+                    $widget_cards[] = [
+                        'title' => $widget_card->string_value,
+                        'subtitle' => $widget_card->text_value,
+                    ];
+                }
                 foreach (SliderScreen::getAdditionalFields() as $name => $type) {
                     $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
                 }
@@ -58,6 +64,7 @@ class   MainController extends Controller
                     'fields' => $additionalFields,
                     'order' => $block->order,
                     'slides' => $slides,
+                    'widget_cards' => $widget_cards
                 ]);
             }
             if ($block->string_value === 'about_project') {

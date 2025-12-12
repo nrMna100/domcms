@@ -26,6 +26,7 @@ use Orchid\Support\Facades\Toast;
 
 class SliderScreen extends Screen
 {
+
     /**
      * Список полей, которые передаются в контроллер для Vue
      * При добавлении в экран новых полей обязательно добавить их в этот массив
@@ -56,12 +57,6 @@ class SliderScreen extends Screen
         'modal_subtitle' => 'string_value',
         'modal_submit_label' => 'string_value',
         'modal_submit_yandex_goal' => 'string_value',
-        'widget_left_title' => 'string_value',
-        'widget_center_title' => 'string_value',
-        'widget_left_subtitle' => 'string_value',
-        'widget_right_title' => 'string_value',
-        'widget_center_subtitle' => 'string_value',
-        'widget_right_subtitle' => 'string_value',
         'widget_text_color' => 'string_value',
         'widget_background_color' => 'string_value',
         'widget_divider_color' => 'string_value',
@@ -82,6 +77,7 @@ class SliderScreen extends Screen
 
         // Базовые данные
         $data = [
+            'widget_cards' => $parent->fields()->where('name', 'widget_card')->orderBy('order')->get(),
             'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get()
         ];
         // Дополнительные поля
@@ -114,6 +110,10 @@ class SliderScreen extends Screen
                 ->icon('plus-square')
                 ->method('addOrEditSlide')
                 ->modal('addOrEditSlideModal'),
+            ModalToggle::make('Добавить карточку в виджет')
+                ->icon('plus-square')
+                ->method('addOrEditWidgetCard')
+                ->modal('addOrEditWidgetCardModal'),
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('save'),
@@ -139,6 +139,19 @@ class SliderScreen extends Screen
                 ->title('Добавление слайда')
                 ->applyButton('Сохранить')
                 ->async('asyncGetSlide')
+                ->withoutCloseButton(),
+            Layout::modal('addOrEditWidgetCardModal', [
+                Layout::rows([
+                    Input::make('string_value')
+                        ->required()
+                        ->title('Заголовок'),
+                    Input::make('text_value')
+                        ->title('Подзаголовок'),
+                ])
+            ])
+                ->title('Добавление карточки в виджет')
+                ->applyButton('Сохранить')
+                ->async('asyncGetWidgetCard')
                 ->withoutCloseButton(),
             Layout::split([
                 Layout::tabs([
@@ -179,31 +192,40 @@ class SliderScreen extends Screen
                             Input::make('modal_submit_yandex_goal')->title('Код цели для Яндекс Метрики'),
                         ])
                     ]),
-                    'Виджет' => Layout::rows([
-                        Group::make([
-                            Input::make('widget_left_title')->title('Левый заголовок'),
-                            Input::make('widget_center_title')->title('Центральный заголовок'),
-                            Input::make('widget_right_title')->title('Правый заголовок'),
+                    'Виджет' => [
+                        Layout::sortable('widget_cards', [
+                            Sight::make('')->render(function ($field) {
+                                $card = "<div>$field->string_value</div>";
+                                if ($field->text_value) {
+                                    $card .= "<div><small>$field->text_value</small></div>";
+                                }
+                                return $card;
+                            }),
+                            Sight::make('')->render(function ($slide) {
+                                return Button::make('')->class('btn border gap-2')
+                                    ->icon('trash')
+                                    ->method('deleteField')
+                                    ->parameters([
+                                        'id' => $slide->id
+                                    ]);
+                            })
+                        ])->title('Список карточек'),
+                        Layout::rows([
+                            Group::make([
+                                ColorNullable::make('widget_text_color')
+                                    ->title('Цвет текста'),
+                                ColorNullable::make('widget_divider_color')
+                                    ->title('Цвет разделителя'),
+                                ColorNullable::make('widget_background_color')
+                                    ->title('Цвет фона'),
+                                Input::make('widget_background_transparency')
+                                    ->min(0)
+                                    ->max(100)
+                                    ->title('Прозрачность фона')
+                                    ->type('number'),
+                            ])
                         ]),
-                        Group::make([
-                            Input::make('widget_left_subtitle')->title('Левый подзаголовок'),
-                            Input::make('widget_center_subtitle')->title('Центральный подзаголовок'),
-                            Input::make('widget_right_subtitle')->title('Правый подзаголовок'),
-                        ]),
-                        Group::make([
-                            ColorNullable::make('widget_text_color')
-                                ->title('Цвет текста'),
-                            ColorNullable::make('widget_divider_color')
-                                ->title('Цвет разделителя'),
-                            ColorNullable::make('widget_background_color')
-                                ->title('Цвет фона'),
-                            Input::make('widget_background_transparency')
-                                ->min(0)
-                                ->max(100)
-                                ->title('Прозрачность фона')
-                                ->type('number'),
-                        ])
-                    ])
+                    ]
                 ]),
                 Layout::rows([
                     Switcher::make('slider_full_screen')
@@ -221,6 +243,13 @@ class SliderScreen extends Screen
     {
         return $request->has('id')
             ? ['image' => Field::find($request->get('id'))?->attachments()->first()?->id]
+            : [];
+    }
+
+    public function asyncGetWidgetCard(Request $request):array
+    {
+        return $request->has('id')
+            ? Field::find($request->get('id'))->toArray()
             : [];
     }
 
@@ -271,7 +300,25 @@ class SliderScreen extends Screen
         }
      }
 
-    public function deleteSlide(Request $request): void
+    public function addOrEditWidgetCard(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => 'slider'
+        ])->first();
+        $widget_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
+        $widget_card->fill([
+            'field_id' => $parent->id,
+            'name' => 'widget_card',
+            'page' => 'main',
+            'string_value' => $request->get('string_value'),
+            'text_value' => $request->get('text_value'),
+        ])->save();
+
+        Toast::success('Информация успешно сохранена');
+    }
+
+    public function deleteField(Request $request): void
     {
         $field = Field::find($request->get('id'));
         $field->delete();

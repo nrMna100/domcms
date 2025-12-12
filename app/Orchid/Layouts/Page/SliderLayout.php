@@ -33,7 +33,7 @@
                 Sight::make('')->render(function ($slide) {
                     return Button::make('')->class('btn border gap-2')
                         ->icon('trash')
-                        ->method('deleteSlide')
+                        ->method('deleteField')
                         ->parameters([
                             'id' => $slide->id
                         ]);
