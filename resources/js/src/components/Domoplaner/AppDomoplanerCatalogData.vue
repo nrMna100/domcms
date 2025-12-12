@@ -9,7 +9,7 @@ import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { onMounted, ref } from 'vue';
 
 const props = defineProps<{
     fields?: Object;
@@ -19,36 +19,21 @@ const props = defineProps<{
 
 const filtersStore = useDomoplanerFilterStore();
 
-const { foundApartments, visibleCount, activeFilters, isLoading, initFailed, defaultFilterData } =
-    storeToRefs(filtersStore);
+const {
+    foundApartments,
+    visibleCount,
+    activeFilters,
+    isLoading,
+    initFailed,
+    defaultFilterData,
+    allApartmentsAreDisplayed,
+} = storeToRefs(filtersStore);
 
-const { showMore, initialize } = filtersStore;
-
-let allFlatsAreLoaded = computed(() => {
-    return foundApartments?.value?.length === visibleCount?.value;
-});
+const { showMore, initialize, resetFilter } = filtersStore;
 
 const selectFloorsRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
-
-const localFilter = ref({});
-
-const resetFilter = () => {
-    localFilter.value = {};
-
-    selectFloorsRef?.value?.clear();
-    priceRangeSliderRef?.value?.clear();
-    areaRangeSliderRef?.value?.clear();
-};
-
-watch(
-    localFilter,
-    (newValue) => {
-        activeFilters.value = newValue;
-    },
-    { deep: true }
-);
 
 onMounted(() => {
     initialize(props?.fields?.domoplaner_feed_id);
@@ -84,7 +69,7 @@ onMounted(() => {
                                     v-if="defaultFilterData?.rooms"
                                     :label="fields?.rooms_count_label"
                                     :rooms="defaultFilterData?.rooms"
-                                    v-model="localFilter.rooms"
+                                    v-model="activeFilters.rooms"
                                 />
 
                                 <AppSelect
@@ -102,15 +87,15 @@ onMounted(() => {
                                         placeholder: 'Выберите этаж',
                                         selectedtext: 'выбрано',
                                     }"
-                                    v-model="localFilter.floors"
+                                    v-model="activeFilters.floors"
                                 />
 
                                 <AppRangeSlider
                                     ref="areaRangeSliderRef"
                                     :label="fields?.area_label"
                                     name="area"
-                                    v-model:min-value="localFilter.min_area"
-                                    v-model:max-value="localFilter.max_area"
+                                    v-model:min-value="activeFilters.min_area"
+                                    v-model:max-value="activeFilters.max_area"
                                     :defaultMinValue="defaultFilterData?.min_area"
                                     :defaultMaxValue="defaultFilterData?.max_area"
                                     :format="{
@@ -123,8 +108,8 @@ onMounted(() => {
                                     ref="priceRangeSliderRef"
                                     :label="fields?.cost_label"
                                     name="price"
-                                    v-model:min-value="localFilter.min_price"
-                                    v-model:max-value="localFilter.max_price"
+                                    v-model:min-value="activeFilters.min_price"
+                                    v-model:max-value="activeFilters.max_price"
                                     :defaultMinValue="defaultFilterData?.min_price"
                                     :defaultMaxValue="defaultFilterData?.max_price"
                                     :format="{
@@ -143,7 +128,13 @@ onMounted(() => {
                                 </span>
 
                                 <AppResetFilterBtn
-                                    @click="resetFilter"
+                                    @click="
+                                        resetFilter([
+                                            selectFloorsRef,
+                                            priceRangeSliderRef,
+                                            areaRangeSliderRef,
+                                        ])
+                                    "
                                     size="default"
                                     color="black"
                                     :label="fields?.clear_filter_label"
@@ -207,7 +198,8 @@ onMounted(() => {
                         </div>
 
                         <AppButton
-                            v-if="!allFlatsAreLoaded"
+                            v-if="!allApartmentsAreDisplayed"
+                            :disabled="isLoading"
                             class="flats-catalog__show-more-btn"
                             @click="showMore"
                             :button-data="{

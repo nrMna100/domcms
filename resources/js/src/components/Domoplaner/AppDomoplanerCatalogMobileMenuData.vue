@@ -20,35 +20,11 @@ const props = defineProps<{
 const filtersStore = useDomoplanerFilterStore();
 
 const { activeFilters, isLoading, defaultFilterData, foundApartments } = storeToRefs(filtersStore);
+const { resetFilter } = filtersStore;
 
 const selectFloorsRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
-
-const localFilter = ref({
-    rooms: [],
-    floors: [],
-    min_area: 0,
-    max_area: 0,
-    min_price: 0,
-    max_price: 0,
-});
-
-const resetFilter = () => {
-    localFilter.value = {};
-
-    selectFloorsRef?.value?.clear();
-    priceRangeSliderRef?.value?.clear();
-    areaRangeSliderRef?.value?.clear();
-};
-
-watch(
-    localFilter,
-    (newValue) => {
-        activeFilters.value = newValue;
-    },
-    { deep: true }
-);
 </script>
 
 <template>
@@ -93,7 +69,7 @@ watch(
                 </p>
 
                 <AppResetFilterBtn
-                    @click="resetFilter"
+                    @click="resetFilter([selectFloorsRef, priceRangeSliderRef, areaRangeSliderRef])"
                     size="small"
                     color="grey"
                     :label="fields.clear_filter_mobile_label"
@@ -112,7 +88,7 @@ watch(
                         v-if="defaultFilterData?.rooms"
                         :label="fields?.rooms_count_label"
                         :rooms="defaultFilterData?.rooms"
-                        v-model="localFilter.rooms"
+                        v-model="activeFilters.rooms"
                     />
 
                     <AppSelect
@@ -127,15 +103,15 @@ watch(
                             placeholder: 'Выберите этаж',
                             selectedtext: 'выбрано',
                         }"
-                        v-model="localFilter.floors"
+                        v-model="activeFilters.floors"
                     />
 
                     <AppRangeSlider
                         ref="areaRangeSliderRef"
                         :label="fields?.area_label"
                         name="area"
-                        v-model:min-value="localFilter.min_area"
-                        v-model:max-value="localFilter.max_area"
+                        v-model:min-value="activeFilters.min_area"
+                        v-model:max-value="activeFilters.max_area"
                         :defaultMinValue="defaultFilterData?.min_area"
                         :defaultMaxValue="defaultFilterData?.max_area"
                         :format="{
@@ -148,8 +124,8 @@ watch(
                         ref="priceRangeSliderRef"
                         :label="fields?.cost_label"
                         name="price"
-                        v-model:min-value="localFilter.min_price"
-                        v-model:max-value="localFilter.max_price"
+                        v-model:min-value="activeFilters.min_price"
+                        v-model:max-value="activeFilters.max_price"
                         :defaultMinValue="defaultFilterData?.min_price"
                         :defaultMaxValue="defaultFilterData?.max_price"
                         :format="{

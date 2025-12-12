@@ -1,19 +1,23 @@
 import { defineStore } from 'pinia';
-import { onMounted, ref, toRaw, toRef, watch } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import axios from 'axios';
 
 export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
-    let apartments = [];
+    let apartments = <Array<any>>[];
 
     let defaultVisibleCount = ref(9);
     let visibleCount = ref(defaultVisibleCount.value);
 
     let activeFilters = ref({});
     let defaultFilterData = ref({});
-    let foundApartments = ref([]);
+    let foundApartments = ref<Array<any>>([]);
 
     let isLoading = ref<boolean>(true);
-    let initFailed = ref<boolean | null>(null);
+    let initFailed = ref<boolean | null>(false);
+
+    const allApartmentsAreDisplayed = computed(
+        () => foundApartments?.value?.length === visibleCount?.value
+    );
 
     async function initialize(domoplaner_feed_id: string) {
         const apiResponse = await getCatalogData(domoplaner_feed_id);
@@ -30,6 +34,7 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
         }
 
         apartments = [...apiResponse.data.data];
+
         foundApartments.value = apartments;
         defaultFilterData.value = getDefaultFilterData();
     }
@@ -109,16 +114,12 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
         );
     }
     function updateCatalogData(newFilters: Object) {
-        const cleanFilters = (params: Record<string, any>): Record<string, any> => {
+        const cleanFilterData = (params: Record<string, any>): Record<string, any> => {
             const result: Record<string, any> = {};
 
             for (const [key, value] of Object.entries(params)) {
                 const rawVal = toRaw(value);
-                if (
-                    rawVal === null ||
-                    rawVal === undefined ||
-                    (Array.isArray(rawVal) && rawVal.length === 0)
-                ) {
+                if (rawVal === null || (Array.isArray(rawVal) && rawVal.length === 0)) {
                     continue;
                 }
 
@@ -128,10 +129,16 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
             return result;
         };
 
-        const cleanedFilterData = newFilters ? cleanFilters(newFilters) : {};
+        foundApartments.value = getFilteredApartments(cleanFilterData(newFilters));
+        visibleCount.value = Math.min(defaultVisibleCount.value, foundApartments.value.length);
+    }
 
-        foundApartments.value = getFilteredApartments(cleanedFilterData);
-        visibleCount.value = defaultVisibleCount.value;
+    function resetFilter(refs?: Array<any>) {
+        activeFilters.value = {};
+
+        refs?.forEach((ref) => {
+            ref.clear();
+        });
     }
 
     watch(
@@ -143,6 +150,7 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
     );
 
     return {
+        allApartmentsAreDisplayed,
         foundApartments,
         visibleCount,
         activeFilters,
@@ -151,5 +159,6 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
         defaultFilterData,
         showMore,
         initialize,
+        resetFilter,
     };
 });
