@@ -12,6 +12,7 @@ use Orchid\Screen\Fields\Attach;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
+use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Layouts\Modal;
 use Orchid\Screen\Screen;
@@ -28,6 +29,8 @@ class AboutProjectScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
+        'block_title' => 'block_title',
+        'add_bottom_margin' => 'bool_value',
         'title' => 'string_value',
         'description' => 'text_value',
         'file_button_label' => 'string_value',
@@ -133,7 +136,7 @@ class AboutProjectScreen extends Screen
                         [
                             Layout::rows([
                                 Input::make('title')
-                                    ->title('Заголовок блока'),
+                                    ->title('Заголовок'),
                                 Quill::make('description')
                                     ->title('Описание'),
                             ]),
@@ -174,6 +177,9 @@ class AboutProjectScreen extends Screen
                 Layout::rows([
                     Input::make('title')
                         ->title('Заголовок блока'),
+                    Switcher::make('add_bottom_margin')
+                        ->placeholder('Добавлять нижний отступ')
+                        ->sendTrueOrFalse(),
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
