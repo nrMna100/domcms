@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, PropType, provide, ref } from 'vue';
+import { computed, onMounted, PropType, provide, ref } from 'vue';
 import { menuManager } from '@/classes/MenuManager';
 import { getModalData } from '@/utils/helpers';
 

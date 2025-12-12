@@ -2,7 +2,7 @@
 import AppButton from '@/components/AppButton.vue';
 import Menu from '@/classes/Menu';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import { ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
@@ -17,10 +17,9 @@ const props = defineProps<{
     menu?: Menu;
 }>();
 
-const filtersStore = useDomoplanerFilterStore(props?.fields?.domoplaner_feed_id);
+const filtersStore = useDomoplanerFilterStore();
 
-const { amountOfVisibleFlats, filterDataForUpdate, isLoading, defaultFilter } =
-    storeToRefs(filtersStore);
+const { activeFilters, isLoading, defaultFilterData, foundApartments } = storeToRefs(filtersStore);
 
 const selectFloorsRef = ref(null);
 const priceRangeSliderRef = ref(null);
@@ -29,10 +28,10 @@ const areaRangeSliderRef = ref(null);
 const localFilter = ref({
     rooms: [],
     floors: [],
-    min_area: defaultFilter.value?.min_area,
-    max_area: defaultFilter.value?.max_area,
-    min_price: defaultFilter.value?.min_price,
-    max_price: defaultFilter.value?.max_price,
+    min_area: 0,
+    max_area: 0,
+    min_price: 0,
+    max_price: 0,
 });
 
 const resetFilter = () => {
@@ -46,7 +45,7 @@ const resetFilter = () => {
 watch(
     localFilter,
     (newValue) => {
-        filterDataForUpdate.value = newValue;
+        activeFilters.value = newValue;
     },
     { deep: true }
 );
@@ -110,18 +109,18 @@ watch(
 
                 <div v-else class="full-size-flats-filter-menu__inputs">
                     <AppNumberOfRooms
-                        v-if="defaultFilter?.rooms"
+                        v-if="defaultFilterData?.rooms"
                         :label="fields?.rooms_count_label"
-                        :rooms="defaultFilter?.rooms"
+                        :rooms="defaultFilterData?.rooms"
                         v-model="localFilter.rooms"
                     />
 
                     <AppSelect
                         ref="selectFloorsRef"
-                        v-if="defaultFilter?.floors && defaultFilter.floors.length > 1"
+                        v-if="defaultFilterData?.floors && defaultFilterData.floors.length > 1"
                         :firstOptionIsSelected="false"
                         :multiple="true"
-                        :options="defaultFilter?.floors"
+                        :options="defaultFilterData?.floors"
                         :label="fields?.floors_label"
                         :niceSelectData="{
                             searchable: false,
@@ -137,8 +136,8 @@ watch(
                         name="area"
                         v-model:min-value="localFilter.min_area"
                         v-model:max-value="localFilter.max_area"
-                        :defaultMinValue="defaultFilter?.min_area"
-                        :defaultMaxValue="defaultFilter?.max_area"
+                        :defaultMinValue="defaultFilterData?.min_area"
+                        :defaultMaxValue="defaultFilterData?.max_area"
                         :format="{
                             mark: ',',
                             decimals: 2,
@@ -151,8 +150,8 @@ watch(
                         name="price"
                         v-model:min-value="localFilter.min_price"
                         v-model:max-value="localFilter.max_price"
-                        :defaultMinValue="defaultFilter?.min_price"
-                        :defaultMaxValue="defaultFilter?.max_price"
+                        :defaultMinValue="defaultFilterData?.min_price"
+                        :defaultMaxValue="defaultFilterData?.max_price"
                         :format="{
                             thousand: ' ',
                             decimals: 0,
@@ -162,7 +161,7 @@ watch(
 
                 <div class="full-size-flats-filter-menu__button-wrapper">
                     <AppButton
-                        :labelPostfix="amountOfVisibleFlats"
+                        :labelPostfix="foundApartments?.length"
                         :colors="setButtonColors('submit_filter', fields)"
                         @click="menu.close()"
                         class="full-size-flats-filter-menu__show-filtered-flats-btn"

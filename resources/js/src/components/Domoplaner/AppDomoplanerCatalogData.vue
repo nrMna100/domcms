@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useWindowSize } from '@vueuse/core';
 import Menu from '@/classes/Menu';
 import { storeToRefs } from 'pinia';
 import { useDomoplanerFilterStore } from '@/stores/domoplanerFilter';
@@ -10,9 +9,7 @@ import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
-import { computed, ref, watch } from 'vue';
-
-const { width } = useWindowSize();
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
     fields?: Object;
@@ -20,44 +17,22 @@ const props = defineProps<{
     filterMenu?: Menu;
 }>();
 
-const filtersStore = useDomoplanerFilterStore(props?.fields?.domoplaner_feed_id);
+const filtersStore = useDomoplanerFilterStore();
 
-const {
-    amountOfVisibleFlats,
-    foundApartments,
-    maxVisibleCard,
-    filterDataForUpdate,
-    isLoading,
-    initFailed,
-    defaultFilter,
-} = storeToRefs(filtersStore);
+const { foundApartments, visibleCount, activeFilters, isLoading, initFailed, defaultFilterData } =
+    storeToRefs(filtersStore);
 
-const { showMore } = filtersStore;
+const { showMore, initialize } = filtersStore;
 
 let allFlatsAreLoaded = computed(() => {
-    return foundApartments?.value?.length === maxVisibleCard?.value;
+    return foundApartments?.value?.length === visibleCount?.value;
 });
-
-const getFlatsCardToDisplay = () => {
-    if (width.value > 1376) return 9;
-    if (width.value > 768) return 6;
-    return 3;
-};
-
-const flatsCardToDisplay = getFlatsCardToDisplay();
 
 const selectFloorsRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
 
-const localFilter = ref({
-    rooms: [],
-    floors: [],
-    min_area: defaultFilter.value?.min_area,
-    max_area: defaultFilter.value?.max_area,
-    min_price: defaultFilter.value?.min_price,
-    max_price: defaultFilter.value?.max_price,
-});
+const localFilter = ref({});
 
 const resetFilter = () => {
     localFilter.value = {};
@@ -70,10 +45,14 @@ const resetFilter = () => {
 watch(
     localFilter,
     (newValue) => {
-        filterDataForUpdate.value = newValue;
+        activeFilters.value = newValue;
     },
     { deep: true }
 );
+
+onMounted(() => {
+    initialize(props?.fields?.domoplaner_feed_id);
+});
 </script>
 
 <template>
@@ -102,18 +81,21 @@ watch(
                         >
                             <div class="desktop-flats-filter__inputs">
                                 <AppNumberOfRooms
-                                    v-if="defaultFilter?.rooms"
+                                    v-if="defaultFilterData?.rooms"
                                     :label="fields?.rooms_count_label"
-                                    :rooms="defaultFilter?.rooms"
+                                    :rooms="defaultFilterData?.rooms"
                                     v-model="localFilter.rooms"
                                 />
 
                                 <AppSelect
                                     ref="selectFloorsRef"
-                                    v-if="defaultFilter?.floors && defaultFilter.floors.length > 1"
+                                    v-if="
+                                        defaultFilterData?.floors &&
+                                        defaultFilterData.floors.length > 1
+                                    "
                                     :firstOptionIsSelected="false"
                                     :multiple="true"
-                                    :options="defaultFilter?.floors"
+                                    :options="defaultFilterData?.floors"
                                     :label="fields?.floors_label"
                                     :niceSelectData="{
                                         searchable: false,
@@ -129,8 +111,8 @@ watch(
                                     name="area"
                                     v-model:min-value="localFilter.min_area"
                                     v-model:max-value="localFilter.max_area"
-                                    :defaultMinValue="defaultFilter?.min_area"
-                                    :defaultMaxValue="defaultFilter?.max_area"
+                                    :defaultMinValue="defaultFilterData?.min_area"
+                                    :defaultMaxValue="defaultFilterData?.max_area"
                                     :format="{
                                         mark: ',',
                                         decimals: 2,
@@ -143,8 +125,8 @@ watch(
                                     name="price"
                                     v-model:min-value="localFilter.min_price"
                                     v-model:max-value="localFilter.max_price"
-                                    :defaultMinValue="defaultFilter?.min_price"
-                                    :defaultMaxValue="defaultFilter?.max_price"
+                                    :defaultMinValue="defaultFilterData?.min_price"
+                                    :defaultMaxValue="defaultFilterData?.max_price"
                                     :format="{
                                         thousand: ' ',
                                         decimals: 0,
@@ -156,7 +138,7 @@ watch(
                                 <span class="desktop-flats-filter__found-flats">
                                     {{ fields?.search_results_prefix }}
                                     <span class="desktop-flats-filter__amount-found-flats">
-                                        {{ amountOfVisibleFlats }}
+                                        {{ foundApartments?.length }}
                                     </span>
                                 </span>
 
@@ -196,7 +178,7 @@ watch(
                         <div class="flats-catalog__list">
                             <div
                                 v-if="isLoading"
-                                v-for="i in flatsCardToDisplay"
+                                v-for="i in 9"
                                 class="flats-catalog__placeholder-loading-el placeholder-loading"
                             >
                                 <div class="placeholder-loading__el"></div>
@@ -216,7 +198,7 @@ watch(
                                 :key="apartment.id"
                             >
                                 <AppDomoplanerFlatCard
-                                    v-if="index < maxVisibleCard"
+                                    v-if="index < visibleCount"
                                     :settingsData="settingsData"
                                     :fields="fields"
                                     :flat="apartment"

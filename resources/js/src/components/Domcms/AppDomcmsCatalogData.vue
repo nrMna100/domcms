@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { useWindowSize } from '@vueuse/core';
 import AppButton from '@/components/AppButton.vue';
 import { computed, ref, watch } from 'vue';
-import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
 import Menu from '@/classes/Menu';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
@@ -10,11 +8,9 @@ import AppSwitch from '@/components/AppSwitch.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import Descr from '@/components/MainScreen/Descr.vue';
 import { setButtonColors } from '@/utils/helpers';
 import { useDomcmsFiltersStore } from '@/stores/domcmsFilter';
 import { storeToRefs } from 'pinia';
-const { width } = useWindowSize();
 
 const props = defineProps<{
     fields?: Object;
@@ -34,13 +30,6 @@ const emit = defineEmits(['open-modal']);
 let allFlatsAreLoaded = computed(() => {
     return flats?.length === pagination?.total;
 });
-const getFlatsCardToDisplay = () => {
-    if (width.value > 1376) return 9;
-    if (width.value > 768) return 6;
-    return 3;
-};
-
-const flatsCardToDisplay = getFlatsCardToDisplay();
 
 const localFilter = ref(getDefaultParams());
 
@@ -203,7 +192,7 @@ watch(
                             <div class="flats-catalog__list">
                                 <div
                                     v-if="isLoading"
-                                    v-for="i in flatsCardToDisplay"
+                                    v-for="i in 9"
                                     class="flats-catalog__placeholder-loading-el placeholder-loading"
                                 >
                                     <div class="placeholder-loading__el"></div>
