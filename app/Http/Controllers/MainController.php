@@ -63,7 +63,12 @@ class   MainController extends Controller
             if ($block->string_value === 'about_project') {
                 $additionalFields = $slides = [];
                 foreach (AboutProjectScreen::getAdditionalFields() as $name => $type) {
-                    $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
                 }
                 foreach ($block->fields()->where('name', 'slide')->orderBy('order')->get() as $slide) {
                     $slides[] = [
