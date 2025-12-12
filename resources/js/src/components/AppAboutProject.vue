@@ -3,6 +3,9 @@ import AppSliderButton from '@/components/AppSliderButton.vue';
 import { Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
+import AppButton from '@/components/AppButton.vue';
+import { setButtonColors } from '@/utils/helpers';
+import MainButton from '@/components/AppButton.vue';
 
 const props = defineProps({
     data: Object,
@@ -13,7 +16,7 @@ const props = defineProps({
     <section class="about-project section">
         <div class="container">
             <h2 class="section__title section__title--color--black">
-                {{ data?.fields?.title }}
+                {{ data?.fields?.block_title }}
             </h2>
 
             <div class="section__content">
@@ -28,9 +31,16 @@ const props = defineProps({
                             v-html="data?.fields?.description"
                         ></div>
 
-                        <!--                        <a class="btn btn&#45;&#45;with-border" href="" style="" target="_blank">-->
-                        <!--                            <span class="btn__label"> </span>-->
-                        <!--                        </a>-->
+                        <AppButton
+                            v-if="data?.fields?.file_button_attachment"
+                            :label="data?.fields?.file_button_label"
+                            :isLink="true"
+                            :colors="setButtonColors('file_button', data?.fields)"
+                            :linkData="{
+                                href: data.fields.file_button_attachment,
+                                target: '_blank',
+                            }"
+                        />
                     </div>
 
                     <ul class="about-project-characteristics">

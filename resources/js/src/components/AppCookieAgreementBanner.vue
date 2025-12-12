@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useStorage } from '@vueuse/core';
-import MainButton from '@/components/AppButton.vue';
+import AppButton from '@/components/AppButton.vue';
 import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps({
@@ -29,8 +29,7 @@ const acceptCookies = () => {
                     v-html="settingsData?.popup_cookie_agreement_text"
                 ></div>
 
-                <MainButton
-                    theme="dark"
+                <AppButton
                     :label="settingsData?.popup_cookie_button_label"
                     @click="acceptCookies"
                     :colors="setButtonColors('popup_cookie_button', settingsData)"

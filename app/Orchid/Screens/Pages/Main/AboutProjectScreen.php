@@ -32,22 +32,21 @@ class AboutProjectScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'block_title' => 'block_title',
+        'block_title' => 'string_value',
         'add_bottom_margin' => 'bool_value',
-        'title' => 'string_value',
         'description' => 'text_value',
         'file_button_label' => 'string_value',
         'file_button_attachment' => 'attachment',
-        'file_button_background_color' => 'string',
-        'file_button_label_color' => 'string',
-        'file_button_border_color' => 'string',
-        'file_button_icon_fill_color' => 'string',
-        'file_button_icon_border_color' => 'string',
-        'file_button_background_hover_color' => 'string',
-        'file_button_label_hover_color' => 'string',
-        'file_button_border_hover_color' => 'string',
-        'file_button_icon_fill_hover_color' => 'string',
-        'file_button_icon_border_hover_color' => 'string',
+        'file_button_background_color' => 'string_value',
+        'file_button_label_color' => 'string_value',
+        'file_button_border_color' => 'string_value',
+        'file_button_icon_fill_color' => 'string_value',
+        'file_button_icon_border_color' => 'string_value',
+        'file_button_background_hover_color' => 'string_value',
+        'file_button_label_hover_color' => 'string_value',
+        'file_button_border_hover_color' => 'string_value',
+        'file_button_icon_fill_hover_color' => 'string_value',
+        'file_button_icon_border_hover_color' => 'string_value',
         'widget_left_icon' => 'attachment',
         'widget_left_title' => 'string_value',
         'widget_left_text' => 'string_value',
@@ -169,7 +168,7 @@ class AboutProjectScreen extends Screen
                             ])
                                 ->title('Кнопка для скачиваемого файла'),
                             (new ButtonColorsLayout())
-                                ->prefix('file_button_')
+                                ->prefix('file_button')
                                 ->title('Цвета кнопки')
                         ],
                         Layout::sortable('widget_cards', [
@@ -199,7 +198,7 @@ class AboutProjectScreen extends Screen
                     'Слайды' => SliderLayout::class,
                 ]),
                 Layout::rows([
-                    Input::make('title')
+                    Input::make('block_title')
                         ->title('Заголовок блока'),
                     Switcher::make('add_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')

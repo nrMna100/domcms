@@ -15,7 +15,6 @@ interface Colors {
 }
 
 interface Props {
-    theme?: 'dark' | 'hollow';
     label?: string;
     isLink?: boolean;
     ariaLabel?: string;
@@ -35,7 +34,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    theme: 'dark',
     isLink: false,
     buttonData: () => ({
         type: 'button',
@@ -74,7 +72,6 @@ const linkProps = computed(() => {
 });
 
 const btnClasses = computed(() => [
-    `btn--theme--${props.theme}`,
     {
         'btn--loading': buttonProps.value?.hasPreloader && buttonProps.value?.isLoading,
     },
