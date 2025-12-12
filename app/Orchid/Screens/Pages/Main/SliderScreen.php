@@ -306,16 +306,20 @@ class SliderScreen extends Screen
             'page' => 'main',
             'string_value' => 'slider'
         ])->first();
-        $widget_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
-        $widget_card->fill([
-            'field_id' => $parent->id,
-            'name' => 'widget_card',
-            'page' => 'main',
-            'string_value' => $request->get('string_value'),
-            'text_value' => $request->get('text_value'),
-        ])->save();
+        if ($parent->fields()->where('name', 'widget_card')->count() === 3) {
+            Toast::warning('Нельзя создавать больше трех карточек');
+        } else {
+            $widget_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
+            $widget_card->fill([
+                'field_id' => $parent->id,
+                'name' => 'widget_card',
+                'page' => 'main',
+                'string_value' => $request->get('string_value'),
+                'text_value' => $request->get('text_value'),
+            ])->save();
 
-        Toast::success('Информация успешно сохранена');
+            Toast::success('Информация успешно сохранена');
+        }
     }
 
     public function deleteField(Request $request): void
