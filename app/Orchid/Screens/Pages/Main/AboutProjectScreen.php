@@ -6,6 +6,7 @@ use App\Models\Field;
 use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use App\Orchid\Layouts\Page\SliderLayout;
 use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Attach;
@@ -91,7 +92,7 @@ class AboutProjectScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -135,8 +136,6 @@ class AboutProjectScreen extends Screen
                     'Информационный блок' => [
                         [
                             Layout::rows([
-                                Input::make('title')
-                                    ->title('Заголовок'),
                                 Quill::make('description')
                                     ->title('Описание'),
                             ]),
