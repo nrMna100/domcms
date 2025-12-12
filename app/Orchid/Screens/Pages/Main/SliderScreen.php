@@ -26,6 +26,7 @@ use Orchid\Support\Facades\Toast;
 
 class SliderScreen extends Screen
 {
+    public string $page_slug = 'slider';
 
     /**
      * Список полей, которые передаются в контроллер для Vue
@@ -72,13 +73,13 @@ class SliderScreen extends Screen
     {
         $parent = Field::where([
             'page' => 'main',
-            'string_value' => 'slider'
+            'string_value' => $this->page_slug
         ])->first();
 
         // Базовые данные
         $data = [
+            'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get(),
             'widget_cards' => $parent->fields()->where('name', 'widget_card')->orderBy('order')->get(),
-            'slides' => $parent->fields()->where('name', 'slide_image')->orderBy('order')->get()
         ];
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
@@ -258,7 +259,7 @@ class SliderScreen extends Screen
         if ($request->has('media')) {
             $parent = Field::where([
                 'page' => 'main',
-                'string_value' => 'slider'
+                'string_value' => $this->page_slug
             ])->first();
             $slide = $request->has('id')
                 ? Field::find($request->get('id'))
@@ -304,7 +305,7 @@ class SliderScreen extends Screen
     {
         $parent = Field::where([
             'page' => 'main',
-            'string_value' => 'slider'
+            'string_value' => $this->page_slug
         ])->first();
         if ($parent->fields()->where('name', 'widget_card')->count() === 3) {
             Alert::warning('Нельзя создавать больше трех карточек');
@@ -327,20 +328,20 @@ class SliderScreen extends Screen
         $field = Field::find($request->get('id'));
         $field->delete();
 
-        Toast::success('Слайд успешно удален');
+        Toast::success('Данные успешно удалены');
     }
 
     public function save(Request $request): void
     {
         $parent = Field::where([
             'page' => 'main',
-            'string_value' => 'slider'
+            'string_value' => $this->page_slug
         ])->first();
 
         foreach (self::$additional_fields as $name => $type) {
             Field::updateOrCreate([
                 'field_id' => $parent->id,
-                'page' => 'slider',
+                'page' => $this->page_slug,
                 'name' => $name,
             ], [
                 $type => $request->get($name)

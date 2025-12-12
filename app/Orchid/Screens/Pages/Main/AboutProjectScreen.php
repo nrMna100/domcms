@@ -17,6 +17,8 @@ use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Layouts\Modal;
 use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 
@@ -68,7 +70,8 @@ class AboutProjectScreen extends Screen
 
         // Базовые данные
         $data = [
-            'slides' => $parent->fields()->where('name', 'slide')->orderBy('order')->get()
+            'slides' => $parent->fields()->where('name', 'slide')->orderBy('order')->get(),
+            'widget_cards' => $parent->fields()->where('name', 'widget_card')->orderBy('order')->get(),
         ];
 
         // Дополнительные поля
@@ -101,6 +104,10 @@ class AboutProjectScreen extends Screen
                 ->icon('plus-square')
                 ->method('addOrEditSlide')
                 ->modal('addOrEditSlideModal'),
+            ModalToggle::make('Добавить карточку в виджет')
+                ->icon('plus-square')
+                ->method('addOrEditWidgetCard')
+                ->modal('addOrEditWidgetCardModal'),
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('save'),
@@ -131,6 +138,21 @@ class AboutProjectScreen extends Screen
                 ->title('Добавление слайда')
                 ->size(Modal::SIZE_XL)
                 ->withoutCloseButton(),
+            Layout::modal('addOrEditWidgetCardModal', [
+                Layout::rows([
+                    Input::make('string_value')
+                        ->required()
+                        ->title('Заголовок'),
+                    Input::make('text_value')
+                        ->title('Подзаголовок'),
+                    Attach::make('icon')
+                        ->title('Иконка'),
+                ])
+            ])
+                ->title('Добавление карточки в виджет')
+                ->applyButton('Сохранить')
+                ->async('asyncGetWidgetCard')
+                ->withoutCloseButton(),
             Layout::split([
                 Layout::tabs([
                     'Информационный блок' => [
@@ -150,25 +172,28 @@ class AboutProjectScreen extends Screen
                                 ->prefix('file_button_')
                                 ->title('Цвета кнопки')
                         ],
-                        Layout::rows([
-                            Group::make([
-                                Upload::make('widget_left_icon')
-                                    ->title('Левая иконка'),
-                                Upload::make('widget_right_icon')
-                                    ->title('Правая иконка'),
-                            ]),
-                            Group::make([
-                                Input::make('widget_left_title')
-                                    ->title('Левый заголовок'),
-                                Input::make('widget_right_title')
-                                    ->title('Правый заголовок'),
-                            ]),
-                            Group::make([
-                                Input::make('widget_left_text')
-                                    ->title('Левый подзаголовок'),
-                                Input::make('widget_right_text')
-                                    ->title('Правый подзаголовок'),
-                            ]),
+                        Layout::sortable('widget_cards', [
+                            Sight::make('')->render(function ($field) {
+                                $card = '';
+
+                                if ($field->attachments()->exists()) {
+                                    $url = $field->attachments()->first()->url();
+                                    $card = "<img src='$url' class='img-thumbnail' style='max-height: 50px' alt='card'/>";
+                                }
+                                $card .= "<div>$field->string_value</div>";
+                                if ($field->text_value) {
+                                    $card .= "<div><small>$field->text_value</small></div>";
+                                }
+                                return $card;
+                            }),
+                            Sight::make('')->render(function ($slide) {
+                                return Button::make('')->class('btn border gap-2')
+                                    ->icon('trash')
+                                    ->method('deleteField')
+                                    ->parameters([
+                                        'id' => $slide->id
+                                    ]);
+                            })
                         ])->title('Виджет'),
                     ],
                     'Слайды' => SliderLayout::class,
@@ -199,6 +224,21 @@ class AboutProjectScreen extends Screen
         return [];
     }
 
+    public function asyncGetWidgetCard(Request $request):array
+    {
+        $field = $request->has('id') ? Field::find($request->get('id')) : null;
+
+        if ($field) {
+            return [
+                'string_value' => $field->string_value,
+                'text_value' => $field->text_value,
+                'icon' => $field->attachments()->first()?->id,
+            ];
+        } else {
+            return [];
+        }
+    }
+
     public function addOrEditSlide(Request $request): void
     {
         $parent = Field::where([
@@ -222,12 +262,36 @@ class AboutProjectScreen extends Screen
         Toast::success('Информация успешно сохранена');
     }
 
-    public function deleteSlide(Request $request): void
+    public function addOrEditWidgetCard(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => $this->page_slug
+        ])->first();
+        if ($parent->fields()->where('name', 'widget_card')->count() === 2) {
+            Alert::warning('Нельзя создавать больше двух карточек');
+        } else {
+            $widget_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
+            $widget_card->fill([
+                'field_id' => $parent->id,
+                'name' => 'widget_card',
+                'page' => 'main',
+                'string_value' => $request->get('string_value'),
+                'text_value' => $request->get('text_value'),
+            ])->save();
+
+            $widget_card->attachments()->sync($request->input('icon', []));
+
+            Toast::success('Информация успешно сохранена');
+        }
+    }
+
+    public function deleteField(Request $request): void
     {
         $field = Field::find($request->get('id'));
         $field->delete();
 
-        Toast::success('Слайд успешно удален');
+        Toast::success('Данные успешно удалены');
     }
 
     public function save(Request $request): void

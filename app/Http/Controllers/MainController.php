@@ -57,7 +57,12 @@ class   MainController extends Controller
                     ];
                 }
                 foreach (SliderScreen::getAdditionalFields() as $name => $type) {
-                    $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
                 }
 
                 $page_data['slider'] = SliderData::from([
@@ -68,7 +73,7 @@ class   MainController extends Controller
                 ]);
             }
             if ($block->string_value === 'about_project') {
-                $additionalFields = $slides = [];
+                $additionalFields = $slides = $widget_cards = [];
                 foreach (AboutProjectScreen::getAdditionalFields() as $name => $type) {
                     if ($type === 'attachment') {
                         $additionalFields[$name] = $block->fields()->where('name', $name)
@@ -82,6 +87,13 @@ class   MainController extends Controller
                         'image' => $slide->media()->first()?->url() ?? $slide->attachments()->first()?->url(),
                         'title' => $slide->string_value,
                         'text' => $slide->text_value,
+                    ];
+                }
+                foreach ($block->fields()->where('name', 'widget_card')->get() as $widget_card) {
+                    $widget_cards[] = [
+                        'icon' => $widget_card->attachments()->first()?->url(),
+                        'title' => $widget_card->string_value,
+                        'subtitle' => $widget_card->text_value,
                     ];
                 }
                 $page_data['about_project'] = [
