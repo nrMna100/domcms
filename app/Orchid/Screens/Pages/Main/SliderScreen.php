@@ -307,7 +307,7 @@ class SliderScreen extends Screen
             'string_value' => 'slider'
         ])->first();
         if ($parent->fields()->where('name', 'widget_card')->count() === 3) {
-            Toast::warning('Нельзя создавать больше трех карточек');
+            Alert::warning('Нельзя создавать больше трех карточек');
         } else {
             $widget_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
             $widget_card->fill([
