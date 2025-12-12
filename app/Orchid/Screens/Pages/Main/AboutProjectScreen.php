@@ -3,10 +3,12 @@
 namespace App\Orchid\Screens\Pages\Main;
 
 use App\Models\Field;
+use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use App\Orchid\Layouts\Page\SliderLayout;
 use Illuminate\Http\Request;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
+use Orchid\Screen\Fields\Attach;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
@@ -30,7 +32,16 @@ class AboutProjectScreen extends Screen
         'description' => 'text_value',
         'file_button_label' => 'string_value',
         'file_button_attachment' => 'attachment',
-        'file_button_background_color' => 'string_value',
+        'file_button_background_color' => 'string',
+        'file_button_label_color' => 'string',
+        'file_button_border_color' => 'string',
+        'file_button_icon_fill_color' => 'string',
+        'file_button_icon_border_color' => 'string',
+        'file_button_background_hover_color' => 'string',
+        'file_button_label_hover_color' => 'string',
+        'file_button_border_hover_color' => 'string',
+        'file_button_icon_fill_hover_color' => 'string',
+        'file_button_icon_border_hover_color' => 'string',
         'widget_left_icon' => 'attachment',
         'widget_left_title' => 'string_value',
         'widget_left_text' => 'string_value',
@@ -108,7 +119,7 @@ class AboutProjectScreen extends Screen
                         ->title('Заголовок'),
                     Quill::make('text_value')
                         ->title('Текст')
-                        ->help('Рекомендуемое кол-во строк на десктопной версии не должно превышать 7')
+                        ->help('Рекомендуемое кол-во строк на десктопной версии не должно превышать 7'),
                 ])
             ])
                 ->applyButton('Сохранить')
@@ -119,12 +130,24 @@ class AboutProjectScreen extends Screen
             Layout::split([
                 Layout::tabs([
                     'Информационный блок' => [
-                        Layout::rows([
-                            Input::make('title')
-                                ->title('Заголовок блока'),
-                            Quill::make('description')
-                                ->title('Описание'),
-                        ]),
+                        [
+                            Layout::rows([
+                                Input::make('title')
+                                    ->title('Заголовок блока'),
+                                Quill::make('description')
+                                    ->title('Описание'),
+                            ]),
+                            Layout::rows([
+                                Input::make('file_button_label')
+                                    ->title('Лейбл кнопки'),
+                                Attach::make('file_button_attachment')
+                                    ->title('Файл')
+                            ])
+                                ->title('Кнопка для скачиваемого файла'),
+                            (new ButtonColorsLayout())
+                                ->prefix('file_button_')
+                                ->title('Цвета кнопки')
+                        ],
                         Layout::rows([
                             Group::make([
                                 Upload::make('widget_left_icon')
