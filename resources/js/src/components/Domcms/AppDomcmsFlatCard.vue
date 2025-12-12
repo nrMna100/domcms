@@ -171,9 +171,9 @@ onMounted(() => {
                 <div
                     @click="onSlideClick"
                     v-for="i in flat.media.length"
-                    :key="i"
+                    :key="i - 1"
                     class="flat-card__slider-hover-page"
-                    :data-page-number="i"
+                    :data-page-number="i - 1"
                 ></div>
             </div>
         </div>

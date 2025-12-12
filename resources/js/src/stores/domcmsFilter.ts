@@ -1,41 +1,54 @@
 import { defineStore } from 'pinia';
-import { onMounted, ref, toRaw, watch } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import axios from 'axios';
 
 export const useDomcmsFiltersStore = defineStore('filters', () => {
-    let catalogApiResponse = ref<object | null>(null);
+    let apiResponse = ref<object | null>(null);
 
-    let flats = ref([]);
+    let apartments = ref([]);
     let pagination = ref({});
     let defaultFilter = ref({});
 
-    let filterDataForUpdate = ref({});
+    let activeFilters = ref({});
     let isLoading = ref<boolean>(true);
-    let initFailed = ref<boolean | null>(null);
-    let showLoader = ref<boolean | null>(null);
+    let initFailed = ref<boolean | null>(false);
+    let showLoader = ref<boolean | null>(false);
 
-    let isInitialized = ref<boolean | null>(null);
+    const allApartmentsAreDisplayed = computed(
+        () => apartments?.value?.length === pagination?.value?.total
+    );
 
-    if (!isInitialized.value) init();
+    async function initialize() {
+        apiResponse.value = await fetchCatalogData();
 
-    async function useFetchCatalogData(queryParams?: Object) {
+        isLoading.value = false;
+
+        if (!apiResponse?.value || apiResponse.value?.result?.items?.length === 0) {
+            initFailed.value = true;
+            return;
+        }
+
+        defaultFilter.value = apiResponse?.value?.result?.filters;
+        pagination.value = apiResponse?.value?.result?.pagination;
+        apartments.value = apiResponse?.value?.result?.items;
+    }
+
+    async function fetchCatalogData(queryParams?: Object) {
         try {
+            showLoader.value = true;
+
             const defaultQueryParams = {
-                limit: 1,
+                limit: 9,
                 type: 'apartment',
                 sort: 'room_count',
             };
 
-            const cleanQueryParams = (params: Record<string, any>): Record<string, any> => {
+            const cleanFilterData = (params: Record<string, any>): Record<string, any> => {
                 const result: Record<string, any> = {};
 
                 for (const [key, value] of Object.entries(params)) {
                     const rawVal = toRaw(value);
-                    if (
-                        rawVal === null ||
-                        rawVal === undefined ||
-                        (Array.isArray(rawVal) && rawVal.length === 0)
-                    ) {
+                    if (rawVal === null || (Array.isArray(rawVal) && rawVal.length === 0)) {
                         continue;
                     }
 
@@ -45,99 +58,73 @@ export const useDomcmsFiltersStore = defineStore('filters', () => {
                 return result;
             };
 
-            const cleanedCatalogParams = queryParams ? cleanQueryParams(queryParams) : {};
+            const cleanedCatalogParams = queryParams ? cleanFilterData(queryParams) : {};
 
             const response = await axios.get('/api/apartment.items.get', {
                 params: { ...cleanedCatalogParams, ...defaultQueryParams },
             });
 
+            showLoader.value = false;
             return response.data;
         } catch (error) {
             console.error('Error fetching catalog data:', error);
+            showLoader.value = false;
             return null;
         }
     }
-    async function init() {
-        catalogApiResponse.value = await useFetchCatalogData();
-        isInitialized.value = true;
-        isLoading.value = false;
 
-        if (!catalogApiResponse?.value) {
-            initFailed.value = true;
+    const updateCatalogData = async (queryParams: Object) => {
+        apiResponse.value = await fetchCatalogData(queryParams);
+
+        if (!apiResponse?.value) {
             return;
         }
 
-        defaultFilter.value = catalogApiResponse?.value?.result?.filters;
-        pagination.value = catalogApiResponse?.value?.result?.pagination;
-        flats.value = catalogApiResponse?.value?.result?.items;
-
-        if (catalogApiResponse?.value?.result?.items?.length === 0) {
-            initFailed.value = true;
-            return;
-        }
-    }
-
-    const fetchCatalogData = async (queryParams: Object) => {
-        showLoader.value = true;
-
-        catalogApiResponse.value = await useFetchCatalogData(queryParams);
-        showLoader.value = false;
-
-        if (!catalogApiResponse?.value) {
-            return;
-        }
-
-        pagination.value = catalogApiResponse?.value?.result?.pagination;
-        flats.value = catalogApiResponse?.value?.result?.items;
+        pagination.value = apiResponse?.value?.result?.pagination;
+        apartments.value = apiResponse?.value?.result?.items;
     };
 
     async function showMore() {
-        showLoader.value = true;
-
-        catalogApiResponse.value = await useFetchCatalogData({
-            ...filterDataForUpdate.value,
+        apiResponse.value = await fetchCatalogData({
+            ...activeFilters.value,
             ...{ page: pagination.value.current + 1 },
         });
-        showLoader.value = false;
 
-        if (!catalogApiResponse?.value) {
+        if (!apiResponse?.value) {
             return;
         }
 
-        pagination.value = catalogApiResponse?.value?.result?.pagination;
-
-        flats.value.push(...catalogApiResponse?.value?.result?.items);
+        pagination.value = apiResponse?.value?.result?.pagination;
+        apartments.value.push(...apiResponse?.value?.result?.items);
     }
 
-    const getDefaultParams = () => {
-        return {
-            rooms: [],
-            buildings: [],
-            min_area: defaultFilter.value?.min_area,
-            max_area: defaultFilter.value?.max_area,
-            min_price: defaultFilter.value?.min_price,
-            max_price: defaultFilter.value?.max_price,
-            is_promotional: false,
-        };
-    };
+    function resetFilter(refs?: Array<any>) {
+        activeFilters.value = {};
+
+        refs?.forEach((ref) => {
+            ref.clear();
+        });
+    }
 
     watch(
-        filterDataForUpdate,
+        activeFilters,
         (newFilters) => {
-            fetchCatalogData(newFilters);
+            updateCatalogData(newFilters);
         },
         { deep: true }
     );
 
     return {
-        flats,
+        apartments,
         pagination,
         defaultFilter,
-        filterDataForUpdate,
-        getDefaultParams,
+        activeFilters,
+        allApartmentsAreDisplayed,
         isLoading,
         initFailed,
         showLoader,
+        resetFilter,
+        initialize,
         showMore,
     };
 });

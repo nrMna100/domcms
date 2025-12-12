@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppButton from '@/components/AppButton.vue';
-import { computed, ref, watch } from 'vue';
-import AppFlatCard from '@/components/Domcms/AppFlatCard.vue';
+import { onMounted, ref } from 'vue';
+import AppDomcmsFlatCard from '@/components/Domcms/AppDomcmsFlatCard.vue';
 import Menu from '@/classes/Menu';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
@@ -20,37 +20,26 @@ const props = defineProps<{
 
 const filtersStore = useDomcmsFiltersStore();
 
-const { initFailed, isLoading, defaultFilter, flats, pagination, filterDataForUpdate, showLoader } =
-    storeToRefs(filtersStore);
+const {
+    initFailed,
+    isLoading,
+    defaultFilter,
+    apartments,
+    pagination,
+    activeFilters,
+    showLoader,
+    allApartmentsAreDisplayed,
+} = storeToRefs(filtersStore);
 
-const { showMore, getDefaultParams } = filtersStore;
-
-const emit = defineEmits(['open-modal']);
-
-let allFlatsAreLoaded = computed(() => {
-    return flats?.length === pagination?.total;
-});
-
-const localFilter = ref(getDefaultParams());
+const { showMore, initialize, resetFilter } = filtersStore;
 
 const selectHouseRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
-const resetFilter = () => {
-    localFilter.value = {};
 
-    selectHouseRef?.value?.clear();
-    priceRangeSliderRef?.value?.clear();
-    areaRangeSliderRef?.value?.clear();
-};
-
-watch(
-    localFilter,
-    (newValue) => {
-        filterDataForUpdate.value = newValue;
-    },
-    { deep: true }
-);
+onMounted(() => {
+    initialize();
+});
 </script>
 
 <template>
@@ -86,7 +75,7 @@ watch(
                                         v-if="defaultFilter?.rooms"
                                         :label="fields?.rooms_count_label"
                                         :rooms="defaultFilter?.rooms"
-                                        v-model="localFilter.rooms"
+                                        v-model="activeFilters.rooms"
                                     />
 
                                     <AppSelect
@@ -104,15 +93,15 @@ watch(
                                             placeholder: 'Выберите дом',
                                             selectedtext: 'выбрано',
                                         }"
-                                        v-model="localFilter.buildings"
+                                        v-model="activeFilters.buildings"
                                     />
 
                                     <AppRangeSlider
                                         ref="areaRangeSliderRef"
                                         :label="fields?.area_label"
                                         name="area"
-                                        v-model:min-value="localFilter.min_area"
-                                        v-model:max-value="localFilter.max_area"
+                                        v-model:min-value="activeFilters.min_area"
+                                        v-model:max-value="activeFilters.max_area"
                                         :defaultMinValue="defaultFilter?.min_area"
                                         :defaultMaxValue="defaultFilter?.max_area"
                                         :format="{
@@ -125,8 +114,8 @@ watch(
                                         ref="priceRangeSliderRef"
                                         :label="fields?.cost_label"
                                         name="price"
-                                        v-model:min-value="localFilter.min_price"
-                                        v-model:max-value="localFilter.max_price"
+                                        v-model:min-value="activeFilters.min_price"
+                                        v-model:max-value="activeFilters.max_price"
                                         :defaultMinValue="defaultFilter?.min_price"
                                         :defaultMaxValue="defaultFilter?.max_price"
                                         :format="{
@@ -138,7 +127,7 @@ watch(
 
                                 <AppSwitch
                                     v-if="props?.defaultFilter?.is_promotional"
-                                    v-model="localFilter.is_promotional"
+                                    v-model="activeFilters.is_promotional"
                                     name="has_sale"
                                     :label="fields?.action_filter_label"
                                 />
@@ -152,7 +141,13 @@ watch(
                                     </span>
 
                                     <AppResetFilterBtn
-                                        @click="resetFilter"
+                                        @click="
+                                            resetFilter([
+                                                selectHouseRef,
+                                                priceRangeSliderRef,
+                                                areaRangeSliderRef,
+                                            ])
+                                        "
                                         size="default"
                                         color="black"
                                         :label="fields?.clear_filter_label"
@@ -198,13 +193,16 @@ watch(
                                     <div class="placeholder-loading__el"></div>
                                 </div>
 
-                                <p v-else-if="flats.length === 0" class="flats-catalog-error-text">
+                                <p
+                                    v-else-if="apartments.length === 0"
+                                    class="flats-catalog-error-text"
+                                >
                                     По вашему запросу найдено 0 планировок. Измените настройки
                                     фильтра или сбросьте его.
                                 </p>
 
-                                <template v-else v-for="flat in flats" :key="flat.id">
-                                    <AppFlatCard
+                                <template v-else v-for="flat in apartments" :key="flat.id">
+                                    <AppDomcmsFlatCard
                                         :fields="fields"
                                         :settingsData="settingsData"
                                         :flat="flat"
@@ -214,7 +212,7 @@ watch(
                             </div>
 
                             <AppButton
-                                v-if="!allFlatsAreLoaded"
+                                v-if="!allApartmentsAreDisplayed"
                                 :disabled="showLoader"
                                 class="flats-catalog__show-more-btn"
                                 @click="showMore"

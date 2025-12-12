@@ -2,7 +2,7 @@
 import AppButton from '@/components/AppButton.vue';
 import Menu from '@/classes/Menu';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
@@ -18,31 +18,13 @@ const props = defineProps<{
 
 const filtersStore = useDomcmsFiltersStore();
 
-const { isLoading, defaultFilter, flats, pagination, filterDataForUpdate, showLoader } =
+const { isLoading, defaultFilter, pagination, activeFilters, showLoader } =
     storeToRefs(filtersStore);
-
-const { getDefaultParams } = filtersStore;
-
-const localFilter = ref(getDefaultParams());
+const { resetFilter } = filtersStore;
 
 const selectHouseRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
-const resetFilter = () => {
-    localFilter.value = {};
-
-    selectHouseRef?.value?.clear();
-    priceRangeSliderRef?.value?.clear();
-    areaRangeSliderRef?.value?.clear();
-};
-
-watch(
-    localFilter,
-    (newValue) => {
-        filterDataForUpdate.value = newValue;
-    },
-    { deep: true }
-);
 </script>
 
 <template>
@@ -87,7 +69,7 @@ watch(
                 </p>
 
                 <AppResetFilterBtn
-                    @click="resetFilter"
+                    @click="resetFilter([selectHouseRef, priceRangeSliderRef, areaRangeSliderRef])"
                     :disabled="showLoader"
                     size="small"
                     color="grey"
@@ -110,7 +92,7 @@ watch(
                         v-if="defaultFilter?.rooms"
                         :label="fields?.rooms_count_label"
                         :rooms="defaultFilter?.rooms"
-                        v-model="localFilter.rooms"
+                        v-model="activeFilters.rooms"
                     />
 
                     <AppSelect
@@ -125,15 +107,15 @@ watch(
                             placeholder: 'Выберите дом',
                             selectedtext: 'выбрано',
                         }"
-                        v-model="localFilter.buildings"
+                        v-model="activeFilters.buildings"
                     />
 
                     <AppRangeSlider
                         ref="areaRangeSliderRef"
                         :label="fields?.area_label"
                         name="area"
-                        v-model:min-value="localFilter.min_area"
-                        v-model:max-value="localFilter.max_area"
+                        v-model:min-value="activeFilters.min_area"
+                        v-model:max-value="activeFilters.max_area"
                         :defaultMinValue="defaultFilter?.min_area"
                         :defaultMaxValue="defaultFilter?.max_area"
                         :format="{
@@ -146,8 +128,8 @@ watch(
                         ref="priceRangeSliderRef"
                         :label="fields?.cost_label"
                         name="price"
-                        v-model:min-value="localFilter.min_price"
-                        v-model:max-value="localFilter.max_price"
+                        v-model:min-value="activeFilters.min_price"
+                        v-model:max-value="activeFilters.max_price"
                         :defaultMinValue="defaultFilter?.min_price"
                         :defaultMaxValue="defaultFilter?.max_price"
                         :format="{
@@ -159,7 +141,7 @@ watch(
                     <AppSwitch
                         class="full-size-flats-filter-menu__switch"
                         v-if="props?.defaultFilter?.is_promotional"
-                        v-model="localFilter.is_promotional"
+                        v-model="activeFilters.is_promotional"
                         name="has_sale"
                         :label="fields?.action_filter_label"
                     />
