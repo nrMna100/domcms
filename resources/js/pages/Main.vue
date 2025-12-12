@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PropType, provide, ref } from 'vue';
+import { computed, PropType, provide, ref } from 'vue';
 import { menuManager } from '@/classes/MenuManager';
 import { getModalData } from '@/utils/helpers';
 
@@ -24,6 +24,8 @@ import Menu from '@/classes/Menu';
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 import { useCatalog } from '@/composables/useCatalog';
 import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
+import { useDomcmsCatalog } from '@/composables/useDomcmsCatalog';
+import { useDomoplanerCatalog } from '@/composables/useDomoplanerCatalog';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -48,22 +50,7 @@ function handleModalOpening(newModalData: Object) {
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
-
-const {
-    flats,
-    pagination,
-    defaultFilter,
-    filterDataForUpdate,
-    isLoading,
-    initFailed,
-    showLoader,
-    showMore,
-    getDefaultParams,
-} = useCatalog();
-
-const handleFilterUpdate = (newFilter: Object) => {
-    filterDataForUpdate.value = newFilter;
-};
+provide('modal_menu', modalMenu);
 </script>
 
 <template>
@@ -87,20 +74,10 @@ const handleFilterUpdate = (newFilter: Object) => {
             />
 
             <AppCatalog
-                :menu="modalMenu"
+                :modalMenu="modalMenu"
                 :fields="pageData?.apartments?.fields"
                 :settingsData="settingsData"
                 :filterMenu="filterMenu"
-                :flats="flats"
-                :pagination="pagination"
-                :defaultFilter="defaultFilter"
-                :showMore="showMore"
-                :showLoader="showLoader"
-                :initFailed="initFailed"
-                :isLoading="isLoading"
-                :getDefaultParams="getDefaultParams"
-                @update:filterDataForUpdate="handleFilterUpdate"
-                @open-modal="handleModalOpening"
             />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
@@ -125,16 +102,7 @@ const handleFilterUpdate = (newFilter: Object) => {
         <AppThanksModal :settingsData="settingsData" />
     </AppSidebar>
 
-    <AppSidebar v-if="!initFailed" :menu="filterMenu" isFullSize :hasCloseButton="false">
-        <AppCatalogMobileMenu
-            :fields="pageData?.apartments?.fields"
-            :menu="filterMenu"
-            :pagination="pagination"
-            :defaultFilter="defaultFilter"
-            :isLoading="isLoading"
-            :showLoader="showLoader"
-            :getDefaultParams="getDefaultParams"
-            @update:filterDataForUpdate="handleFilterUpdate"
-        />
+    <AppSidebar :menu="filterMenu" isFullSize :hasCloseButton="false">
+        <AppCatalogMobileMenu :menu="filterMenu" :fields="pageData?.apartments?.fields" />
     </AppSidebar>
 </template>

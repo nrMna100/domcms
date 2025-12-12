@@ -1,7 +1,8 @@
+import { defineStore } from 'pinia';
+import { onMounted, ref, toRaw, watch } from 'vue';
 import axios from 'axios';
-import { onMounted, ref, toRaw, unref, watch } from 'vue';
 
-export function useCatalog() {
+export const useDomcmsFiltersStore = defineStore('filters', () => {
     let catalogApiResponse = ref<object | null>(null);
 
     let flats = ref([]);
@@ -12,6 +13,10 @@ export function useCatalog() {
     let isLoading = ref<boolean>(true);
     let initFailed = ref<boolean | null>(null);
     let showLoader = ref<boolean | null>(null);
+
+    let isInitialized = ref<boolean | null>(null);
+
+    if (!isInitialized.value) init();
 
     async function useFetchCatalogData(queryParams?: Object) {
         try {
@@ -54,6 +59,7 @@ export function useCatalog() {
     }
     async function init() {
         catalogApiResponse.value = await useFetchCatalogData();
+        isInitialized.value = true;
         isLoading.value = false;
 
         if (!catalogApiResponse?.value) {
@@ -123,10 +129,6 @@ export function useCatalog() {
         { deep: true }
     );
 
-    onMounted(() => {
-        init();
-    });
-
     return {
         flats,
         pagination,
@@ -138,4 +140,4 @@ export function useCatalog() {
         showLoader,
         showMore,
     };
-}
+});

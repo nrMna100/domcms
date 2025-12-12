@@ -6,26 +6,23 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import {
     calculateDiscountedPrice,
     formatNumberRanges,
-    formatPrice, setButtonColors,
+    formatPrice,
+    setButtonColors,
 } from '@/utils/helpers';
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, inject } from 'vue';
 import { Fancybox } from '@fancyapps/ui';
 import tippy from 'tippy.js';
-import Menu from '@/classes/Menu';
-import MainButton from '@/components/AppButton.vue';
+
+const modalMenu = inject('modal_menu');
 
 const props = defineProps<{
     flat?: Object;
     buildings?: Array<Number>;
     settingsData?: Object;
     fields?: Object;
-    menu: Menu,
 }>();
 
 const isTouchDevice = useMediaQuery('(pointer: coarse)');
-
-const emit = defineEmits(['open-modal']);
-
 const flatCardSliderHoverRef = ref<HTMLInputElement>();
 const tagWithHiddenTagsRef = ref<HTMLInputElement>();
 
@@ -97,7 +94,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="flat-card" :style="{'--accent-color': fields?.main_color}" :id="flat?.id">
+    <div class="flat-card" :style="{ '--accent-color': fields?.main_color }" :id="flat?.id">
         <div v-if="flat?.is_promotional || flat?.labels?.length > 0" class="flat-card__tag-tiles">
             <ul class="flat-card__tag-tiles-list">
                 <li
@@ -111,7 +108,10 @@ onMounted(() => {
                     v-for="(item, index) in flat?.labels"
                     :key="index"
                     class="flat-card__tag-tiles-el"
-                    :style="{'--text-color': item.text_color, '--background-color': item.bg_color}"
+                    :style="{
+                        '--text-color': item.text_color,
+                        '--background-color': item.bg_color,
+                    }"
                 >
                     {{ item.name }}
                 </li>
@@ -170,10 +170,10 @@ onMounted(() => {
             >
                 <div
                     @click="onSlideClick"
-                    v-for="(item, index) in flat.media"
-                    :key="index"
+                    v-for="i in flat.media.length"
+                    :key="i"
                     class="flat-card__slider-hover-page"
-                    :data-page-number="index"
+                    :data-page-number="i"
                 ></div>
             </div>
         </div>
@@ -256,8 +256,7 @@ onMounted(() => {
             class="flat-card__open-modal-btn"
             :label="fields?.action_button_label"
             :colors="setButtonColors('open_modal', fields)"
-            @click="menu?.open()"
-            @open-modal="emit('open-modal', $event)"
+            @click="modalMenu?.open()"
         />
     </div>
 </template>
