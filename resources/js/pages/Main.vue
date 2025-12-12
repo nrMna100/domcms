@@ -26,6 +26,7 @@ import { useCatalog } from '@/composables/useCatalog';
 import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
 import { useDomcmsCatalog } from '@/composables/useDomcmsCatalog';
 import { useDomoplanerCatalog } from '@/composables/useDomoplanerCatalog';
+import AppAboutProject from '@/components/AppAboutProject.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -79,6 +80,8 @@ provide('modal_menu', modalMenu);
                 :settingsData="settingsData"
                 :filterMenu="filterMenu"
             />
+
+            <AppAboutProject :data="pageData?.about_project" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>

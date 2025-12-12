@@ -1,0 +1,262 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.about-project {
+    &__descr-wrapper {
+        &:has(> :nth-child(2)) {
+            justify-content: start;
+            display: grid;
+            grid-template-columns: repeat(2, auto);
+            gap: functions.spacing-step(28);
+            align-items: start;
+
+            @include mixins.breakpoint('large-desktops') {
+                grid-template-columns: repeat(1, auto);
+                gap: functions.spacing-step(6);
+            }
+
+            @include mixins.breakpoint('phones') {
+                gap: functions.spacing-step(5);
+            }
+        }
+    }
+
+    &__descr-wrapper-part {
+        display: flex;
+        flex-wrap: nowrap;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: functions.spacing-step(5);
+    }
+
+    &__descr {
+        @include mixins.markdown-editor;
+    }
+
+    &__slider {
+        margin-top: functions.spacing-step(14);
+
+        @include mixins.breakpoint('large-desktops') {
+            margin-top: functions.spacing-step(10);
+        }
+
+        @include mixins.breakpoint('tablets') {
+            margin-top: functions.spacing-step(6);
+        }
+
+        @include mixins.breakpoint('phones') {
+            margin-top: functions.spacing-step(5);
+        }
+    }
+
+    &__open-file-btn {
+        width: min-content;
+    }
+}
+
+.about-project-characteristics {
+    @include mixins.reset-list;
+
+    display: flex;
+    flex-wrap: nowrap;
+    gap: functions.spacing-step(10);
+    padding: functions.spacing-step(5) functions.spacing-step(8);
+    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
+
+    @include mixins.breakpoint('phones') {
+        flex-direction: column;
+        gap: functions.spacing-step(5);
+        padding-right: functions.spacing-step(5);
+        padding-left: functions.spacing-step(5);
+    }
+
+    @include mixins.breakpoint('phones', min) {
+        width: fit-content;
+    }
+
+    &__item {
+        &:has(> :nth-child(2)) {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: functions.spacing-step(3);
+        }
+    }
+
+    &__item-icon {
+        @include mixins.square-size(3.4rem);
+        @include mixins.background-icon-center;
+
+        background-color: var(--#{variables.$prefix}-white, #fff);
+        background-size: 1.8rem;
+        border-radius: 50%;
+    }
+
+    &__item-text-wrapper {
+        & > * + * {
+            margin-top: functions.spacing-step(1);
+        }
+    }
+
+    &__item-title {
+        @include mixins.text-style(1.2rem);
+    }
+
+    &__item-descr {
+        @include mixins.text-style(1.6rem);
+
+        @include mixins.breakpoint('phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+}
+
+.about-project-slider {
+    position: relative;
+
+    & .swiper {
+        @include mixins.breakpoint('phones') {
+            margin-right: calc(var(--#{variables.$prefix}-container-side-padding, 1.6rem) * -1);
+            margin-left: calc(var(--#{variables.$prefix}-container-side-padding, 1.6rem) * -1);
+        }
+    }
+
+    & .swiper:not(.swiper-initialized) .swiper-wrapper {
+        display: flex;
+
+        & .swiper-slide {
+            flex: functions.calc-slide-width-before-swiper-initialization(3, 2.5rem);
+
+            &:nth-child(n + 4) {
+                display: none;
+            }
+        }
+
+        @include mixins.breakpoint('large-desktops') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(2, 2.5rem);
+
+                &:nth-child(n + 3) {
+                    display: none;
+                }
+            }
+        }
+
+        @include mixins.breakpoint('desktops') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(1.8, 2.5rem);
+            }
+        }
+
+        @include mixins.breakpoint('phones') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(1.2, 2.5rem);
+            }
+        }
+    }
+
+    &__pagination {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        height: var(--swiper-pagination-height, 1.2rem); // It's to prevent dynamic height change
+
+        &:has(.swiper-pagination-lock) {
+            height: 0;
+            visibility: hidden;
+        }
+
+        @include mixins.breakpoint('desktops') {
+            margin-top: functions.spacing-step(14);
+        }
+
+        @include mixins.breakpoint('tablets') {
+            margin-top: functions.spacing-step(10);
+        }
+
+        @include mixins.breakpoint('phones') {
+            margin-top: functions.spacing-step(5);
+        }
+    }
+
+    &__navigation-button {
+        &--prev {
+            left: 0;
+            translate: calc((100% + 2.5rem) * -1) 0;
+        }
+
+        &--next {
+            right: 0;
+            translate: calc(100% + 2.5rem) 0;
+        }
+
+        @media (functions.get-breakpoint('large-desktops') <= width <= 1520px), (width <= 1150px) {
+            display: none;
+        }
+    }
+}
+
+.about-project-slider-slide {
+    &:has(.about-project-slider-slide__descr):hover {
+        @include mixins.hover-only {
+            @include mixins.breakpoint('desktops', min) {
+                & .about-project-slider-slide__image {
+                    height: 70%;
+                }
+
+                & .about-project-slider-slide__text-wrapper {
+                    translate: 0 -11.5rem;
+                }
+
+                & .about-project-slider-slide__descr {
+                    opacity: 1;
+                }
+            }
+        }
+    }
+
+    &__image-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 95%;
+
+        @include mixins.breakpoint('desktops') {
+            padding-top: 66%;
+        }
+    }
+
+    &__image {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
+        transition: 0.3s height;
+    }
+
+    &__text-wrapper {
+        transition: 0.3s translate;
+        padding-top: functions.spacing-step(4);
+    }
+
+    &__title {
+        @include mixins.text-style($size: 2.4rem, $weight: 600);
+
+        @include mixins.breakpoint('phones') {
+            @include mixins.text-scale(1.8rem);
+        }
+    }
+
+    &__descr {
+        margin-top: functions.spacing-step(3);
+        transition: 0.2s opacity;
+        @include mixins.markdown-editor;
+
+        @include mixins.breakpoint('desktops', min) {
+            opacity: 0;
+        }
+    }
+}
+

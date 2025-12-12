@@ -5,6 +5,7 @@ namespace App\Orchid\Screens\Pages\Main;
 use App\Models\Field;
 use App\Orchid\Layouts\Page\SliderLayout;
 use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Group;
@@ -77,7 +78,7 @@ class AboutProjectScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -120,8 +121,6 @@ class AboutProjectScreen extends Screen
                 Layout::tabs([
                     'Информационный блок' => [
                         Layout::rows([
-                            Input::make('title')
-                                ->title('Заголовок блока'),
                             Quill::make('description')
                                 ->title('Описание'),
                         ]),

@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import AppSliderButton from '@/components/AppSliderButton.vue';
+import { Navigation, Pagination } from 'swiper/modules';
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import AppSliderPagination from '@/components/AppSliderPagination.vue';
+
+const props = defineProps({
+    data: Object,
+});
+</script>
+
+<template>
+    <section class="about-project section">
+        <div class="container">
+            <h2 class="section__title section__title--color--black">
+                {{ data?.fields?.title }}
+            </h2>
+
+            <div class="section__content">
+                <div
+                    v-if="data?.fields?.description || data?.fields?.slides?.length > 0"
+                    class="about-project__descr-wrapper"
+                >
+                    <div v-if="data?.fields?.description" class="about-project__descr-wrapper-part">
+                        <div
+                            v-if="data?.fields?.description"
+                            class="about-project__descr"
+                            v-html="data?.fields?.description"
+                        ></div>
+
+                        <!--                        <a class="btn btn&#45;&#45;with-border" href="" style="" target="_blank">-->
+                        <!--                            <span class="btn__label"> </span>-->
+                        <!--                        </a>-->
+                    </div>
+
+                    <ul class="about-project-characteristics">
+                        <li class="about-project-characteristics__item">
+                            <div
+                                class="about-project-characteristics__item-icon lozad"
+                                data-background-image=""
+                            ></div>
+
+                            <div class="about-project-characteristics__item-text-wrapper">
+                                <p class="about-project-characteristics__item-title"></p>
+
+                                <p class="about-project-characteristics__item-descr"></p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div
+                    v-if="data?.slides?.length > 0"
+                    class="about-project-slider about-project__slider"
+                >
+                    <AppSliderButton
+                        class="about-project-slider__navigation-button about-project-slider__navigation-button--prev"
+                        :is-prev="true"
+                    />
+
+                    <AppSliderButton
+                        class="about-project-slider__navigation-button about-project-slider__navigation-button--next"
+                    />
+
+                    <Swiper
+                        :spaceBetween="25"
+                        :autoHeight="true"
+                        :breakpoints="{
+                            0: {
+                                slidesPerView: 1.2,
+                                slidesOffsetAfter: 16,
+                                slidesOffsetBefore: 16,
+                            },
+                            576: {
+                                slidesPerView: 1.8,
+                                slidesOffsetAfter: 0,
+                                slidesOffsetBefore: 0,
+                            },
+                            992: {
+                                slidesPerView: 2,
+                                slidesOffsetAfter: 0,
+                                slidesOffsetBefore: 0,
+                            },
+                            1376: {
+                                slidesPerView: 3,
+                                slidesOffsetAfter: 0,
+                                slidesOffsetBefore: 0,
+                            },
+                        }"
+                        :modules="[Pagination, Navigation]"
+                        :navigation="{
+                            prevEl: '.swiper-button-prev',
+                            nextEl: '.swiper-button-next',
+                        }"
+                        :pagination="{
+                            el: '.swiper-pagination',
+                            dynamicBullets: true,
+                        }"
+                    >
+                        <SwiperSlide
+                            class="about-project-slider-slide"
+                            v-for="item in data?.slides"
+                        >
+                            <div class="about-project-slider-slide__image-wrapper">
+                                <img
+                                    class="about-project-slider-slide__image"
+                                    :src="item.image"
+                                    loading="lazy"
+                                    alt="#"
+                                    width="420"
+                                    height="400"
+                                />
+                            </div>
+
+                            <div
+                                v-if="item.title || item.text"
+                                class="about-project-slider-slide__text-wrapper"
+                            >
+                                <p v-if="item.title" class="about-project-slider-slide__title">
+                                    {{ item.title }}
+                                </p>
+
+                                <div
+                                    v-if="item.text"
+                                    class="about-project-slider-slide__descr"
+                                    v-html="item.text"
+                                ></div>
+                            </div>
+                        </SwiperSlide>
+                    </Swiper>
+
+                    <div class="about-project-slider__pagination">
+                        <AppSliderPagination theme="dark" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

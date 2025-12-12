@@ -36,3 +36,17 @@ If you must you max-width, be sure to offset it by at least 0.02px. That is, use
         @return $width;
     }
 }
+
+
+/* Calculate slide width before swiper initialization
+ flex: 0 0 calc((100% - (1.8 - 1) * 10px) / 1.8);
+   Explanation:
+   - (1.8 - 1) = 0.8 gaps between slides (since 2 slides = 1 gap, 3 slides = 2 gaps, etc.)
+   - Subtract total gap space: 0.8 * 10px = 8px
+   - Divide remaining space by 1.8
+ */
+@function calc-slide-width-before-swiper-initialization($slides-per-view, $space-between) {
+    $gap-total: ($slides-per-view - 1) * $space-between;
+
+    @return 0 0 calc((100% - $gap-total) / $slides-per-view);
+}
