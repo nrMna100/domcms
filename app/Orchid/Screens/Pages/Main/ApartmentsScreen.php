@@ -25,6 +25,7 @@ class ApartmentsScreen extends Screen
      */
     public static array $additional_fields = [
         'title' => 'string_value',
+        'add_bottom_margin' => 'bool_value',
         'data_source' => 'string_value',
         'domoplaner_feed_id' => 'string_value',
         'main_color' => 'string_value',

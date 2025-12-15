@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
     modalMenu: Menu;
-    fields?: Object;
+    data?: Object;
     settingsData?: Object;
     filterMenu?: Menu;
 }>();
@@ -13,17 +13,19 @@ import AppDomcmsCatalogData from '@/components/Domcms/AppDomcmsCatalogData.vue';
 
 <template>
     <AppDomcmsCatalogData
-        v-if="fields?.data_source === 'domcms'"
+        v-if="data?.fields?.data_source === 'domcms'"
         :modalMenu="modalMenu"
-        :fields="fields"
+        :fields="data?.fields"
+        :order="data?.order"
         :settingsData="settingsData"
         :filterMenu="filterMenu"
     />
 
     <AppDomoplanerCatalogData
-        v-else-if="fields?.data_source === 'domoplaner'"
+        v-else-if="data?.fields?.data_source === 'domoplaner'"
         :modalMenu="modalMenu"
-        :fields="fields"
+        :order="data?.order"
+        :fields="data?.fields"
         :settingsData="settingsData"
         :filterMenu="filterMenu"
     />

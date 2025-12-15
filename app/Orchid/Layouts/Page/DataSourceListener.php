@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Relation;
 use Orchid\Screen\Fields\Select;
+use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Layouts\Listener;
 use Orchid\Screen\Repository;
 use Orchid\Support\Facades\Layout;
@@ -35,6 +36,9 @@ class DataSourceListener extends Listener
         return [
             Layout::rows([
                 Input::make('title')->title('Заголовок блока'),
+                Switcher::make('add_bottom_margin')
+                    ->placeholder('Добавлять нижний отступ')
+                    ->sendTrueOrFalse(),
                 Select::make('data_source')
                     ->empty('Источник не указан')
                     ->options([

@@ -48,9 +48,10 @@ const emit = defineEmits(['open-modal']);
             '--widget-background-color': data?.fields?.widget_background_color,
             '--widget-background-transparency': data?.fields?.widget_background_transparency,
             '--widget-divider-color': data?.fields?.widget_divider_color ?? 'gray',
+            '--accent-color': 'gray',
+            order: data?.order,
         }"
         class="main-screen section"
-        style="--accent-color: gray"
     >
         <div v-if="isFullScreen" class="main-screen__wrapper">
             <div class="container main-screen__container">

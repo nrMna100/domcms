@@ -14,6 +14,7 @@ import { storeToRefs } from 'pinia';
 
 const props = defineProps<{
     fields?: Object;
+    order?: Number;
     settingsData?: Object;
     filterMenu?: Menu;
 }>();
@@ -43,7 +44,11 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="flats section">
+    <div
+        class="flats section"
+        :class="{ 'main-content__has-bottom-offset': fields?.add_bottom_margin }"
+        :style="{ order: order }"
+    >
         <div class="container">
             <h2 v-if="fields?.title" class="section__title section__title--color--black">
                 {{ fields.title }}

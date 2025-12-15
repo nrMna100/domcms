@@ -76,7 +76,7 @@ provide('modal_menu', modalMenu);
 
             <AppCatalog
                 :modalMenu="modalMenu"
-                :fields="pageData?.apartments?.fields"
+                :data="pageData?.apartments"
                 :settingsData="settingsData"
                 :filterMenu="filterMenu"
             />

@@ -5,7 +5,6 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
 import AppButton from '@/components/AppButton.vue';
 import { setButtonColors } from '@/utils/helpers';
-import MainButton from '@/components/AppButton.vue';
 
 const props = defineProps({
     data: Object,
@@ -13,7 +12,11 @@ const props = defineProps({
 </script>
 
 <template>
-    <section class="about-project section">
+    <section
+        class="about-project section"
+        :class="{ 'main-content__has-bottom-offset': data?.fields?.add_bottom_margin }"
+        :style="{ order: data?.order }"
+    >
         <div class="container">
             <h2 class="section__title section__title--color--black">
                 {{ data?.fields?.block_title }}
