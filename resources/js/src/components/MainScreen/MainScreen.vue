@@ -1,13 +1,11 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import Widgets from '@/components/MainScreen/Widget.vue';
 import Slider from '@/components/MainScreen/Slider.vue';
 import Descr from '@/components/MainScreen/Descr.vue';
-import Menu from '@/classes/Menu';
 
 const props = defineProps({
     data: Object,
-    menu: Menu,
 });
 
 const widgetData = computed(() => {
@@ -34,7 +32,7 @@ const swiperBreakpoints = isFullScreen
       }
     : {};
 
-const emit = defineEmits(['open-modal']);
+const sliderId = useId();
 </script>
 
 <template>
@@ -52,14 +50,11 @@ const emit = defineEmits(['open-modal']);
             order: data?.order,
         }"
         class="main-screen section"
+        id="slider"
     >
         <div v-if="isFullScreen" class="main-screen__wrapper">
             <div class="container main-screen__container">
-                <Descr
-                    :fields="data?.fields"
-                    :menu="menu"
-                    @open-modal="emit('open-modal', $event)"
-                />
+                <Descr :sliderId="sliderId" :fields="data?.fields" />
 
                 <Widgets v-if="hasWidgets" :widgetData="widgetData" class="main-screen__widget" />
             </div>
@@ -67,6 +62,7 @@ const emit = defineEmits(['open-modal']);
             <div class="main-screen__full-size-wrapper">
                 <div class="main-screen__full-size-container">
                     <Slider
+                        :sliderId="sliderId"
                         :isFullScreen="isFullScreen"
                         :slides="data?.slides"
                         :swiperBreakpoints="swiperBreakpoints"
@@ -80,10 +76,11 @@ const emit = defineEmits(['open-modal']);
         </div>
 
         <div v-else class="container main-screen__wrapper">
-            <Descr :fields="data?.fields" :menu="menu" @open-modal="emit('open-modal', $event)" />
+            <Descr :sliderId="sliderId" :fields="data?.fields" />
 
             <div class="main-screen__images-wrapper">
                 <Slider
+                    :sliderId="sliderId"
                     :isFullScreen="isFullScreen"
                     :slides="data?.slides"
                     :swiperBreakpoints="swiperBreakpoints"

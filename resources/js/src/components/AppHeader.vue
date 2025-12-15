@@ -1,28 +1,39 @@
 <script lang="ts" setup>
 import HeaderData = App.Data.HeaderData;
 import HeadData = App.Data.HeadData;
-import { PropType } from 'vue';
+import { computed, inject, onUnmounted, PropType, ref } from 'vue';
 import { getPhoneLink } from '@/utils/helpers';
 import AppContactIcon from '@/components/AppContactIcon.vue';
-import Menu from '@/classes/Menu';
+import { useWindowScroll } from '@vueuse/core';
 
 const props = defineProps({
     headerData: Object as PropType<HeaderData>,
-    pageData: Object,
     headData: Object as PropType<HeadData>,
-    menu: Menu,
 });
+function scrollTo(event: Event) {
+    event.preventDefault();
+
+    document.getElementById(event.target?.hash?.substring(1))?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+    });
+}
 
 const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
+
+const { y } = useWindowScroll();
+const isScrolled = computed(() => y.value > 0);
+
+const menu = inject('anchors_menu');
 </script>
 
 <template>
-    <header class="header">
+    <header class="header" :class="{ 'header--is-scrolled': isScrolled }">
         <div class="header__wrapper">
             <div class="header__content">
                 <div class="header__logo-hamburger-wrapper">
                     <button
-                        v-if="pageData"
+                        v-if="headerData?.menu?.length > 0"
                         aria-label="Открыть меню"
                         class="header__hamburger hamburger"
                         type="button"
@@ -53,10 +64,10 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
                     </a>
                 </div>
 
-                <nav v-if="pageData && headerData?.menu?.length > 0">
+                <nav v-if="headerData?.menu?.length > 0">
                     <ul class="anchor-menu header__anchor-menu">
                         <li v-for="item in headerData!.menu">
-                            <a :href="`#${item.url}`" class="anchor-menu__item">
+                            <a :href="`#${item.url}`" class="anchor-menu__item" @click="scrollTo">
                                 {{ item.label }}
                             </a>
                         </li>

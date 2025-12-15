@@ -2,15 +2,15 @@
 import AppButton from '@/components/AppButton.vue';
 import AppSliderButton from '@/components/AppSliderButton.vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
-import Menu from '@/classes/Menu';
-import {getModalData } from '@/utils/helpers';
+import { getModalData } from '@/utils/helpers';
+import { inject } from 'vue';
 
 const props = defineProps({
     fields: Object,
-    menu: Menu,
+    sliderId: String,
 });
 
-const emit = defineEmits(['open-modal']);
+const modalMenu = inject('modal_menu');
 </script>
 
 <template>
@@ -41,22 +41,27 @@ const emit = defineEmits(['open-modal']);
 
             <AppButton
                 :label="fields?.button_value"
-                :modalData="getModalData(fields)"
                 class="main-screen-descr__open-modal-btn"
-                @click="menu?.open()"
-                @open-modal="emit('open-modal', $event)"
+                @click="modalMenu?.open(getModalData('modal', fields))"
             />
         </div>
 
         <div class="main-screen-descr__navigation-wrapper">
             <div class="main-screen-descr__pagination">
-                <AppSliderPagination />
+                <AppSliderPagination :data-slider-id="sliderId" />
             </div>
 
             <div class="main-screen-descr__sliders-nav-buttons">
-                <AppSliderButton :is-prev="true" class="main-screen-descr__navigation-button" />
+                <AppSliderButton
+                    :data-slider-id="sliderId"
+                    :is-prev="true"
+                    class="main-screen-descr__navigation-button"
+                />
 
-                <AppSliderButton class="main-screen-descr__navigation-button" />
+                <AppSliderButton
+                    :data-slider-id="sliderId"
+                    class="main-screen-descr__navigation-button"
+                />
             </div>
         </div>
     </div>

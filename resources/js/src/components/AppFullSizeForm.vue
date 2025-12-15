@@ -4,11 +4,10 @@ import { ref, watch } from 'vue';
 import AppAgreement from '@/components/AppAgreement.vue';
 import AppInput from '@/components/AppInput.vue';
 import AppButton from '@/components/AppButton.vue';
-import Menu from '@/classes/Menu';
 
 const props = defineProps({
     settingsData: Object,
-    thanksModalMenu: Menu,
+    thanksModalMenu: Object,
 });
 
 const formIsSubmitted = ref(false);
@@ -40,7 +39,7 @@ const handleFormSuccess = () => {
 
             <p class="full-size-form__subtitle">Подзаголовок</p>
 
-            <AppForm class="full-size-form__form" @success="handleFormSuccess">
+            <AppForm class="full-size-form__form" @success="handleFormSuccess" :ya-goal="'fsdfgds'">
                 <template
                     #default="{
                         updateAgreementValidation,
@@ -70,8 +69,7 @@ const handleFormSuccess = () => {
                         @validation="updateFieldValidation"
                     />
 
-                    <AppInput name="ya_goal" type="hidden" />
-                    <AppInput name="email_title" type="hidden" />
+                    <AppInput name="email_title" type="hidden" value="Заголовок" />
 
                     <AppButton
                         :button-data="{

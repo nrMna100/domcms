@@ -1,7 +1,7 @@
-import { ref } from 'vue';
+import { ComputedRef, ref } from 'vue';
 import { inject } from 'vue';
 
-export function useFormSubmission(yandexDefaultGoal?: string, yandexCounter?: string) {
+export function useFormSubmission(yandexGoal?: ComputedRef<unknown>, yandexCounter?: string) {
     const isSubmitting = ref(false);
 
     const submitForm = async (formData: object, onSuccess: () => void): Promise<void> => {
@@ -21,9 +21,9 @@ export function useFormSubmission(yandexDefaultGoal?: string, yandexCounter?: st
 
                 if (response?.status === 1) {
                     // @ts-ignore
-                    if (typeof ym == 'function' && yandexCounter && yandexDefaultGoal) {
+                    if (typeof ym == 'function' && yandexCounter && yandexGoal) {
                         // @ts-ignore
-                        ym(yandexCounter, 'reachGoal', yandexDefaultGoal);
+                        ym(yandexCounter, 'reachGoal', yandexGoal);
                     }
 
                     onSuccess();

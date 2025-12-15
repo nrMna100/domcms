@@ -9,6 +9,7 @@ const props = defineProps({
     slides: Array,
     isFullScreen: Boolean,
     swiperBreakpoints: Object,
+    sliderId: String,
 });
 
 const originalImages = computed(() => {
@@ -41,11 +42,11 @@ function onSlideClick(e: Event | null) {
             :breakpoints="swiperBreakpoints"
             :modules="[Pagination, Navigation, A11y, Autoplay]"
             :navigation="{
-                prevEl: '.swiper-button-prev',
-                nextEl: '.swiper-button-next',
+                prevEl: `.swiper-button-prev[data-slider-id='${sliderId}']`,
+                nextEl: `.swiper-button-next[data-slider-id='${sliderId}']`,
             }"
             :pagination="{
-                el: '.swiper-pagination',
+                el: `.swiper-pagination[data-slider-id='${sliderId}']`,
                 dynamicBullets: true,
             }"
             loop

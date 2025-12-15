@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, PropType, provide, ref } from 'vue';
-import { menuManager } from '@/classes/MenuManager';
-import { getModalData } from '@/utils/helpers';
+import { PropType, provide } from 'vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -20,13 +18,9 @@ import AppModal from '@/components/AppModal.vue';
 import AppMain from '@/components/AppMain.vue';
 import AppThanksModal from '@/components/AppThanksModal.vue';
 
-import Menu from '@/classes/Menu';
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
-import { useCatalog } from '@/composables/useCatalog';
-import AppDesktopFlatsFilterData from '@/components/AppDesktopFlatsFilterData.vue';
-import { useDomcmsCatalog } from '@/composables/useDomcmsCatalog';
-import { useDomoplanerCatalog } from '@/composables/useDomoplanerCatalog';
 import AppAboutProject from '@/components/AppAboutProject.vue';
+import { useMenu, isAnyMenuOpen } from '@/composables/useMenu';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -38,20 +32,17 @@ const props = defineProps({
     pageData: Object,
 });
 
-const anchorsMenu = new Menu('anchorsMenu');
-const modalMenu = new Menu('modalMenu');
-const thanksModalMenu = new Menu('thanksModalMenu');
-const filterMenu = new Menu('filterMenu');
-
-let modalData = ref(getModalData());
-
-function handleModalOpening(newModalData: Object) {
-    modalData.value = newModalData;
-}
+const modalMenu = useMenu();
+const thanksModalMenu = useMenu();
+const anchorsMenu = useMenu();
+const filterMenu = useMenu();
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
+
 provide('modal_menu', modalMenu);
+provide('anchors_menu', anchorsMenu);
+provide('filter_menu', filterMenu);
 </script>
 
 <template>
@@ -64,24 +55,19 @@ provide('modal_menu', modalMenu);
         :colorsData="colorsData"
         :settingsData="settingsData"
         mainClass="main-page"
-        :anchorsMenu="anchorsMenu"
         footerTheme="custom"
+        :isAnyMenuOpen="isAnyMenuOpen"
     >
-        <AppMain :inert="menuManager.isAnyMenuOpen">
-            <MainScreen
-                :data="pageData?.slider"
-                :menu="modalMenu"
-                @open-modal="handleModalOpening"
-            />
+        <AppMain>
+            <MainScreen v-if="pageData?.slider" :data="pageData.slider" />
 
             <AppCatalog
-                :modalMenu="modalMenu"
-                :data="pageData?.apartments"
+                v-if="pageData?.apartments"
+                :data="pageData.apartments"
                 :settingsData="settingsData"
-                :filterMenu="filterMenu"
             />
 
-            <AppAboutProject :data="pageData?.about_project" />
+            <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>
@@ -95,7 +81,6 @@ provide('modal_menu', modalMenu);
         <AppModal
             :menu="modalMenu"
             :settingsData="settingsData"
-            :modalData="modalData"
             :thanksModalMenu="thanksModalMenu"
             :colorsData="colorsData"
         />
@@ -105,7 +90,7 @@ provide('modal_menu', modalMenu);
         <AppThanksModal :settingsData="settingsData" />
     </AppSidebar>
 
-    <AppSidebar :menu="filterMenu" isFullSize :hasCloseButton="false">
-        <AppCatalogMobileMenu :menu="filterMenu" :fields="pageData?.apartments?.fields" />
+    <AppSidebar v-if="pageData?.apartments" :menu="filterMenu" isFullSize :hasCloseButton="false">
+        <AppCatalogMobileMenu :menu="filterMenu" :fields="pageData.apartments?.fields" />
     </AppSidebar>
 </template>

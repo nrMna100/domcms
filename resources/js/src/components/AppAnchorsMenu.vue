@@ -1,10 +1,25 @@
 <script setup lang="ts">
 import HeaderData = App.Data.HeaderData;
 import { PropType } from 'vue';
+import Menu from '@/classes/Menu';
 
 const props = defineProps({
     headerData: Object as PropType<HeaderData>,
+    menu: Object,
 });
+
+function scrollTo(event: Event) {
+    event.preventDefault();
+
+    props?.menu?.close();
+
+    setTimeout(() => {
+        document.getElementById(event.target?.hash?.substring(1))?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    }, 300);
+}
 </script>
 
 <template>
@@ -13,9 +28,7 @@ const props = defineProps({
             <nav>
                 <ul class="anchors-menu__list">
                     <li v-for="item in headerData.menu">
-                        <a class="anchors-menu__link"
-                           :href="`#${item.url}`"
-                        >
+                        <a class="anchors-menu__link" :href="`#${item.url}`" @click="scrollTo">
                             {{ item.label }}
                         </a>
                     </li>

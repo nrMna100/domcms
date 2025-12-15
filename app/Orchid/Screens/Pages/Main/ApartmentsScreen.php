@@ -56,6 +56,9 @@ class ApartmentsScreen extends Screen
         'modal_title' => 'string_value',
         'modal_subtitle' => 'string_value',
         'modal_submit_label' => 'string_value',
+        'modal_submit_yandex_goal' => 'string_value',
+        'modal_action_button_label' => 'string_value',
+
         'modal_submit_background_color' => 'string_value',
         'modal_submit_label_color' => 'string_value',
         'modal_submit_border_color' => 'string_value',
@@ -67,10 +70,7 @@ class ApartmentsScreen extends Screen
         'modal_submit_icon_fill_hover_color' => 'string_value',
         'modal_submit_icon_border_hover_color' => 'string_value',
 
-        'yandex_goal' => 'string_value',
-        'action_button_label' => 'string_value',
         'discount_label' => 'string_value',
-
         'filter_submit_label' => 'string_value',
 
         'open_modal_background_color' => 'string_value',
@@ -200,9 +200,9 @@ class ApartmentsScreen extends Screen
                         'Карточка квартиры' => [
                             Layout::rows([
                                 Group::make([
-                                    Input::make('action_button_label')
+                                    Input::make('modal_action_button_label')
                                         ->title('Лейбл кнопки модального окна'),
-                                    Input::make('yandex_goal')
+                                    Input::make('modal_submit_yandex_goal')
                                         ->title('Уникальная цель Яндекс метрики'),
                                 ]),
                                 Group::make([

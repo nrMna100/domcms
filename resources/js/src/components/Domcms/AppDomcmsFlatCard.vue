@@ -7,19 +7,19 @@ import {
     calculateDiscountedPrice,
     formatNumberRanges,
     formatPrice,
+    getModalData,
     setButtonColors,
 } from '@/utils/helpers';
-import { computed, ref, onMounted, inject } from 'vue';
+import { computed, ref, onMounted, inject, useId } from 'vue';
 import { Fancybox } from '@fancyapps/ui';
 import tippy from 'tippy.js';
-
-const modalMenu = inject('modal_menu');
 
 const props = defineProps<{
     flat?: Object;
     buildings?: Array<Number>;
     settingsData?: Object;
     fields?: Object;
+    defaultModalData?: Object;
 }>();
 
 const isTouchDevice = useMediaQuery('(pointer: coarse)');
@@ -56,6 +56,8 @@ const originalImages = computed(() => {
     });
 });
 
+const modalMenu = inject('modal_menu');
+
 function onSwiper(swiper: Object) {
     flatCardSliderHoverRef?.value?.addEventListener('mouseover', ({ target }) => {
         const pageNumber = target?.dataset.pageNumber;
@@ -87,6 +89,11 @@ function onSlideClick(e: Event | null) {
         autoFocus: false,
     });
 }
+
+const modalData = {
+    ...props?.defaultModalData,
+    ...{ flat: props?.flat?.name },
+};
 
 onMounted(() => {
     initTippy();
@@ -122,7 +129,7 @@ onMounted(() => {
             <Swiper
                 :modules="[Pagination, A11y, EffectFade]"
                 :pagination="{
-                    el: '.swiper-pagination',
+                    el: `.swiper-pagination[data-slider-id='${flat?.id}']`,
                 }"
                 effect="fade"
                 :fadeEffect="{
@@ -160,7 +167,11 @@ onMounted(() => {
                         />
                     </div>
                 </SwiperSlide>
-                <div class="swiper-pagination flat-card__pagination"></div>
+
+                <div
+                    :data-slider-id="flat?.id"
+                    class="swiper-pagination flat-card__pagination"
+                ></div>
             </Swiper>
 
             <div
@@ -254,9 +265,9 @@ onMounted(() => {
 
         <AppButton
             class="flat-card__open-modal-btn"
-            :label="fields?.action_button_label"
+            :label="fields?.modal_action_button_label"
             :colors="setButtonColors('open_modal', fields)"
-            @click="modalMenu?.open()"
+            @click="modalMenu?.open(modalData)"
         />
     </div>
 </template>

@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import AppButton from '@/components/AppButton.vue';
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import AppDomcmsFlatCard from '@/components/Domcms/AppDomcmsFlatCard.vue';
-import Menu from '@/classes/Menu';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
 import AppSwitch from '@/components/AppSwitch.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
-import { setButtonColors } from '@/utils/helpers';
+import { getModalData, setButtonColors } from '@/utils/helpers';
 import { useDomcmsFiltersStore } from '@/stores/domcmsFilter';
 import { storeToRefs } from 'pinia';
+import AppDomoplanerFlatCard from '@/components/Domoplaner/AppDomoplanerFlatCard.vue';
 
 const props = defineProps<{
     fields?: Object;
     order?: Number;
     settingsData?: Object;
-    filterMenu?: Menu;
 }>();
 
 const filtersStore = useDomcmsFiltersStore();
@@ -37,10 +36,13 @@ const { showMore, initialize, resetFilter } = filtersStore;
 const selectHouseRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
+const defaultModalData = getModalData('modal', props?.fields);
 
 onMounted(() => {
     initialize();
 });
+
+const filterMenu = inject('filter_menu');
 </script>
 
 <template>
@@ -48,6 +50,7 @@ onMounted(() => {
         class="flats section"
         :class="{ 'main-content__has-bottom-offset': fields?.add_bottom_margin }"
         :style="{ order: order }"
+        id="apartments"
     >
         <div class="container">
             <h2 v-if="fields?.title" class="section__title section__title--color--black">
@@ -212,6 +215,7 @@ onMounted(() => {
                                         :settingsData="settingsData"
                                         :flat="flat"
                                         :buildings="defaultFilter?.buildings"
+                                        :defaultModalData="defaultModalData"
                                     />
                                 </template>
                             </div>

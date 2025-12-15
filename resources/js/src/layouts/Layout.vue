@@ -2,9 +2,7 @@
 import AppHeader from '@/components/AppHeader.vue';
 import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
-import { onMounted, provide } from 'vue';
-import Menu from '@/classes/Menu';
-import { menuManager } from '@/classes/MenuManager';
+import { onMounted } from 'vue';
 import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
 import initializeLeadgets from '@/utils/initializeLeadgets';
 
@@ -24,8 +22,8 @@ const props = defineProps<{
     settingsData?: SettingsData;
     pageData?: Object;
     mainClass?: string;
-    anchorsMenu?: Menu;
     footerTheme?: string;
+    isAnyMenuOpen?: boolean;
 }>();
 
 const canonical = window.location.origin;
@@ -100,14 +98,9 @@ onMounted(() => {
         </template>
     </Head>
 
-    <AppHeader
-        :headData="headData"
-        :headerData="headerData"
-        :inert="menuManager.isAnyMenuOpen"
-        :menu="anchorsMenu"
-    />
+    <AppHeader :headData="headData" :headerData="headerData" :inert="isAnyMenuOpen" />
 
-    <main :class="mainClass" class="main-content">
+    <main :class="mainClass" class="main-content" :inert="isAnyMenuOpen">
         <slot></slot>
     </main>
 
@@ -115,8 +108,8 @@ onMounted(() => {
         :theme="footerTheme"
         :footerData="footerData"
         :headData="headerData"
-        :inert="menuManager.isAnyMenuOpen"
+        :inert="isAnyMenuOpen"
     />
 
-    <AppCookieAgreementBanner :settingsData="settingsData" :inert="menuManager.isAnyMenuOpen" />
+    <AppCookieAgreementBanner :settingsData="settingsData" :inert="isAnyMenuOpen" />
 </template>

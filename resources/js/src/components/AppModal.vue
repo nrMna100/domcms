@@ -4,15 +4,13 @@ import AppForm from '@/components/AppForm.vue';
 import AppInput from '@/components/AppInput.vue';
 import AppButton from '@/components/AppButton.vue';
 import AppAgreement from '@/components/AppAgreement.vue';
-import Menu from '@/classes/Menu';
 import ColorsData = App.Data.ColorsData;
 import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps({
     settingsData: Object,
-    modalData: Object,
-    thanksModalMenu: Menu,
-    menu: Menu,
+    thanksModalMenu: Object,
+    menu: Object,
     colorsData: Object as PropType<ColorsData>,
 });
 
@@ -40,13 +38,17 @@ const handleFormSuccess = () => {
 <template>
     <div class="modal">
         <p class="modal__title">
-            {{ modalData?.title }}
+            {{ menu?.params?.value?.title }}
         </p>
         <p class="modal__subtitle">
-            {{ modalData?.subtitle }}
+            {{ menu?.params?.value?.subtitle }}
         </p>
 
-        <AppForm class="modal__form form" @success="handleFormSuccess">
+        <AppForm
+            class="modal__form form"
+            @success="handleFormSuccess"
+            :ya-goal="menu?.params?.value?.submit_yandex_goal"
+        >
             <template
                 #default="{
                     updateAgreementValidation,
@@ -77,9 +79,12 @@ const handleFormSuccess = () => {
                         @validation="updateFieldValidation"
                     />
 
-                    <AppInput name="ya_goal" type="hidden" />
-                    <AppInput name="email_title" type="hidden" />
-                    <AppInput name="flat" type="hidden" />
+                    <AppInput
+                        name="email_title"
+                        type="hidden"
+                        :value="menu?.params?.value?.title"
+                    />
+                    <AppInput name="flat" type="hidden" :value="menu?.params?.value?.flat" />
                 </div>
 
                 <AppAgreement
@@ -98,7 +103,7 @@ const handleFormSuccess = () => {
                         isLoading: isSubmitting,
                     }"
                     :colors="setButtonColors('modal_submit', colorsData)"
-                    :label="modalData?.submit_label"
+                    :label="menu?.params?.value?.submit_label"
                     class="modal__submit-btn"
                 />
             </template>

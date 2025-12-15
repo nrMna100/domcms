@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import Menu from '@/classes/Menu';
-
 const {
     closeButtonSize = 'default',
     closeButtonTheme = 'light',
@@ -9,7 +7,7 @@ const {
 } = defineProps<{
     closeButtonSize?: 'default' | 'small';
     closeButtonTheme?: 'light' | 'dark';
-    menu: Menu;
+    menu: Object;
     contentClass?: string;
     isFullSize?: boolean;
     hasCloseButton?: boolean;
@@ -19,8 +17,8 @@ const {
 <template>
     <div
         class="sidebar"
-        :class="{ 'sidebar--open': menu.isOpenValue, 'sidebar--full-size': isFullSize }"
-        :inert="!menu.isOpenValue"
+        :class="{ 'sidebar--open': menu.isOpen.value, 'sidebar--full-size': isFullSize }"
+        :inert="!menu.isOpen.value"
     >
         <div class="sidebar__background" @click="menu.close()"></div>
         <div class="sidebar__content">

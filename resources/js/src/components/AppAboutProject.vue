@@ -5,10 +5,13 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
 import AppButton from '@/components/AppButton.vue';
 import { setButtonColors } from '@/utils/helpers';
+import { useId } from 'vue';
 
 const props = defineProps({
     data: Object,
 });
+
+const sliderId = useId();
 </script>
 
 <template>
@@ -16,6 +19,7 @@ const props = defineProps({
         class="about-project section"
         :class="{ 'main-content__has-bottom-offset': data?.fields?.add_bottom_margin }"
         :style="{ order: data?.order }"
+        id="about_project"
     >
         <div class="container">
             <h2 class="section__title section__title--color--black">
@@ -68,11 +72,13 @@ const props = defineProps({
                 >
                     <AppSliderButton
                         class="about-project-slider__navigation-button about-project-slider__navigation-button--prev"
+                        :data-slider-id="sliderId"
                         :is-prev="true"
                     />
 
                     <AppSliderButton
                         class="about-project-slider__navigation-button about-project-slider__navigation-button--next"
+                        :data-slider-id="sliderId"
                     />
 
                     <Swiper
@@ -102,11 +108,11 @@ const props = defineProps({
                         }"
                         :modules="[Pagination, Navigation]"
                         :navigation="{
-                            prevEl: '.swiper-button-prev',
-                            nextEl: '.swiper-button-next',
+                            prevEl: `.swiper-button-prev[data-slider-id='${sliderId}']`,
+                            nextEl: `.swiper-button-next[data-slider-id='${sliderId}']`,
                         }"
                         :pagination="{
-                            el: '.swiper-pagination',
+                            el: `.swiper-pagination[data-slider-id='${sliderId}']`,
                             dynamicBullets: true,
                         }"
                     >
@@ -143,7 +149,7 @@ const props = defineProps({
                     </Swiper>
 
                     <div class="about-project-slider__pagination">
-                        <AppSliderPagination theme="dark" />
+                        <AppSliderPagination theme="dark" :data-slider-id="sliderId" />
                     </div>
                 </div>
             </div>

@@ -3,14 +3,13 @@ import AppButton from '@/components/AppButton.vue';
 import { useMediaQuery } from '@vueuse/core';
 import { A11y, EffectFade, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
-import { formatPrice, setButtonColors } from '@/utils/helpers';
-import { computed, ref, inject } from 'vue';
+import { formatPrice, getModalData, setButtonColors } from '@/utils/helpers';
+import { computed, ref, inject, useId } from 'vue';
 import { Fancybox } from '@fancyapps/ui';
-
-const modalMenu = inject('modal_menu');
 
 const props = defineProps<{
     flat?: Object;
+    defaultModalData?: Object;
     settingsData?: Object;
     fields?: Object;
 }>();
@@ -28,6 +27,8 @@ const price = computed(() => {
         props?.settingsData?.price_postfix,
     ].join(' ');
 });
+
+const modalMenu = inject('modal_menu');
 
 function onSwiper(swiper: Object) {
     flatCardSliderHoverRef?.value?.addEventListener('mouseover', ({ target }) => {
@@ -80,6 +81,11 @@ function convertLeafletToSvgPath(leafletPath: string, maxY: number): string {
 
     return svgPath.join('');
 }
+
+const modalData = {
+    ...props?.defaultModalData,
+    ...{ flat: flatName },
+};
 </script>
 
 <template>
@@ -96,7 +102,7 @@ function convertLeafletToSvgPath(leafletPath: string, maxY: number): string {
             <Swiper
                 :modules="[Pagination, A11y, EffectFade]"
                 :pagination="{
-                    el: '.swiper-pagination',
+                    el: `.swiper-pagination[data-slider-id='${flat?.id}']`,
                 }"
                 effect="fade"
                 :fadeEffect="{
@@ -161,7 +167,10 @@ function convertLeafletToSvgPath(leafletPath: string, maxY: number): string {
                     </div>
                 </SwiperSlide>
 
-                <div class="swiper-pagination flat-card__pagination"></div>
+                <div
+                    :data-slider-id="flat?.id"
+                    class="swiper-pagination flat-card__pagination"
+                ></div>
             </Swiper>
 
             <div
@@ -205,9 +214,9 @@ function convertLeafletToSvgPath(leafletPath: string, maxY: number): string {
 
         <AppButton
             class="flat-card__open-modal-btn"
-            :label="fields?.action_button_label"
+            :label="fields?.modal_action_button_label"
             :colors="setButtonColors('open_modal', fields)"
-            @click="modalMenu?.open()"
+            @click="modalMenu?.open(modalData)"
         />
     </div>
 </template>

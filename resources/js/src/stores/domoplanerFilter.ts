@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, toRaw, watch } from 'vue';
 import axios from 'axios';
+import { executeWithMinimumDelay } from '@/utils/helpers';
 
 export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
     let apartments = <Array<any>>[];
@@ -20,7 +21,12 @@ export const useDomoplanerFilterStore = defineStore('domoplanerFilter', () => {
     );
 
     async function initialize(domoplaner_feed_id: string) {
-        const apiResponse = await getCatalogData(domoplaner_feed_id);
+        const apiResponse = await executeWithMinimumDelay(getCatalogData(domoplaner_feed_id), 1500);
+        /*
+      When we click on an anchor link in the header, it usually takes more time to scroll to the section than load flats filter.
+      If that's the case then page height change happens before the scroll can scroll to the section.
+      That leads to the wrong scroll top offset value to the section
+      */
 
         isLoading.value = false;
 

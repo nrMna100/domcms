@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import Menu from '@/classes/Menu';
 import { storeToRefs } from 'pinia';
 import { useDomoplanerFilterStore } from '@/stores/domoplanerFilter';
 import AppDomoplanerFlatCard from '@/components/Domoplaner/AppDomoplanerFlatCard.vue';
-import { setButtonColors } from '@/utils/helpers';
+import { getModalData, setButtonColors } from '@/utils/helpers';
 import AppButton from '@/components/AppButton.vue';
 import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 import AppRangeSlider from '@/components/AppRangeSlider.vue';
 import AppSelect from '@/components/AppSelect.vue';
 import AppNumberOfRooms from '@/components/AppNumberOfRooms.vue';
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 
 const props = defineProps<{
     fields?: Object;
     order?: Number;
     settingsData?: Object;
-    filterMenu?: Menu;
 }>();
 
 const filtersStore = useDomoplanerFilterStore();
@@ -35,10 +33,13 @@ const { showMore, initialize, resetFilter } = filtersStore;
 const selectFloorsRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
+const defaultModalData = getModalData('modal', props?.fields);
 
 onMounted(() => {
     initialize(props?.fields?.domoplaner_feed_id);
 });
+
+const filterMenu = inject('filter_menu');
 </script>
 
 <template>
@@ -46,6 +47,7 @@ onMounted(() => {
         class="flats section"
         :class="{ 'main-content__has-bottom-offset': fields?.add_bottom_margin }"
         :style="{ order: order }"
+        id="apartments"
     >
         <div class="container">
             <h2 v-if="fields?.title" class="section__title section__title--color--black">
@@ -195,6 +197,7 @@ onMounted(() => {
                             >
                                 <AppDomoplanerFlatCard
                                     v-if="index < visibleCount"
+                                    :defaultModalData="defaultModalData"
                                     :settingsData="settingsData"
                                     :fields="fields"
                                     :flat="apartment"

@@ -16,7 +16,7 @@
             @include mixins.container;
         }
 
-        &.js-is-scrolled {
+        &.header--is-scrolled {
             & .header__wrapper {
                 border-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
             }
@@ -67,7 +67,7 @@
             }
         }
 
-        &.js-is-scrolled {
+        &.header--is-scrolled {
             & .header__content {
                 border-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
             }

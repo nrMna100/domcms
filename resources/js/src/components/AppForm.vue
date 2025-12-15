@@ -1,7 +1,11 @@
 <script lang="ts" setup>
-import { ref, inject } from 'vue';
+import { ref, inject, computed } from 'vue';
 import { useFormValidation } from '@/composables/useFormValidation';
 import { useFormSubmission } from '@/composables/useFormSubmission';
+
+const props = defineProps<{
+    yaGoal?: string;
+}>();
 
 const emit = defineEmits(['success']);
 
@@ -15,7 +19,9 @@ const {
     registerValidator,
 } = useFormValidation();
 
-const { submitForm } = useFormSubmission(inject('yandex_default_goal'), inject('yandex_counter'));
+const yandexGoal = computed(() => props?.yaGoal ?? inject('yandex_default_goal'));
+
+const { submitForm } = useFormSubmission(yandexGoal, inject('yandex_counter'));
 
 const formRef = ref<HTMLFormElement>();
 

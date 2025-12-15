@@ -29,7 +29,6 @@ interface Props {
         href?: string;
         target?: string;
     };
-    modalData?: Object;
     labelPostfix?: string | number;
 }
 
@@ -46,8 +45,6 @@ const props = withDefaults(defineProps<Props>(), {
         target: '_self',
     }),
 });
-
-const emit = defineEmits(['open-modal']);
 
 const tag = computed(() => (props.isLink ? 'a' : 'button'));
 
@@ -79,12 +76,6 @@ const btnClasses = computed(() => [
 
 const slots = useSlots();
 const hasIconSlot = computed(() => !!slots.icon);
-
-function handleClick() {
-    if (props.modalData) {
-        emit('open-modal', props.modalData);
-    }
-}
 </script>
 
 <template>
@@ -109,7 +100,6 @@ function handleClick() {
             '--button-icon-fill-hover-color': colors?.iconFillHoverColor,
             '--button-icon-border-hover-color': colors?.iconBorderHoverColor,
         }"
-        @click="handleClick"
     >
         <span class="btn__icon" v-if="hasIconSlot">
             <slot name="icon"></slot>
