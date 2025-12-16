@@ -46,13 +46,7 @@ class AboutProjectScreen extends Screen
         'file_button_label_hover_color' => 'string_value',
         'file_button_border_hover_color' => 'string_value',
         'file_button_icon_fill_hover_color' => 'string_value',
-        'file_button_icon_border_hover_color' => 'string_value',
-        'widget_left_icon' => 'attachment',
-        'widget_left_title' => 'string_value',
-        'widget_left_text' => 'string_value',
-        'widget_right_icon' => 'attachment',
-        'widget_right_title' => 'string_value',
-        'widget_right_text' => 'string_value',
+        'file_button_icon_border_hover_color' => 'string_value'
     ];
 
     /**

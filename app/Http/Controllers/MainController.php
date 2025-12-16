@@ -9,6 +9,7 @@ use App\Helpers\SeoHelper;
 use App\Models\Field;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
+use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 
@@ -100,6 +101,7 @@ class   MainController extends Controller
                     'fields' => $additionalFields,
                     'order' => $block->order,
                     'slides' => $slides,
+                    'widget_cards' => $widget_cards
                 ];
             }
             if ($block->string_value === 'apartments') {
@@ -112,7 +114,44 @@ class   MainController extends Controller
                     'order' => $block->order,
                 ];
             }
-            if ($block->string_value === 'gallery') {}
+            if ($block->string_value === 'gallery') {
+
+                $additionalFields = $groups = [];
+
+                foreach (GalleryScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+                    $media = $group->fields()->where('name', 'group_media')->orderBy('order')->get();
+                    $gallery = [];
+
+                    foreach ($media as $img) {
+                        $gallery[] = [
+                            'id' => $img->id,
+                            'url' => $img->media()->first()?->url() ?? $img->attachments()->first()?->url()
+                        ];
+                    }
+
+                    $groups[] = [
+                        'label_bg_color' => $group->fields()->where('name', 'group_label_background_color')->first()?->string_value,
+                        'label' => $group->string_value,
+                        'order' => $group->int_value ?? 1,
+                        'gallery' => $gallery
+                    ];
+                }
+
+                $page_data['gallery'] = [
+                    'fields' => $additionalFields,
+                    'groups' => $groups,
+                    'order' => $block->order,
+                ];
+            }
             if ($block->string_value === 'infrastructure') {}
             if ($block->string_value === 'payment_types') {}
             if ($block->string_value === 'banks') {}

@@ -12,7 +12,8 @@
             public int $order,
             /** @var SlideData[] */
             public ?array $slides,
-            public array $fields
+            public array $fields,
+            public array $widget_cards
         ) {}
 
 	}
