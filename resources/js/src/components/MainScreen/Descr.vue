@@ -18,22 +18,17 @@ const modalMenu = inject('modal_menu');
         <div class="main-screen-descr__wrapper">
             <span
                 v-if="fields?.label_value"
-                :style="{
-                    '--label-background-color': fields?.label_background_color,
-                    '--label-text-color': fields?.label_color,
-                }"
                 class="main-screen-descr__label"
             >
                 {{ fields?.label_value }}
             </span>
 
-            <h1 :style="{ '--title-color': fields?.title_color }" class="main-screen-descr__title">
+            <h1 class="main-screen-descr__title">
                 {{ fields?.title_value }}
             </h1>
 
             <p
                 v-if="fields?.subtitle_value"
-                :style="{ '--subtitle-color': fields?.subtitle_color }"
                 class="main-screen-descr__subtitle"
             >
                 {{ fields.subtitle_value }}

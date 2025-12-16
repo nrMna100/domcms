@@ -16,6 +16,15 @@ export default defineConfig({
         }),
         vue(),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'ui-libs': ['swiper','@fancyapps/ui', 'tippy.js', 'nouislider', 'nice-select2', 'inputmask'],
+                }
+            }
+        }
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, 'resources/js/src'),

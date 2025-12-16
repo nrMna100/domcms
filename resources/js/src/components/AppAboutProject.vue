@@ -50,17 +50,21 @@ const sliderId = useId();
                         />
                     </div>
 
-                    <ul class="about-project-characteristics">
-                        <li class="about-project-characteristics__item">
+                    <ul v-if="data?.widget_cards?.length > 0" class="about-project-characteristics">
+                        <li v-for="item in data?.widget_cards" class="about-project-characteristics__item">
                             <div
-                                class="about-project-characteristics__item-icon lozad"
-                                data-background-image=""
+                                class="about-project-characteristics__item-icon"
+                                :style="{ backgroundImage: `url(${item.icon})` }"
                             ></div>
 
-                            <div class="about-project-characteristics__item-text-wrapper">
-                                <p class="about-project-characteristics__item-title"></p>
+                            <div v-if="item.title || item.subtitle" class="about-project-characteristics__item-text-wrapper">
+                                <p v-if="item.title" class="about-project-characteristics__item-title">
+                                    {{ item.title }}
+                                </p>
 
-                                <p class="about-project-characteristics__item-descr"></p>
+                                <p v-if="item.subtitle" class="about-project-characteristics__item-descr">
+                                    {{ item.subtitle }}
+                                </p>
                             </div>
                         </li>
                     </ul>

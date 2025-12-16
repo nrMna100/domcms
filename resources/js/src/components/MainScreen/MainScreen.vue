@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, useId } from 'vue';
+import { useId } from 'vue';
 import Widgets from '@/components/MainScreen/Widget.vue';
 import Slider from '@/components/MainScreen/Slider.vue';
 import Descr from '@/components/MainScreen/Descr.vue';
@@ -8,17 +8,6 @@ const props = defineProps({
     data: Object,
 });
 
-const widgetData = computed(() => {
-    const positions = ['left', 'center', 'right'] as const;
-    return positions
-        .map((position) => ({
-            title: props.data?.fields?.[`widget_${position}_title`],
-            subtitle: props.data?.fields?.[`widget_${position}_subtitle`],
-        }))
-        .filter((widget) => widget.title || widget.subtitle);
-});
-
-const hasWidgets = computed(() => widgetData.value.length > 0);
 const isFullScreen = props?.data?.fields?.slider_full_screen;
 
 const swiperBreakpoints = isFullScreen
@@ -44,9 +33,14 @@ const sliderId = useId();
         :style="{
             '--widget-text-color': data?.fields?.widget_text_color,
             '--widget-background-color': data?.fields?.widget_background_color,
-            '--widget-background-transparency': data?.fields?.widget_background_transparency,
-            '--widget-divider-color': data?.fields?.widget_divider_color ?? 'gray',
-            '--accent-color': 'gray',
+            '--widget-background-transparency': `${data?.fields?.widget_background_transparency}%`,
+            '--widget-divider-color': data?.fields?.widget_divider_color,
+            '--info-block-background-color': data?.fields?.info_block_background_color,
+            '--widget-subtitle-color-on-tablet': data?.fields?.widget_subtitle_color_on_tablet,
+            '--label-background-color': data?.fields?.label_background_color,
+            '--label-text-color': data?.fields?.label_color,
+            '--title-color': data?.fields?.title_color,
+            '--subtitle-color': data?.fields?.subtitle_color,
             order: data?.order,
         }"
         class="main-screen section"
@@ -56,7 +50,7 @@ const sliderId = useId();
             <div class="container main-screen__container">
                 <Descr :sliderId="sliderId" :fields="data?.fields" />
 
-                <Widgets v-if="hasWidgets" :widgetData="widgetData" class="main-screen__widget" />
+                <Widgets v-if="data?.widget_cards?.length > 0" :widgetData="data.widget_cards" class="main-screen__widget" />
             </div>
 
             <div class="main-screen__full-size-wrapper">
@@ -68,8 +62,8 @@ const sliderId = useId();
                         :swiperBreakpoints="swiperBreakpoints"
                     />
 
-                    <div v-if="hasWidgets" class="main-screen__widget-wrapper">
-                        <Widgets :widgetData="widgetData" class="main-screen__widget" />
+                    <div v-if="data?.widget_cards?.length > 0" class="main-screen__widget-wrapper">
+                        <Widgets :widgetData="data.widget_cards" class="main-screen__widget" />
                     </div>
                 </div>
             </div>
@@ -86,8 +80,8 @@ const sliderId = useId();
                     :swiperBreakpoints="swiperBreakpoints"
                 />
 
-                <div v-if="widgetData.length > 0" class="main-screen__widget-wrapper">
-                    <Widgets :widgetData="widgetData" class="main-screen__widget" />
+                <div v-if="data?.widget_cards?.length > 0"  class="main-screen__widget-wrapper">
+                    <Widgets :widgetData="data.widget_cards" class="main-screen__widget" />
                 </div>
             </div>
         </div>

@@ -158,7 +158,7 @@ $z-images-wrapper-elements: images, descr;
     display: flex;
     flex-flow: column nowrap;
     padding: functions.spacing-step(12) functions.spacing-step(8);
-    background-color: var(--accent-color, var(--common-site-accent));
+    background-color: var(--info-block-background-color, var(--common-site-accent));
     border-radius: var(--#{variables.$prefix}-border-8, 0.8rem);
 
     @include mixins.breakpoint('desktops') {
@@ -219,7 +219,7 @@ $z-images-wrapper-elements: images, descr;
     }
 
     &__subtitle {
-        @include mixins.text-style($size: 2.4rem, $weight: 600, $color: var(--titles-color));
+        @include mixins.text-style($size: 2.4rem, $weight: 600, $color: var(--subtitle-color));
 
         @include mixins.breakpoint('large-desktops') {
             @include mixins.text-scale(2rem);
@@ -294,7 +294,7 @@ $z-images-wrapper-elements: images, descr;
                 @include mixins.square-size(0.6rem);
 
                 align-self: center;
-                background-color: var(--widget-divider-color, var(--accent-color, var(--common-site-accent)));
+                background-color: var(--widget-divider-color, var(--common-site-accent));
                 border-radius: 50%;
             }
         }
@@ -339,7 +339,7 @@ $z-images-wrapper-elements: images, descr;
         @include mixins.text-style($size: 1.6rem, $color: var(--widget-text-color));
 
         @include mixins.breakpoint('tablets') {
-            color: var(--accent-color, var(--common-site-accent));
+            color: var(--widget-subtitle-color-on-tablet, var(--common-site-accent));
             text-align: right;
         }
 
