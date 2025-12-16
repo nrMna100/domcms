@@ -33,7 +33,8 @@ class AboutProjectScreen extends Screen
      */
     public static array $additional_fields = [
         'block_title' => 'string_value',
-        'add_bottom_margin' => 'bool_value',
+        'block_menu_label' => 'string_value',
+        'block_bottom_margin' => 'bool_value',
         'description' => 'text_value',
         'file_button_label' => 'string_value',
         'file_button_attachment' => 'attachment',
@@ -194,7 +195,9 @@ class AboutProjectScreen extends Screen
                 Layout::rows([
                     Input::make('block_title')
                         ->title('Заголовок блока'),
-                    Switcher::make('add_bottom_margin')
+                    Input::make('block_menu_label')
+                        ->title('Лейбл в меню'),
+                    Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
                 ])->title('Настройки')

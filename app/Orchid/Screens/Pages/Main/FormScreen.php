@@ -11,7 +11,6 @@ use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Switcher;
-use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
@@ -26,11 +25,12 @@ class FormScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'title' => 'string_value',
-        'add_bottom_margin' => 'bool_value',
-
         'block_title' => 'string_value',
-        'block_subtitle' => 'string_value',
+        'block_menu_label' => 'string_value',
+        'block_bottom_margin' => 'bool_value',
+
+        'title' => 'string_value',
+        'subtitle' => 'string_value',
 
         'form_submit_label' => 'string_value',
         'form_yandex_metrika_goal' => 'string_value',
@@ -111,9 +111,9 @@ class FormScreen extends Screen
             Layout::split([
                 [
                     Layout::rows([
-                        Input::make('block_title')
+                        Input::make('title')
                             ->title('Заголовок'),
-                        Input::make('block_subtitle')
+                        Input::make('subtitle')
                             ->title('Подзаголовок'),
                         Input::make('form_submit_label')
                             ->title('Лейбл кнопки отправить'),
@@ -131,9 +131,11 @@ class FormScreen extends Screen
                         ->title('Цвета кнопки отправить')
                 ],
                 Layout::rows([
-                    Input::make('title')
+                    Input::make('block_title')
                         ->title('Заголовок блока'),
-                    Switcher::make('add_bottom_margin')
+                    Input::make('block_menu_label')
+                        ->title('Лейбл в меню'),
+                    Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
                 ])

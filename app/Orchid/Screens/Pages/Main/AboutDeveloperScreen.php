@@ -26,10 +26,11 @@ class AboutDeveloperScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'title' => 'string_value',
-        'add_bottom_margin' => 'bool_value',
         'block_title' => 'string_value',
-        'block_description' => 'text_value',
+        'block_menu_label' => 'string_value',
+        'block_bottom_margin' => 'bool_value',
+        'title' => 'string_value',
+        'description' => 'text_value',
     ];
 
     /**
@@ -116,10 +117,10 @@ class AboutDeveloperScreen extends Screen
             Layout::split([
                 Layout::accordion([
                     'Текстовый блок' => Layout::rows([
-                        Input::make('block_title')
+                        Input::make('title')
                             ->help('sdfsdf')
                             ->title('Заголовок'),
-                        Quill::make('block_description')
+                        Quill::make('description')
                             ->title('Текст')
                     ]),
                     'Карточки' => Layout::sortable('cards', [
@@ -157,9 +158,11 @@ class AboutDeveloperScreen extends Screen
                     ])
                 ]),
                 Layout::rows([
-                    Input::make('title')
+                    Input::make('block_title')
                         ->title('Заголовок блока'),
-                    Switcher::make('add_bottom_margin')
+                    Input::make('block_menu_label')
+                        ->title('Лейбл в меню'),
+                    Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
                 ])->title('Настройки')

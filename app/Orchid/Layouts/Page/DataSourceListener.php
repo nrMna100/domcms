@@ -35,8 +35,11 @@ class DataSourceListener extends Listener
     {
         return [
             Layout::rows([
-                Input::make('title')->title('Заголовок блока'),
-                Switcher::make('add_bottom_margin')
+                Input::make('block_title')
+                    ->title('Заголовок блока'),
+                Input::make('block_menu_label')
+                    ->title('Лейбл в меню'),
+                Switcher::make('block_bottom_margin')
                     ->placeholder('Добавлять нижний отступ')
                     ->sendTrueOrFalse(),
                 Select::make('data_source')

@@ -105,7 +105,7 @@ class ShareCommonData
     {
         return $fields->map(function ($field) {
             return [
-                'label' => $field->name,
+                'label' => $field->fields()->where('name', 'block_menu_label')->first()?->string_value ?? $field->name,
                 'url' => $field->string_value,
             ];
         })->toArray();

@@ -34,9 +34,10 @@ class SliderScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
+        'block_title' => 'string_value',
+        'block_menu_label' => 'string_value',
+        'block_bottom_margin' => 'bool_value',
         'slider_full_screen' => 'bool_value',
-        'add_bottom_margin' => 'bool_value',
-        'info_block_background_color' => 'string_value',
         'label_value' => 'string_value',
         'label_color' => 'string_value',
         'label_background_color' => 'string_value',
@@ -60,7 +61,6 @@ class SliderScreen extends Screen
         'modal_submit_label' => 'string_value',
         'modal_submit_yandex_goal' => 'string_value',
         'widget_text_color' => 'string_value',
-        'widget_subtitle_color_on_tablet' => 'string_value',
         'widget_background_color' => 'string_value',
         'widget_divider_color' => 'string_value',
         'widget_background_transparency' => 'int_value',
@@ -160,9 +160,6 @@ class SliderScreen extends Screen
                 Layout::tabs([
                     'Слайды' => SliderLayout::class,
                     'Информационный блок' => Layout::accordion([
-                        'Цвета' => Layout::rows([
-                            ColorNullable::make('info_block_background_color')->title('Цвет фона'),
-                        ]),
                         'Лейбл' => Layout::rows([
                             Input::make('label_value')
                                 ->title('Значение'),
@@ -220,27 +217,29 @@ class SliderScreen extends Screen
                             Group::make([
                                 ColorNullable::make('widget_text_color')
                                     ->title('Цвет текста'),
-                                ColorNullable::make('widget_subtitle_color_on_tablet')
-                                    ->title('Цвет подзаголовков на планшете'),
                                 ColorNullable::make('widget_divider_color')
                                     ->title('Цвет разделителя'),
                                 ColorNullable::make('widget_background_color')
                                     ->title('Цвет фона'),
-                            ]),
-                            Input::make('widget_background_transparency')
-                                ->min(0)
-                                ->max(100)
-                                ->title('Прозрачность фона')
-                                ->type('number'),
+                                Input::make('widget_background_transparency')
+                                    ->min(0)
+                                    ->max(100)
+                                    ->title('Прозрачность фона')
+                                    ->type('number'),
+                            ])
                         ]),
                     ]
                 ]),
                 Layout::rows([
+                    Input::make('block_title')
+                        ->title('Заголовок блока'),
+                    Input::make('block_menu_label')
+                        ->title('Лейбл в меню'),
+                    Switcher::make('block_bottom_margin')
+                        ->placeholder('Добавлять нижний отступ')
+                        ->sendTrueOrFalse(),
                     Switcher::make('slider_full_screen')
                         ->placeholder('Полноэкранный слайдер')
-                        ->sendTrueOrFalse(),
-                    Switcher::make('add_bottom_margin')
-                        ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
                 ])->title('Настройки')
             ])->ratio('70/30')

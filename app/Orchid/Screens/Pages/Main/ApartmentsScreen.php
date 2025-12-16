@@ -24,8 +24,10 @@ class ApartmentsScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'title' => 'string_value',
-        'add_bottom_margin' => 'bool_value',
+        'block_title' => 'string_value',
+        'block_menu_label' => 'string_value',
+        'block_bottom_margin' => 'bool_value',
+
         'data_source' => 'string_value',
         'domoplaner_feed_id' => 'string_value',
         'main_color' => 'string_value',
@@ -159,7 +161,6 @@ class ApartmentsScreen extends Screen
      * The screen's layout elements.
      *
      * @return Layout[]|string[]
-     * @throws BindingResolutionException
      */
     public function layout(): iterable
     {
