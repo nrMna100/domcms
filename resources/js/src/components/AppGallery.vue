@@ -1,0 +1,147 @@
+<script lang="ts" setup>
+
+import { computed, ref, useId } from 'vue';
+
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import AppSliderButton from '@/components/AppSliderButton.vue';
+import AppSliderPagination from '@/components/AppSliderPagination.vue';
+import { Autoplay, FreeMode, Navigation, Pagination } from 'swiper/modules';
+import { Fancybox } from '@fancyapps/ui';
+
+const props = defineProps({
+    data: Object,
+});
+
+const sliderId = useId();
+const activeTabIndex = ref(0);
+const slidesToDisplay = computed(() => props?.data?.groups[activeTabIndex?.value]?.gallery);
+
+const handleTagTileClick = (index: number) => activeTabIndex.value = index;
+
+function onSlideClick(index: number | string = 0) {
+    const images: any[] = [];
+
+    props?.data?.groups[activeTabIndex?.value]?.gallery?.forEach((item: Object) => {
+        images.push({ src: item.url });
+    });
+
+    if (images.length === 0) return;
+
+    Fancybox.show(images, {
+        startIndex: index,
+        autoFocus: false,
+    });
+}
+
+</script>
+
+<template>
+    <section
+        v-if="data?.groups?.length > 0"
+        id="gallery"
+        :class="{ 'main-content__has-bottom-offset': data?.fields?.add_bottom_margin }"
+        :style="{ order: data?.order }"
+        class="gallery section"
+    >
+        <div class="container">
+            <h2 class="section__title section__title--color--black">
+                {{ data?.fields?.title }}
+            </h2>
+        </div>
+
+        <div class="section__content gallery__wrapper">
+            <div class="gallery__tag-tiles tag-tiles">
+                <Swiper
+                    :breakpoints="{
+                          0: {
+                            slidesOffsetAfter: 16,
+                            slidesOffsetBefore: 16,
+                        },
+                        576: {
+                            slidesOffsetAfter: 0,
+                            slidesOffsetBefore: 0,
+                        },
+                    }"
+                    :freeMode="true"
+                    :modules="[FreeMode]"
+                    :observeParents:="true"
+                    :observer="true"
+                    :spaceBetween="5"
+                    focusableElements="input, select, option, textarea, video, label"
+                    slidesPerView="auto"
+                >
+                    <SwiperSlide
+                        v-for="(item, index) in data?.groups"
+                        class="tag-tiles__el"
+                    >
+                        <button
+                            :class="{'tag-tiles__button--active': activeTabIndex === index}"
+                            :data-related-slider-index="index"
+                            :style="{
+                                '--default-background-color': 'red',
+                                '--active-background-color': 'green',
+                            }"
+                            class="tag-tiles__button"
+                            type="button"
+                            @click="handleTagTileClick(index)"
+                        >
+                            {{ item.label }}
+                        </button>
+                    </SwiperSlide>
+                </Swiper>
+            </div>
+
+            <div class="gallery-slider gallery__slider">
+                <div class="gallery-slider__wrapper">
+                    <Swiper
+                        :autoplay="{
+                            delay: 5000,
+                            pauseOnMouseEnter: true,
+                        }"
+                        :modules="[Pagination, Navigation, Autoplay]"
+                        :navigation="{
+                            prevEl: `.swiper-button-prev[data-slider-id='${sliderId}']`,
+                            nextEl: `.swiper-button-next[data-slider-id='${sliderId}']`,
+                        }"
+                        :pagination="{
+                            el: `.swiper-pagination[data-slider-id='${sliderId}']`,
+                            dynamicBullets: true,
+                        }"
+                        loop
+                    >
+                        <SwiperSlide
+                            v-for="(galleryItem, galleryItemIndex) in slidesToDisplay"
+                            :key="galleryItem.id"
+                        >
+                            <img :src="galleryItem.url"
+                                 alt="#"
+                                 class="gallery-slider__image"
+                                 height="890"
+                                 loading="lazy"
+                                 width="1920"
+                                 @click="onSlideClick(galleryItemIndex)"
+                            >
+                        </SwiperSlide>
+                    </Swiper>
+                </div>
+
+                <div class="container gallery-slider__navigation-wrapper">
+                    <AppSliderPagination :data-slider-id="sliderId" class="gallery-slider__pagination" />
+
+                    <div class="gallery-slider__navigation-buttons-wrapper">
+                        <AppSliderButton
+                            :data-slider-id="sliderId"
+                            :is-prev="true"
+                            class="gallery-slider__navigation-button"
+                        />
+
+                        <AppSliderButton
+                            :data-slider-id="sliderId"
+                            class="gallery-slider__navigation-button"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

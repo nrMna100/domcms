@@ -21,6 +21,7 @@ import AppThanksModal from '@/components/AppThanksModal.vue';
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 import AppAboutProject from '@/components/AppAboutProject.vue';
 import { useMenu, isAnyMenuOpen } from '@/composables/useMenu';
+import AppGallery from '@/components/AppGallery.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -68,6 +69,8 @@ provide('filter_menu', filterMenu);
             />
 
             <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
+
+            <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>

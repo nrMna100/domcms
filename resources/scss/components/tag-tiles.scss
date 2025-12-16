@@ -1,0 +1,69 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.tag-tiles {
+    &__el {
+        width: fit-content;
+    }
+
+    &__button {
+        @mixin active-button-state {
+            color: var(--#{variables.$prefix}-white, #fff);
+            background-color: var(--active-background-color);
+            border-color: var(--active-background-color);
+        }
+
+        @include mixins.text-style(1.6rem);
+
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(2);
+        align-items: center;
+        height: 5rem;
+        white-space: nowrap;
+        background-color: var(--default-background-color);
+        border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border-radius: 3rem;
+        transition: 0.2s color,
+        0.2s border-color,
+        0.2s background-color;
+
+        &:where(a) {
+            text-decoration: none;
+        }
+
+        &:where(button) {
+            &:not([disabled]) {
+                cursor: pointer;
+            }
+        }
+
+        @include mixins.interactive-states {
+            @include active-button-state;
+        }
+
+        &--active {
+            @include active-button-state;
+
+            pointer-events: none;
+            user-select: none;
+        }
+
+        &:has(.tag-tiles__icon) {
+            padding: functions.spacing-step(2) functions.spacing-step(3) functions.spacing-step(2) functions.spacing-step(2);
+        }
+
+        &:not(:has(.tag-tiles__icon)) {
+            padding: functions.spacing-step(2) functions.spacing-step(3);
+        }
+    }
+
+    &__icon {
+        @include mixins.square-size(3rem);
+        @include mixins.background-icon-center;
+
+        background-color: var(--#{variables.$prefix}-black, #151515);
+        border-radius: 50%;
+    }
+}
