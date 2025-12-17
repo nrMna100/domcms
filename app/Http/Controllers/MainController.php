@@ -176,13 +176,13 @@ class   MainController extends Controller
                             'longitude' => $geotag->fields()->where('name', 'geotag_longitude')->first()?->float_value,
                         ];
                     }
-                    
+
                     $groups[] = [
                         'name' => $group->string_value,
                         'label_bg_color' => $group->fields()->where('name', 'group_label_background_color')->first()?->string_value,
                         'label_bg_hover_color' => $group->fields()->where('name', 'group_label_background_hover_color')->first()?->string_value,
-                        'label_icon' => $group->fields()->where('name', 'group_label_icon')->first()?->string_value,
-                        'label_geotag_icon' => $group->fields()->where('name', 'group_geotag_icon')->first()?->string_value,
+                        'label_icon' => $group->fields()->where('name', 'group_label_icon')->first()?->attachments()->first()?->url(),
+                        'label_geotag_icon' => $group->fields()->where('name', 'group_geotag_icon')->first()?->attachments()->first()?->url(),
                         'geotags' => $geotags,
                         'order' => $group->int_value ?? 1,
                     ];
