@@ -7,6 +7,7 @@ use App\Models\Field;
 use App\Models\Media;
 use App\Orchid\Fields\ColorNullable;
 use App\Orchid\Layouts\Page\GalleryLayout;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,15 +19,11 @@ use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
-use Orchid\Screen\Sight;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
-use function Laravel\Prompts\form;
 
 class GalleryScreen extends Screen
 {
-    public string $page_slug = 'gallery';
-
     /**
      * Список полей, которые передаются в контроллер для Vue
      * При добавлении в экран новых полей обязательно добавить их в этот массив
@@ -36,9 +33,16 @@ class GalleryScreen extends Screen
         'block_title' => 'string_value',
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
+        'common_label_background_hover_color' => 'string_value',
+        'common_label_background_color' => 'string_value',
     ];
-
+    public string $page_slug = 'gallery';
     public $groups;
+
+    public static function getAdditionalFields(): array
+    {
+        return self::$additional_fields;
+    }
 
     /**
      * Fetch data to be displayed on the screen.
@@ -54,7 +58,7 @@ class GalleryScreen extends Screen
         $data = [];
 
         // Группы
-        foreach($parent->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+        foreach ($parent->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
             $this->groups[$group->string_value] = $group;
             $data[$group->id] = $group->fields()->where('name', 'group_media')->orderBy('order')->get();
         }
@@ -106,7 +110,7 @@ class GalleryScreen extends Screen
         if (is_array($this->groups)) {
             $groups_layout_data = [];
 
-            foreach($this->groups as $name => $group) {
+            foreach ($this->groups as $name => $group) {
                 $children = $group->fields()->get();
                 $bg_color = $children->where('name', 'group_label_background_color')->first()?->string_value ?? '#9d9d9d';
                 $order = $group->int_value ?? '1';
@@ -192,6 +196,10 @@ class GalleryScreen extends Screen
                     Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
+                    ColorNullable::make('common_label_background_color')
+                        ->title('Общий фон лейбла'),
+                    ColorNullable::make('common_label_background_hover_color')
+                        ->title('Общий фон лейбла при наведении'),
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
@@ -215,7 +223,7 @@ class GalleryScreen extends Screen
         return [];
     }
 
-    public function addOrEditGroup(Request $request): \Illuminate\Http\RedirectResponse
+    public function addOrEditGroup(Request $request): RedirectResponse
     {
         $parent = Field::where([
             'page' => 'main',
@@ -246,7 +254,37 @@ class GalleryScreen extends Screen
         return redirect()->route('site.pages.main.gallery');
     }
 
-    public function deleteGroup(Request $request): \Illuminate\Http\RedirectResponse
+    public function save(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => $this->page_slug
+        ])->first();
+
+        foreach (self::$additional_fields as $name => $type) {
+            if ($type !== 'attachment') {
+                Field::updateOrCreate([
+                    'field_id' => $parent->id,
+                    'page' => $this->page_slug,
+                    'name' => $name,
+                ], [
+                    $type => $request->get($name)
+                ]);
+            } else {
+                $field = Field::updateOrCreate([
+                    'field_id' => $parent->id,
+                    'page' => $this->page_slug,
+                    'name' => $name,
+                ]);
+
+                $field->attachments()->sync($request->input($name, []));
+            }
+        }
+
+        Toast::success('Информация успешно сохранена');
+    }
+
+    public function deleteGroup(Request $request): RedirectResponse
     {
         $group = Field::find($request->get('id'));
         $group->fields()->each(function ($field) {
@@ -315,40 +353,5 @@ class GalleryScreen extends Screen
         $field->delete();
 
         Toast::success('Информация успешно удалена');
-    }
-
-    public function save(Request $request): void
-    {
-        $parent = Field::where([
-            'page' => 'main',
-            'string_value' => $this->page_slug
-        ])->first();
-
-        foreach (self::$additional_fields as $name => $type) {
-            if ($type !== 'attachment') {
-                Field::updateOrCreate([
-                    'field_id' => $parent->id,
-                    'page' => $this->page_slug,
-                    'name' => $name,
-                ], [
-                    $type => $request->get($name)
-                ]);
-            } else {
-                $field = Field::updateOrCreate([
-                    'field_id' => $parent->id,
-                    'page' => $this->page_slug,
-                    'name' => $name,
-                ]);
-
-                $field->attachments()->sync($request->input($name, []));
-            }
-        }
-
-        Toast::success('Информация успешно сохранена');
-    }
-
-    public static function getAdditionalFields():array
-    {
-        return self::$additional_fields;
     }
 }

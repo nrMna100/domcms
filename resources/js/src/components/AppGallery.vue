@@ -50,7 +50,7 @@ function onSlideClick(index: number = 0) {
         </div>
 
         <div class="section__content gallery__wrapper">
-            <div v-if="data?.group?.length > 1" class="gallery__tag-tiles tag-tiles">
+            <div v-if="data?.groups?.length > 1" class="gallery__tag-tiles tag-tiles">
                 <Swiper
                     :breakpoints="{
                           0: {
@@ -78,8 +78,8 @@ function onSlideClick(index: number = 0) {
                         <button
                             :class="{'tag-tiles__button--active': activeTabIndex === index}"
                             :style="{
-                                '--default-background-color': item.label_bg_color,
-                                '--active-background-color': item.label_bg_hover_color,
+                                '--default-background-color': item.label_bg_color ?? data?.fields?.common_label_background_color,
+                                '--active-background-color': item.label_bg_hover_color ?? data?.fields?.common_label_background_hover_color,
                             }"
                             class="tag-tiles__button"
                             type="button"

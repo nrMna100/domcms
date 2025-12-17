@@ -5,6 +5,7 @@ namespace App\Orchid\Screens\Pages\Main;
 use App\Models\Field;
 use App\Orchid\Fields\ColorNullable;
 use App\Orchid\Layouts\Page\GeotagLayout;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Orchid\Screen\Action;
@@ -20,8 +21,6 @@ use Orchid\Support\Facades\Toast;
 
 class InfrastructureScreen extends Screen
 {
-    public string $page_slug = 'infrastructure';
-
     /**
      * Список полей, которые передаются в контроллер для Vue
      * При добавлении в экран новых полей обязательно добавить их в этот массив
@@ -38,9 +37,16 @@ class InfrastructureScreen extends Screen
         'main_geotag_latitude' => 'float_value',
         'main_geotag_longitude' => 'float_value',
         'main_geotag_name' => 'string_value',
+        'common_label_background_hover_color' => 'string_value',
+        'common_label_background_color' => 'string_value',
     ];
-
+    public string $page_slug = 'infrastructure';
     public $groups;
+
+    public static function getAdditionalFields(): array
+    {
+        return self::$additional_fields;
+    }
 
     /**
      * Fetch data to be displayed on the screen.
@@ -56,7 +62,7 @@ class InfrastructureScreen extends Screen
         $data = [];
 
         // Группы
-        foreach($parent->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+        foreach ($parent->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
             $this->groups[$group->string_value] = $group;
             $data[$group->id] = $group->fields()->where('name', 'geotag_name')->orderBy('order')->get();
         }
@@ -112,7 +118,7 @@ class InfrastructureScreen extends Screen
         if (is_array($this->groups)) {
             $groups_layout_data = [];
 
-            foreach($this->groups as $name => $group) {
+            foreach ($this->groups as $name => $group) {
                 $children = $group->fields()->get();
                 $bg_color = $children->where('name', 'group_label_background_color')->first()?->string_value ?? '#9d9d9d';
                 $order = $group->int_value ?? '1';
@@ -266,12 +272,16 @@ class InfrastructureScreen extends Screen
                     ])->alignEnd(),
                     Upload::make('main_geotag_icon')
                         ->title('Иконка геометки'),
+                    ColorNullable::make('common_label_background_color')
+                        ->title('Общий фон лейбла'),
+                    ColorNullable::make('common_label_background_hover_color')
+                        ->title('Общий фон лейбла при наведении'),
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
     }
 
-    public function asyncGetGroup(Request $request):array
+    public function asyncGetGroup(Request $request): array
     {
         $group = $request->has('id') ? Field::find($request->get('id')) : null;
 
@@ -295,7 +305,7 @@ class InfrastructureScreen extends Screen
         return [];
     }
 
-    public function addOrEditGroup(Request $request): \Illuminate\Http\RedirectResponse
+    public function addOrEditGroup(Request $request): RedirectResponse
     {
         $parent = Field::where([
             'page' => 'main',
@@ -334,69 +344,6 @@ class InfrastructureScreen extends Screen
         return redirect()->route('site.pages.main.infrastructure');
     }
 
-    public function deleteGroup(Request $request): \Illuminate\Http\RedirectResponse
-    {
-        $group = Field::find($request->get('id'));
-        $group->fields()->each(function ($field) {
-            $field->attachments()->delete();
-            $field->media()->each(fn($f) => $f->delete());
-            Storage::deleteDirectory('geotags/' . $field->id . '/');
-            $field->delete();
-        });
-        $group->delete();
-
-        Toast::success('Информация успешно удалена');
-
-        return redirect()->route('site.pages.main.infrastructure');
-    }
-
-    public function asyncGetGeotag(Request $request):array
-    {
-        $geotag = $request->has('id') ? Field::find($request->get('id')) : null;
-
-        if ($geotag) {
-            return [
-                'geotag_name' => $geotag->string_value,
-                'geotag_latitude' => $geotag->fields()->where('name', 'geotag_latitude')->first()?->float_value,
-                'geotag_longitude' => $geotag->fields()->where('name', 'geotag_longitude')->first()?->float_value,
-            ];
-        }
-
-        return [];
-    }
-
-    public function addOrEditGeotag(Request $request):void
-    {
-        $parent = Field::find($request->get('parent_id'));
-        $field = $request->has('id') ? Field::find($request->get('id')) : new Field();
-
-        $field->fill([
-            'field_id' => $parent->id,
-            'name' => 'geotag_name',
-            'page' => $this->page_slug,
-            'string_value' => $request->get('geotag_name'),
-        ])->save();
-
-        foreach (['geotag_latitude', 'geotag_longitude'] as $name) {
-            $field->fields()->updateOrCreate([
-                'field_id' => $field->id,
-                'page' => $this->page_slug,
-                'name' => $name,
-            ], [
-                'float_value' => $request->get($name)
-            ]);
-        }
-
-        Toast::success('Информация успешно сохранена');
-    }
-
-    public function deleteGeotag(Request $request): void
-    {
-        Field::find($request->get('id'))?->delete();
-
-        Toast::success('Информация успешно удалена');
-    }
-
     public function save(Request $request): void
     {
         $parent = Field::where([
@@ -427,8 +374,66 @@ class InfrastructureScreen extends Screen
         Toast::success('Информация успешно сохранена');
     }
 
-    public static function getAdditionalFields():array
+    public function deleteGroup(Request $request): RedirectResponse
     {
-        return self::$additional_fields;
+        $group = Field::find($request->get('id'));
+        $group->fields()->each(function ($field) {
+            $field->attachments()->delete();
+            $field->media()->each(fn($f) => $f->delete());
+            Storage::deleteDirectory('geotags/' . $field->id . '/');
+            $field->delete();
+        });
+        $group->delete();
+
+        Toast::success('Информация успешно удалена');
+
+        return redirect()->route('site.pages.main.infrastructure');
+    }
+
+    public function asyncGetGeotag(Request $request): array
+    {
+        $geotag = $request->has('id') ? Field::find($request->get('id')) : null;
+
+        if ($geotag) {
+            return [
+                'geotag_name' => $geotag->string_value,
+                'geotag_latitude' => $geotag->fields()->where('name', 'geotag_latitude')->first()?->float_value,
+                'geotag_longitude' => $geotag->fields()->where('name', 'geotag_longitude')->first()?->float_value,
+            ];
+        }
+
+        return [];
+    }
+
+    public function addOrEditGeotag(Request $request): void
+    {
+        $parent = Field::find($request->get('parent_id'));
+        $field = $request->has('id') ? Field::find($request->get('id')) : new Field();
+
+        $field->fill([
+            'field_id' => $parent->id,
+            'name' => 'geotag_name',
+            'page' => $this->page_slug,
+            'string_value' => $request->get('geotag_name'),
+        ])->save();
+
+        foreach (['geotag_latitude', 'geotag_longitude'] as $name) {
+            $field->fields()->updateOrCreate([
+                'field_id' => $field->id,
+                'page' => $this->page_slug,
+                'name' => $name,
+            ], [
+                'float_value' => $request->get($name)
+            ]);
+        }
+
+        Toast::success('Информация успешно сохранена');
+    }
+
+    public function deleteGeotag(Request $request): void
+    {
+        Field::find($request->get('id'))?->delete();
+
+        Toast::success('Информация успешно удалена');
     }
 }

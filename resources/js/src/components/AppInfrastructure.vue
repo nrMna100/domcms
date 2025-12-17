@@ -129,8 +129,8 @@ const mapMarkerSettings = {
                         <button
                             :class="{'tag-tiles__button--active': activeTabIndex === 0}"
                             :style="{
-                                '--default-background-color': 'gray',
-                                '--active-background-color': 'gray',
+                                '--default-background-color': data?.fields?.common_label_background_color,
+                                '--active-background-color': data?.fields?.common_label_background_hover_color,
                             }"
                             class="tag-tiles__button"
                             data-geo-points-group-id="all"
@@ -149,17 +149,18 @@ const mapMarkerSettings = {
                             :class="{'tag-tiles__button--active': activeTabIndex === (data?.groups?.length > 1 ? index + 1 : index)}"
                             :data-geo-points-group-id="item.name"
                             :style="{
-                                '--default-background-color': item.label_bg_color,
-                                '--active-background-color': item.label_bg_hover_color,
+                                '--default-background-color': item.label_bg_color ?? data?.fields?.common_label_background_color,
+                                '--active-background-color': item.label_bg_hover_color ?? data?.fields?.common_label_background_hover_color,
+                                 order: item?.order
                             }"
                             class="tag-tiles__button"
                             type="button"
                             @click="handleTagTileClick(data?.groups?.length > 1 ? index + 1 : index)"
                         >
-                             <span :style="{'background-image': `url(${item.icon})`}"
+                             <span :style="{'background-image': `url(${item.label_icon})`}"
                                    class="tag-tiles__icon">
                             </span>
-                            {{ `${item.name} (${geoTagsAmpunt})` }}
+                            {{ `${item.name} (${item.geotags?.length})` }}
                         </button>
                     </SwiperSlide>
                 </Swiper>
