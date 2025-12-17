@@ -24,4 +24,10 @@
             @include mixins.text-scale(1.4rem);
         }
     }
+
+    &__main-marker {
+        border-radius: 50%;
+        width: 4.2rem;
+        height: 4.2rem;
+    }
 }

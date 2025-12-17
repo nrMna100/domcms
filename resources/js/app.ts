@@ -1,6 +1,8 @@
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
-import { createPinia } from 'pinia'
+import { createPinia } from 'pinia';
+import { createYmaps } from 'vue-yandex-maps';
+
 createInertiaApp({
     title: (title) => `${title}`,
     progress: {
@@ -17,10 +19,19 @@ createInertiaApp({
     setup({ el, App, props, plugin }) {
         el.removeAttribute('data-page');
         const app = createApp({ render: () => h(App, props) });
-        const pinia = createPinia()
+
+        const yandexMapApiKey = props?.initialPage?.props?.settingsData?.yandex_map_api_key;
+        const pinia = createPinia();
+
+        if (yandexMapApiKey) {
+            app.use(createYmaps({
+                apikey: yandexMapApiKey,
+            }));
+        }
 
         app.use(plugin);
         app.use(pinia);
         app.mount(el);
     },
-}).then(() => {});
+}).then(() => {
+});
