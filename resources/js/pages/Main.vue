@@ -1,12 +1,5 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import { PropType, provide } from 'vue';
-
-import HeadData = App.Data.HeadData;
-import SeoData = App.Data.SeoData;
-import HeaderData = App.Data.HeaderData;
-import FooterData = App.Data.FooterData;
-import ColorsData = App.Data.ColorsData;
-import SettingsData = App.Data.SettingsData;
 
 import Layout from '@/layouts/Layout.vue';
 import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
@@ -20,8 +13,14 @@ import AppThanksModal from '@/components/AppThanksModal.vue';
 
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 import AppAboutProject from '@/components/AppAboutProject.vue';
-import { useMenu, isAnyMenuOpen } from '@/composables/useMenu';
+import { isAnyMenuOpen, useMenu } from '@/composables/useMenu';
 import AppGallery from '@/components/AppGallery.vue';
+import HeadData = App.Data.HeadData;
+import SeoData = App.Data.SeoData;
+import HeaderData = App.Data.HeaderData;
+import FooterData = App.Data.FooterData;
+import ColorsData = App.Data.ColorsData;
+import SettingsData = App.Data.SettingsData;
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -48,19 +47,19 @@ provide('filter_menu', filterMenu);
 
 <template>
     <Layout
-        :headData="headData"
-        :seoData="seoData"
-        :headerData="headerData"
-        :footerData="footerData"
-        :pageData="pageData"
         :colorsData="colorsData"
-        :settingsData="settingsData"
-        mainClass="main-page"
-        footerTheme="custom"
+        :footerData="footerData"
+        :headData="headData"
+        :headerData="headerData"
         :isAnyMenuOpen="isAnyMenuOpen"
+        :pageData="pageData"
+        :seoData="seoData"
+        :settingsData="settingsData"
+        footerTheme="custom"
+        mainClass="main-page"
     >
         <AppMain>
-            <MainScreen v-if="pageData?.slider" :data="pageData.slider" />
+            <MainScreen v-if="pageData?.slider" :data="pageData.slider" :title="seoData?.title" />
 
             <AppCatalog
                 v-if="pageData?.apartments"
@@ -82,10 +81,10 @@ provide('filter_menu', filterMenu);
 
     <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
         <AppModal
+            :colorsData="colorsData"
             :menu="modalMenu"
             :settingsData="settingsData"
             :thanksModalMenu="thanksModalMenu"
-            :colorsData="colorsData"
         />
     </AppSidebar>
 
@@ -93,7 +92,7 @@ provide('filter_menu', filterMenu);
         <AppThanksModal :settingsData="settingsData" />
     </AppSidebar>
 
-    <AppSidebar v-if="pageData?.apartments" :menu="filterMenu" isFullSize :hasCloseButton="false">
-        <AppCatalogMobileMenu :menu="filterMenu" :fields="pageData.apartments?.fields" />
+    <AppSidebar v-if="pageData?.apartments" :hasCloseButton="false" :menu="filterMenu" isFullSize>
+        <AppCatalogMobileMenu :fields="pageData.apartments?.fields" :menu="filterMenu" />
     </AppSidebar>
 </template>

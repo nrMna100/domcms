@@ -26,8 +26,6 @@ use Orchid\Support\Facades\Toast;
 
 class SliderScreen extends Screen
 {
-    public string $page_slug = 'slider';
-
     /**
      * Список полей, которые передаются в контроллер для Vue
      * При добавлении в экран новых полей обязательно добавить их в этот массив
@@ -37,6 +35,7 @@ class SliderScreen extends Screen
         'block_title' => 'string_value',
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
+        'info_block_background_color' => 'string_value',
         'slider_full_screen' => 'bool_value',
         'label_value' => 'string_value',
         'label_color' => 'string_value',
@@ -61,10 +60,17 @@ class SliderScreen extends Screen
         'modal_submit_label' => 'string_value',
         'modal_submit_yandex_goal' => 'string_value',
         'widget_text_color' => 'string_value',
+        'widget_subtitle_color_on_tablet' => 'string_value',
         'widget_background_color' => 'string_value',
         'widget_divider_color' => 'string_value',
         'widget_background_transparency' => 'int_value',
     ];
+    public string $page_slug = 'slider';
+
+    public static function getAdditionalFields(): array
+    {
+        return self::$additional_fields;
+    }
 
     /**
      * Fetch data to be displayed on the screen.
@@ -160,6 +166,9 @@ class SliderScreen extends Screen
                 Layout::tabs([
                     'Слайды' => SliderLayout::class,
                     'Информационный блок' => Layout::accordion([
+                        'Цвета' => Layout::rows([
+                            ColorNullable::make('info_block_background_color')->title('Цвет фона'),
+                        ]),
                         'Лейбл' => Layout::rows([
                             Input::make('label_value')
                                 ->title('Значение'),
@@ -217,16 +226,18 @@ class SliderScreen extends Screen
                             Group::make([
                                 ColorNullable::make('widget_text_color')
                                     ->title('Цвет текста'),
+                                ColorNullable::make('widget_subtitle_color_on_tablet')
+                                    ->title('Цвет подзаголовков на планшете'),
                                 ColorNullable::make('widget_divider_color')
                                     ->title('Цвет разделителя'),
                                 ColorNullable::make('widget_background_color')
                                     ->title('Цвет фона'),
-                                Input::make('widget_background_transparency')
-                                    ->min(0)
-                                    ->max(100)
-                                    ->title('Прозрачность фона')
-                                    ->type('number'),
-                            ])
+                            ]),
+                            Input::make('widget_background_transparency')
+                                ->min(0)
+                                ->max(100)
+                                ->title('Прозрачность фона')
+                                ->type('number'),
                         ]),
                     ]
                 ]),
@@ -246,14 +257,14 @@ class SliderScreen extends Screen
         ];
     }
 
-    public function asyncGetSlide(Request $request):array
+    public function asyncGetSlide(Request $request): array
     {
         return $request->has('id')
             ? ['image' => Field::find($request->get('id'))?->attachments()->first()?->id]
             : [];
     }
 
-    public function asyncGetWidgetCard(Request $request):array
+    public function asyncGetWidgetCard(Request $request): array
     {
         return $request->has('id')
             ? Field::find($request->get('id'))->toArray()
@@ -279,16 +290,16 @@ class SliderScreen extends Screen
             $file = $request->file('media');
 
             if (!$slide->media()->where('hash', md5_file($file->getRealPath()))->exists()) {
-                $file_name = Str::slug(explode('.'.$file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
+                $file_name = Str::slug(explode('.' . $file->getClientOriginalExtension(), $file->getClientOriginalName())[0]);
 
-                Storage::putFileAs('slides/'.$slide->id.'/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
+                Storage::putFileAs('slides/' . $slide->id . '/original/', $file, $file_name . '.' . $file->getClientOriginalExtension());
                 $media = Media::create([
                     'name' => $file_name,
                     'original_name' => $file_name . '.' . $file->getClientOriginalExtension(),
                     'mime' => $file->getClientMimeType(),
                     'extension' => $file->getClientOriginalExtension(),
                     'size' => $file->getSize(),
-                    'path' => 'slides/'.$slide->id.'/original/',
+                    'path' => 'slides/' . $slide->id . '/original/',
                     'user_id' => Auth::id(),
                     'hash' => md5_file($file->getRealPath()),
                     'field_id' => $slide->id,
@@ -305,7 +316,27 @@ class SliderScreen extends Screen
             }
             Alert::error('Картинка обязательна');
         }
-     }
+    }
+
+    public function save(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => $this->page_slug
+        ])->first();
+
+        foreach (self::$additional_fields as $name => $type) {
+            Field::updateOrCreate([
+                'field_id' => $parent->id,
+                'page' => $this->page_slug,
+                'name' => $name,
+            ], [
+                $type => $request->get($name)
+            ]);
+        }
+
+        Toast::success('Информация успешно сохранена');
+    }
 
     public function addOrEditWidgetCard(Request $request): void
     {
@@ -335,30 +366,5 @@ class SliderScreen extends Screen
         $field->delete();
 
         Toast::success('Данные успешно удалены');
-    }
-
-    public function save(Request $request): void
-    {
-        $parent = Field::where([
-            'page' => 'main',
-            'string_value' => $this->page_slug
-        ])->first();
-
-        foreach (self::$additional_fields as $name => $type) {
-            Field::updateOrCreate([
-                'field_id' => $parent->id,
-                'page' => $this->page_slug,
-                'name' => $name,
-            ], [
-                $type => $request->get($name)
-            ]);
-        }
-
-        Toast::success('Информация успешно сохранена');
-    }
-
-    public static function getAdditionalFields():array
-    {
-        return self::$additional_fields;
     }
 }

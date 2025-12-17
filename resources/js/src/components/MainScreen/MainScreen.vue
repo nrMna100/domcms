@@ -4,21 +4,22 @@ import Widgets from '@/components/MainScreen/Widget.vue';
 import Slider from '@/components/MainScreen/Slider.vue';
 import Descr from '@/components/MainScreen/Descr.vue';
 
-const props = defineProps({
+const props = defineProps<{
     data: Object,
-});
+    title?: string,
+}>();
 
 const isFullScreen = props?.data?.fields?.slider_full_screen;
 
 const swiperBreakpoints = isFullScreen
     ? {
-          992: {
-              allowTouchMove: true,
-          },
-          1376: {
-              allowTouchMove: false,
-          },
-      }
+        992: {
+            allowTouchMove: true,
+        },
+        1376: {
+            allowTouchMove: false,
+        },
+    }
     : {};
 
 const sliderId = useId();
@@ -26,6 +27,7 @@ const sliderId = useId();
 
 <template>
     <div
+        id="slider"
         :class="{
             'main-screen--full-size': isFullScreen,
             'main-content__has-bottom-offset': data?.fields?.block_bottom_margin,
@@ -44,20 +46,20 @@ const sliderId = useId();
             order: data?.order,
         }"
         class="main-screen section"
-        id="slider"
     >
         <div v-if="isFullScreen" class="main-screen__wrapper">
             <div class="container main-screen__container">
-                <Descr :sliderId="sliderId" :fields="data?.fields" />
+                <Descr :fields="data?.fields" :sliderId="sliderId" :title="title" />
 
-                <Widgets v-if="data?.widget_cards?.length > 0" :widgetData="data.widget_cards" class="main-screen__widget" />
+                <Widgets v-if="data?.widget_cards?.length > 0" :widgetData="data.widget_cards"
+                         class="main-screen__widget" />
             </div>
 
             <div class="main-screen__full-size-wrapper">
                 <div class="main-screen__full-size-container">
                     <Slider
-                        :sliderId="sliderId"
                         :isFullScreen="isFullScreen"
+                        :sliderId="sliderId"
                         :slides="data?.slides"
                         :swiperBreakpoints="swiperBreakpoints"
                     />
@@ -70,17 +72,17 @@ const sliderId = useId();
         </div>
 
         <div v-else class="container main-screen__wrapper">
-            <Descr :sliderId="sliderId" :fields="data?.fields" />
+            <Descr :fields="data?.fields" :sliderId="sliderId" :title="title" />
 
             <div class="main-screen__images-wrapper">
                 <Slider
-                    :sliderId="sliderId"
                     :isFullScreen="isFullScreen"
+                    :sliderId="sliderId"
                     :slides="data?.slides"
                     :swiperBreakpoints="swiperBreakpoints"
                 />
 
-                <div v-if="data?.widget_cards?.length > 0"  class="main-screen__widget-wrapper">
+                <div v-if="data?.widget_cards?.length > 0" class="main-screen__widget-wrapper">
                     <Widgets :widgetData="data.widget_cards" class="main-screen__widget" />
                 </div>
             </div>

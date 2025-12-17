@@ -5,10 +5,11 @@ import AppSliderPagination from '@/components/AppSliderPagination.vue';
 import { getModalData } from '@/utils/helpers';
 import { inject } from 'vue';
 
-const props = defineProps({
+const props = defineProps<{
     fields: Object,
-    sliderId: String,
-});
+    sliderId: string,
+    title: string,
+}>();
 
 const modalMenu = inject('modal_menu');
 </script>
@@ -23,8 +24,8 @@ const modalMenu = inject('modal_menu');
                 {{ fields?.label_value }}
             </span>
 
-            <h1 class="main-screen-descr__title">
-                {{ fields?.title_value }}
+            <h1 v-if="title" class="main-screen-descr__title">
+                {{ title }}
             </h1>
 
             <p

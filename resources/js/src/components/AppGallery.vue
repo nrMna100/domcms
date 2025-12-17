@@ -50,7 +50,7 @@ function onSlideClick(index: number = 0) {
         </div>
 
         <div class="section__content gallery__wrapper">
-            <div class="gallery__tag-tiles tag-tiles">
+            <div v-if="data?.group?.length > 1" class="gallery__tag-tiles tag-tiles">
                 <Swiper
                     :breakpoints="{
                           0: {
@@ -71,7 +71,7 @@ function onSlideClick(index: number = 0) {
                     slidesPerView="auto"
                 >
                     <SwiperSlide
-                        v-for="(item, index) in data?.groups"
+                        v-for="(item, index) in data.groups"
                         :style="{ 'order': item.order }"
                         class="tag-tiles__el"
                     >
