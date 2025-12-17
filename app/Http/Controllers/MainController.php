@@ -10,6 +10,7 @@ use App\Models\Field;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
+use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 
@@ -115,7 +116,6 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'gallery') {
-
                 $additionalFields = $groups = [];
 
                 foreach (GalleryScreen::getAdditionalFields() as $name => $type) {
@@ -153,7 +153,46 @@ class   MainController extends Controller
                     'order' => $block->order,
                 ];
             }
-            if ($block->string_value === 'infrastructure') {}
+            if ($block->string_value === 'infrastructure') {
+                $additionalFields = $groups = [];
+
+                foreach (InfrastructureScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+                    $geotags = [];
+                    foreach ($group->fields()->where('name', 'geotag_name')->orderBy('order')->get() as $geotag) {
+                        $geotags[] = [
+                            'id' => $geotag->id,
+                            'name' => $geotag->string_value,
+                            'latitude' => $geotag->fields()->where('name', 'geotag_latitude')->first()?->float_value,
+                            'longitude' => $geotag->fields()->where('name', 'geotag_longitude')->first()?->float_value,
+                        ];
+                    }
+
+                    $groups[] = [
+                        'name' => $group->string_value,
+                        'label_bg' => $group->string_value,
+                        'label_bg_hover' => $group->string_value,
+                        'label_icon' => $group->string_value,
+                        'label_geotag_icon' => $group->string_value,
+                        'geotags' => $geotags,
+                        'order' => $group->int_value ?? 1,
+                    ];
+                }
+
+                $page_data['infrastructure'] = [
+                    'fields' => $additionalFields,
+                    'groups' => $groups,
+                    'order' => $block->order,
+                ];
+            }
             if ($block->string_value === 'payment_types') {}
             if ($block->string_value === 'banks') {}
             if ($block->string_value === 'non_residential') {}
