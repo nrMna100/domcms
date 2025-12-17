@@ -1,0 +1,48 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.infrastructure {
+    &__wrapper {
+        position: relative;
+        height: 64rem;
+    }
+
+    &__tag-tiles {
+        position: relative;
+        top: functions.spacing-step(6);
+        left: functions.abs-container-position('large-desktops');
+        width: fit-content;
+        max-width: calc(functions.get-breakpoint('large-desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+
+        @include mixins.breakpoint('large-desktops') {
+            left: functions.abs-container-position('desktops');
+            max-width: calc(functions.get-breakpoint('desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+        }
+
+        @include mixins.breakpoint('desktops') {
+            left: functions.abs-container-position('tablets');
+            max-width: calc(functions.get-breakpoint('tablets') - var(--#{variables.$prefix}-container-side-padding, 1.6rem) * 2);
+        }
+
+        @include mixins.breakpoint('tablets') {
+            left: functions.abs-container-position('phones');
+            max-width: calc(functions.get-breakpoint('phones') - var(--#{variables.$prefix}-container-side-padding, 1.6rem) * 2);
+        }
+
+        @include mixins.breakpoint('phones') {
+            top: functions.spacing-step(5);
+            left: unset;
+
+            @include mixins.container(false);
+        }
+    }
+
+    &__yandex-maps {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+}

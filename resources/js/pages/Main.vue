@@ -15,6 +15,7 @@ import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 import AppAboutProject from '@/components/AppAboutProject.vue';
 import { isAnyMenuOpen, useMenu } from '@/composables/useMenu';
 import AppGallery from '@/components/AppGallery.vue';
+import AppInfrastructure from '@/components/AppInfrastructure.vue';
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
@@ -70,6 +71,8 @@ provide('filter_menu', filterMenu);
             <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
 
             <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
+
+            <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>

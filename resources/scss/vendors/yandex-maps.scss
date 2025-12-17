@@ -1,0 +1,27 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.yandex-maps {
+    overflow: hidden;
+
+    &__hint {
+        @include mixins.text-style(1.6rem);
+
+        width: max-content;
+        padding: functions.spacing-step(2) functions.spacing-step(4);
+        background-color: var(--#{variables.$prefix}-white, #fff);
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+
+    &__baloon {
+        @include mixins.text-style(1.6rem);
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+}

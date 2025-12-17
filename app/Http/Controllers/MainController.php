@@ -13,10 +13,11 @@ use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class   MainController extends Controller
 {
-    public function __invoke(): \Inertia\Response
+    public function __invoke(): Response
     {
         $seo_fields = Field::where('page', 'main_seo')->get();
 
@@ -127,7 +128,7 @@ class   MainController extends Controller
                     }
                 }
 
-                foreach($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+                foreach ($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
                     $media = $group->fields()->where('name', 'group_media')->orderBy('order')->get();
                     $gallery = [];
 
@@ -165,7 +166,7 @@ class   MainController extends Controller
                     }
                 }
 
-                foreach($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
+                foreach ($block->fields()->where('name', 'group_name')->orderBy('int_value')->get() as $group) {
                     $geotags = [];
                     foreach ($group->fields()->where('name', 'geotag_name')->orderBy('order')->get() as $geotag) {
                         $geotags[] = [
@@ -175,13 +176,13 @@ class   MainController extends Controller
                             'longitude' => $geotag->fields()->where('name', 'geotag_longitude')->first()?->float_value,
                         ];
                     }
-
+                    
                     $groups[] = [
                         'name' => $group->string_value,
-                        'label_bg' => $group->string_value,
-                        'label_bg_hover' => $group->string_value,
-                        'label_icon' => $group->string_value,
-                        'label_geotag_icon' => $group->string_value,
+                        'label_bg_color' => $group->fields()->where('name', 'group_label_background_color')->first()?->string_value,
+                        'label_bg_hover_color' => $group->fields()->where('name', 'group_label_background_hover_color')->first()?->string_value,
+                        'label_icon' => $group->fields()->where('name', 'group_label_icon')->first()?->string_value,
+                        'label_geotag_icon' => $group->fields()->where('name', 'group_geotag_icon')->first()?->string_value,
                         'geotags' => $geotags,
                         'order' => $group->int_value ?? 1,
                     ];
@@ -193,13 +194,20 @@ class   MainController extends Controller
                     'order' => $block->order,
                 ];
             }
-            if ($block->string_value === 'payment_types') {}
-            if ($block->string_value === 'banks') {}
-            if ($block->string_value === 'non_residential') {}
-            if ($block->string_value === 'building_steps') {}
-            if ($block->string_value === 'about_developer') {}
-            if ($block->string_value === 'contacts') {}
-            if ($block->string_value === 'form') {}
+            if ($block->string_value === 'payment_types') {
+            }
+            if ($block->string_value === 'banks') {
+            }
+            if ($block->string_value === 'non_residential') {
+            }
+            if ($block->string_value === 'building_steps') {
+            }
+            if ($block->string_value === 'about_developer') {
+            }
+            if ($block->string_value === 'contacts') {
+            }
+            if ($block->string_value === 'form') {
+            }
         }
 
         return Inertia::render('Main', [

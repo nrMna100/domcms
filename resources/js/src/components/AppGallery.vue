@@ -77,7 +77,6 @@ function onSlideClick(index: number = 0) {
                     >
                         <button
                             :class="{'tag-tiles__button--active': activeTabIndex === index}"
-                            :data-related-slider-index="index"
                             :style="{
                                 '--default-background-color': item.label_bg_color,
                                 '--active-background-color': item.label_bg_hover_color,

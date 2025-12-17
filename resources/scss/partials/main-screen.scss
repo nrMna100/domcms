@@ -2,8 +2,6 @@
 @use '../abstracts/functions';
 @use '../abstracts/variables';
 
-$z-images-wrapper-elements: images, descr;
-
 .main-screen {
     &__widget-wrapper {
         @include mixins.breakpoint('tablets', min) {
