@@ -17,13 +17,13 @@ const sliderId = useId();
 <template>
     <section
         class="about-project section"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.add_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
         :style="{ order: data?.order }"
         id="about_project"
     >
         <div class="container">
-            <h2 class="section__title section__title--color--black">
-                {{ data?.fields?.block_title }}
+            <h2 v-if="data?.fields?.block_title" class="section__title section__title--color--black">
+                {{ data.fields.block_title }}
             </h2>
 
             <div class="section__content">

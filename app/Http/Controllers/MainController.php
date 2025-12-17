@@ -140,6 +140,7 @@ class   MainController extends Controller
 
                     $groups[] = [
                         'label_bg_color' => $group->fields()->where('name', 'group_label_background_color')->first()?->string_value,
+                        'label_bg_hover_color' => $group->fields()->where('name', 'group_label_background_hover_color')->first()?->string_value,
                         'label' => $group->string_value,
                         'order' => $group->int_value ?? 1,
                         'gallery' => $gallery

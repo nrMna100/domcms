@@ -18,7 +18,7 @@ const slidesToDisplay = computed(() => props?.data?.groups[activeTabIndex?.value
 
 const handleTagTileClick = (index: number) => activeTabIndex.value = index;
 
-function onSlideClick(index: number | string = 0) {
+function onSlideClick(index: number = 0) {
     const images: any[] = [];
 
     props?.data?.groups[activeTabIndex?.value]?.gallery?.forEach((item: Object) => {
@@ -39,13 +39,13 @@ function onSlideClick(index: number | string = 0) {
     <section
         v-if="data?.groups?.length > 0"
         id="gallery"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.add_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
         :style="{ order: data?.order }"
         class="gallery section"
     >
         <div class="container">
-            <h2 class="section__title section__title--color--black">
-                {{ data?.fields?.title }}
+            <h2 v-if="data?.fields?.block_title" class="section__title section__title--color--black">
+                {{ data.fields.block_title }}
             </h2>
         </div>
 
@@ -72,18 +72,19 @@ function onSlideClick(index: number | string = 0) {
                 >
                     <SwiperSlide
                         v-for="(item, index) in data?.groups"
+                        :style="{ 'order': item.order }"
                         class="tag-tiles__el"
                     >
                         <button
                             :class="{'tag-tiles__button--active': activeTabIndex === index}"
                             :data-related-slider-index="index"
                             :style="{
-                                '--default-background-color': 'red',
-                                '--active-background-color': 'green',
+                                '--default-background-color': item.label_bg_color,
+                                '--active-background-color': item.label_bg_hover_color,
                             }"
                             class="tag-tiles__button"
                             type="button"
-                            @click="handleTagTileClick(index)"
+                            @click="handleTagTileClick(Number(index))"
                         >
                             {{ item.label }}
                         </button>
@@ -92,38 +93,36 @@ function onSlideClick(index: number | string = 0) {
             </div>
 
             <div class="gallery-slider gallery__slider">
-                <div class="gallery-slider__wrapper">
-                    <Swiper
-                        :autoplay="{
-                            delay: 5000,
-                            pauseOnMouseEnter: true,
-                        }"
-                        :modules="[Pagination, Navigation, Autoplay]"
-                        :navigation="{
-                            prevEl: `.swiper-button-prev[data-slider-id='${sliderId}']`,
-                            nextEl: `.swiper-button-next[data-slider-id='${sliderId}']`,
-                        }"
-                        :pagination="{
-                            el: `.swiper-pagination[data-slider-id='${sliderId}']`,
-                            dynamicBullets: true,
-                        }"
-                        loop
+                <Swiper
+                    :autoplay="{
+                        delay: 5000,
+                        pauseOnMouseEnter: true,
+                    }"
+                    :modules="[Pagination, Navigation, Autoplay]"
+                    :navigation="{
+                        prevEl: `.swiper-button-prev[data-slider-id='${sliderId}']`,
+                        nextEl: `.swiper-button-next[data-slider-id='${sliderId}']`,
+                    }"
+                    :pagination="{
+                        el: `.swiper-pagination[data-slider-id='${sliderId}']`,
+                        dynamicBullets: true,
+                    }"
+                    loop
+                >
+                    <SwiperSlide
+                        v-for="(galleryItem, galleryItemIndex) in slidesToDisplay"
+                        :key="galleryItem.id"
                     >
-                        <SwiperSlide
-                            v-for="(galleryItem, galleryItemIndex) in slidesToDisplay"
-                            :key="galleryItem.id"
+                        <img :src="galleryItem.url"
+                             alt="#"
+                             class="gallery-slider__image"
+                             height="890"
+                             loading="lazy"
+                             width="1920"
+                             @click="onSlideClick(Number(galleryItemIndex))"
                         >
-                            <img :src="galleryItem.url"
-                                 alt="#"
-                                 class="gallery-slider__image"
-                                 height="890"
-                                 loading="lazy"
-                                 width="1920"
-                                 @click="onSlideClick(galleryItemIndex)"
-                            >
-                        </SwiperSlide>
-                    </Swiper>
-                </div>
+                    </SwiperSlide>
+                </Swiper>
 
                 <div class="container gallery-slider__navigation-wrapper">
                     <AppSliderPagination :data-slider-id="sliderId" class="gallery-slider__pagination" />

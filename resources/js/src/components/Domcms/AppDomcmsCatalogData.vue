@@ -48,13 +48,13 @@ const filterMenu = inject('filter_menu');
 <template>
     <div
         class="flats section"
-        :class="{ 'main-content__has-bottom-offset': fields?.add_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': fields?.block_bottom_margin }"
         :style="{ order: order }"
         id="apartments"
     >
         <div class="container">
-            <h2 v-if="fields?.title" class="section__title section__title--color--black">
-                {{ fields.title }}
+            <h2 v-if="fields?.block_title" class="section__title section__title--color--black">
+                {{ fields.block_title }}
             </h2>
 
             <div class="section__content">

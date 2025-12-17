@@ -4,8 +4,6 @@
 @use 'sass:map';
 
 .gallery {
-    --pagination-offset: 2.5rem;
-
     &__wrapper {
         position: relative;
 
@@ -14,56 +12,64 @@
         }
     }
 
-    &:has(.gallery__tag-tiles) {
-        & .gallery__tag-tiles {
-            position: relative;
-            top: functions.spacing-step(5);
-            left: functions.abs-container-position('large-desktops');
-            z-index: 2;
-            width: fit-content;
-            max-width: calc(
-                 functions.get-breakpoint('large-desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2
-            );
+    &__tag-tiles {
+        position: relative;
+        top: functions.spacing-step(5);
+        left: functions.abs-container-position('large-desktops');
+        z-index: 2;
+        width: fit-content;
+        max-width: calc(
+             functions.get-breakpoint('large-desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2
+        );
 
-            @include mixins.breakpoint('large-desktops') {
-                left: functions.abs-container-position('desktops');
-                max-width: calc( functions.get-breakpoint('desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+        @include mixins.breakpoint('large-desktops') {
+            left: functions.abs-container-position('desktops');
+            max-width: calc( functions.get-breakpoint('desktops') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+        }
+
+        @include mixins.breakpoint('desktops') {
+            top: unset;
+            left: unset;
+
+            @include mixins.container;
+
+            & + .gallery__slider {
+                @include mixins.breakpoint('desktops') {
+                    margin-top: functions.spacing-step(5);
+                }
             }
+        }
 
-            @include mixins.breakpoint('desktops') {
-                top: unset;
-                left: unset;
+        @include mixins.breakpoint('phones') {
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
 
-                @include mixins.container;
-            }
+    &__slider {
+        @include mixins.breakpoint("desktops", min) {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
 
-            @include mixins.breakpoint('phones') {
-                padding-left: 0;
-                padding-right: 0;
-            }
+        @include mixins.breakpoint("desktops") {
+            @include mixins.container;
         }
     }
 }
 
 .gallery-slider {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    width: 100%; /* if slider has only one slide */
-    height: 100%;
-
-    &__wrapper {
-        height: 100%;
+    @include mixins.breakpoint("desktops") {
+        & .swiper {
+            aspect-ratio: 12 / 10;
+        }
     }
 
     & .swiper {
-        display: grid;
         height: 100%;
-    }
-
-    & .swiper-wrapper {
-        min-width: 0;
     }
 
     &__image {
@@ -89,7 +95,7 @@
 
     &__navigation-wrapper {
         bottom: functions.spacing-step(9);
-        z-index:2;
+        z-index: 2;
         display: flex;
         flex-wrap: nowrap;
         align-items: flex-end;
@@ -99,7 +105,9 @@
         @include mixins.breakpoint('desktops') {
             bottom: unset;
             justify-content: center;
-            translate: 0 var(--pagination-offset, 2.5rem);
+            translate: 0;
+            height: var(--#{variables.$prefix}-swiper-pagination-height, 1.2rem);
+            margin-top: functions.spacing-step(5);
         }
     }
 

@@ -28,7 +28,7 @@ const sliderId = useId();
     <div
         :class="{
             'main-screen--full-size': isFullScreen,
-            'main-content__has-bottom-offset': data?.fields?.add_bottom_margin,
+            'main-content__has-bottom-offset': data?.fields?.block_bottom_margin,
         }"
         :style="{
             '--widget-text-color': data?.fields?.widget_text_color,
