@@ -60,6 +60,7 @@ const handleMarkerClosing = () => {
             <div class="infrastructure__yandex-map">
                 <YandexMap
                     :settings="{
+                        behaviors: ['drag', 'dblClick'],
                         location: {
                             center: [
                                 data?.fields?.map_center_longitude,
