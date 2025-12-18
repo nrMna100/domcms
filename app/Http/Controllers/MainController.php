@@ -11,6 +11,7 @@ use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
+use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -195,6 +196,33 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'payment_types') {
+                $additionalFields = $cards = [];
+
+                foreach (PaymentTypesScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach ($block->fields()->where('name', 'card_title')->orderBy('order')->get() as $card) {
+                    $cards[] = [
+                        'title' => $card->string_value,
+                        'form_title' => $card->fields()->where('name', 'card_form_title')->first()?->string_value,
+                        'form_subtitle' => $card->fields()->where('name', 'card_form_subtitle')->first()?->string_value,
+                        'form_submit_label' => $card->fields()->where('name', 'card_form_submit_label')->first()?->string_value,
+                        'form_yandex_goal' => $card->fields()->where('name', 'card_form_yandex_goal')->first()?->string_value,
+                        'order' => $card->order ?? 1,
+                    ];
+                }
+
+                $page_data['payment_types'] = [
+                    'fields' => $additionalFields,
+                    'cards' => $cards,
+                    'order' => $block->order,
+                ];
             }
             if ($block->string_value === 'banks') {
             }
