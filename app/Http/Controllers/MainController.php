@@ -9,6 +9,7 @@ use App\Helpers\SeoHelper;
 use App\Models\Field;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
+use App\Orchid\Screens\Pages\Main\BanksScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
@@ -225,6 +226,30 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'banks') {
+                $additionalFields = $banks = [];
+
+                foreach (BanksScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach ($block->fields()->where('name', 'bank_logo')->orderBy('order')->get() as $card) {
+                    $banks[] = [
+                        'logo' => $card->attachments()->first()?->url(),
+                        'description' => $card->fields()->where('name', 'bank_description')->first()?->text_value,
+                        'order' => $card->order ?? 1,
+                    ];
+                }
+
+                $page_data['payment_types'] = [
+                    'fields' => $additionalFields,
+                    'cards' => $banks,
+                    'order' => $block->order,
+                ];
             }
             if ($block->string_value === 'non_residential') {
             }

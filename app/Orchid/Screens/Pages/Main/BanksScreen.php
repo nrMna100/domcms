@@ -45,7 +45,7 @@ class BanksScreen extends Screen
         ])->first();
         $data = [];
 
-        $data['banks'] = $parent->fields()->where('name', 'bank_logo')->orderBy('sort')->get();
+        $data['banks'] = $parent->fields()->where('name', 'bank_logo')->orderBy('order')->get();
 
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
