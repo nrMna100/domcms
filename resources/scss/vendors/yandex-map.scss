@@ -1,0 +1,59 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.yandex-map-marker {
+    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    cursor: pointer;
+
+    &--main {
+        width: 4.2rem;
+        height: 4.2rem;
+    }
+}
+
+.yandex-map-hint {
+    @include mixins.text-style(1.6rem);
+
+    position: relative;
+    top: functions.spacing-step(2);
+    left: functions.spacing-step(2);
+    width: max-content;
+    padding: functions.spacing-step(2) functions.spacing-step(4);
+    background-color: var(--#{variables.$prefix}-white, #fff);
+    border-radius: var(--#{variables.$prefix}-b-8, 8px);
+    max-width: 40rem;
+
+    @include mixins.breakpoint('small-phones') {
+        @include mixins.text-scale(1.4rem);
+    }
+}
+
+.yandex-map-popup {
+    @include mixins.text-style(1.6rem);
+
+    translate: -50% 0;
+    left: 50%;
+    align-items: center;
+    border-radius: var(--#{variables.$prefix}-b-8, 8px);
+    background-color: var(--#{variables.$prefix}-white, #fff);
+    padding: functions.spacing-step(2) functions.spacing-step(4);
+    max-width: 40rem;
+    width: max-content;
+    position: absolute;
+    bottom:  calc(100% + 0.5rem);
+    display: flex;
+    gap: functions.spacing-step(1);
+
+    @include mixins.breakpoint('small-phones') {
+        @include mixins.text-scale(1.4rem);
+    }
+
+    &__close {
+        flex-shrink: 0;
+        padding: functions.spacing-step(2);
+        cursor: pointer;
+    }
+}

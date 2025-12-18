@@ -21,6 +21,7 @@ use Orchid\Support\Facades\Toast;
 
 class InfrastructureScreen extends Screen
 {
+
     /**
      * Список полей, которые передаются в контроллер для Vue
      * При добавлении в экран новых полей обязательно добавить их в этот массив
