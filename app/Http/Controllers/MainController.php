@@ -7,14 +7,17 @@ use App\Data\Main\SliderData;
 use App\Data\SeoData;
 use App\Helpers\SeoHelper;
 use App\Models\Field;
+use App\Models\Media;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\BanksScreen;
+use App\Orchid\Screens\Pages\Main\BuildingStepsScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\NonResidentialScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
+use Carbon\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -285,6 +288,59 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'building_steps') {
+                $additionalFields = $groups = [];
+
+                foreach (BuildingStepsScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach ($block->fields()->where('name', 'group_year')->orderByDesc('int_value')->get() as $group) {
+                    $months = [];
+
+                    Carbon::setLocale('ru');
+                    foreach ($group->fields()->where('name', 'group_month')->get() as $month) {
+                        $photos = [];
+
+                        $group_month_photo = $month->fields()->where('name', 'group_month_photo')->first();
+                        if ($group_month_photo) {
+                            foreach ($group_month_photo->media()->get() as $media) {
+                                $photos[] = [
+                                    'original' => $media->url(),
+                                    'resizes' => [
+                                        '5120' => $media->children()->where('group', '5120')->first()?->url(),
+                                        '1920' => $media->children()->where('group', '1920')->first()?->url(),
+                                        '1320' => $media->children()->where('group', '1320')->first()?->url(),
+                                        '991' => $media->children()->where('group', '991')->first()?->url(),
+                                        '430' => $media->children()->where('group', '430')->first()?->url()
+                                    ]
+                                ];
+                            }
+                        }
+
+                        $date = Carbon::createFromDate(2024, $month->int_value, 1);
+                        $months[] = [
+                            'month' => $date->translatedFormat('F'),
+                            'photos' => $photos,
+                        ];
+                    }
+
+                    $groups[] = [
+                        'year' => $group->int_value,
+                        'months' => $months,
+                        'order' => $group->int_value ?? 1,
+                    ];
+                }
+
+                $page_data['building_steps'] = [
+                    'fields' => $additionalFields,
+                    'groups' => $groups,
+                    'order' => $block->order,
+                ];
             }
             if ($block->string_value === 'about_developer') {
             }
