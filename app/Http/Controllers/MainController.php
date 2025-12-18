@@ -12,6 +12,7 @@ use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\BanksScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
+use App\Orchid\Screens\Pages\Main\NonResidentialScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Inertia\Inertia;
@@ -245,13 +246,43 @@ class   MainController extends Controller
                     ];
                 }
 
-                $page_data['payment_types'] = [
+                $page_data['banks'] = [
                     'fields' => $additionalFields,
-                    'cards' => $banks,
+                    'banks' => $banks,
                     'order' => $block->order,
                 ];
             }
             if ($block->string_value === 'non_residential') {
+                $additionalFields = $cards = [];
+
+                foreach (NonResidentialScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach ($block->fields()->where('name', 'card_title')->orderBy('order')->get() as $card) {
+                    $cards[] = [
+                        'title' => $card->string_value,
+                        'form_title' => $card->fields()->where('name', 'card_form_title')->first()?->text_value,
+                        'price' => $card->fields()->where('name', 'card_price')->first()?->text_value,
+                        'description' => $card->fields()->where('name', 'card_description')->first()?->text_value,
+                        'button_label' => $card->fields()->where('name', 'card_button_label')->first()?->text_value,
+                        'form_subtitle' => $card->fields()->where('name', 'card_form_subtitle')->first()?->text_value,
+                        'form_submit_label' => $card->fields()->where('name', 'card_form_submit_label')->first()?->text_value,
+                        'form_yandex_goal' => $card->fields()->where('name', 'card_form_yandex_goal')->first()?->text_value,
+                        'order' => $card->order ?? 1,
+                    ];
+                }
+
+                $page_data['non_residential'] = [
+                    'fields' => $additionalFields,
+                    'cards' => $cards,
+                    'order' => $block->order,
+                ];
             }
             if ($block->string_value === 'building_steps') {
             }
