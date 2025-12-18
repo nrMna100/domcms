@@ -230,6 +230,14 @@ $z-flat-card: content, tag-tiles;
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
     }
 
+    &__tag-wrapper {
+        @include mixins.reset-list;
+
+        & > * + * {
+            margin-top: functions.spacing-step(1);
+        }
+    }
+
     &__open-modal-btn {
         width: 100%;
         margin-top: functions.spacing-step(4);

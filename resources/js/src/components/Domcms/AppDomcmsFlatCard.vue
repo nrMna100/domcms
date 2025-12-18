@@ -76,8 +76,8 @@ function initTippy() {
         allowHTML: true,
         interactive: true,
         placement: 'top-end',
-        theme: 'white-border',
-        content: tagWithHiddenTagsRef.value?.querySelector('ul')?.innerHTML,
+        theme: 'light',
+        content: tagWithHiddenTagsRef.value?.querySelector('div')?.innerHTML,
     });
 }
 
@@ -231,15 +231,17 @@ onMounted(() => {
                     >
                         {{ `+${hiddenTags.length}` }}
 
-                        <ul v-show="false">
-                            <li
-                                v-for="(hiddenTag, hiddenTagIndex) in hiddenTags"
-                                :key="hiddenTagIndex"
-                                class="flat-card__tag"
-                            >
-                                {{ hiddenTag.name }}
-                            </li>
-                        </ul>
+                        <div v-show="false">
+                            <ul class="flat-card__tag-wrapper">
+                                <li
+                                    v-for="(hiddenTag, hiddenTagIndex) in hiddenTags"
+                                    :key="hiddenTagIndex"
+                                    class="flat-card__tag"
+                                >
+                                    {{ hiddenTag.name }}
+                                </li>
+                            </ul>
+                        </div>
                     </li>
                 </ul>
             </div>

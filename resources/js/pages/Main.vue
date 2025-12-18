@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { PropType, provide } from 'vue';
+import { isAnyMenuOpen, useMenu } from '@/composables/useMenu';
 
 import Layout from '@/layouts/Layout.vue';
 import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
@@ -10,12 +11,12 @@ import AppAnchorsMenu from '@/components/AppAnchorsMenu.vue';
 import AppModal from '@/components/AppModal.vue';
 import AppMain from '@/components/AppMain.vue';
 import AppThanksModal from '@/components/AppThanksModal.vue';
-
 import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
 import AppAboutProject from '@/components/AppAboutProject.vue';
-import { isAnyMenuOpen, useMenu } from '@/composables/useMenu';
 import AppGallery from '@/components/AppGallery.vue';
+import AppBankPartners from '@/components/AppBankPartners.vue';
 import AppInfrastructure from '@/components/AppInfrastructure.vue';
+
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
 import HeaderData = App.Data.HeaderData;
@@ -73,6 +74,8 @@ provide('filter_menu', filterMenu);
             <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
 
             <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
+
+            <AppBankPartners v-if="pageData?.banks" :data="pageData.banks" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>

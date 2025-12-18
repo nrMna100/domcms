@@ -1,0 +1,119 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.bank-partners {
+    &__wrapper {
+        position: relative;
+    }
+
+    &__row-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    &__sliders-nav-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(2);
+
+        @include mixins.breakpoint('desktops') {
+            display: none;
+        }
+    }
+
+    &__navigation-button {
+        position: relative;
+        right: unset;
+        left: unset;
+    }
+
+    &__pagination {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        margin-top: functions.spacing-step(5);
+        height: var(--#{variables.$prefix}-swiper-pagination-height, 1.2rem); // It's to prevent dynamic height change
+    }
+
+    & .swiper {
+        @include mixins.breakpoint('phones') {
+            margin-right: calc(var(--#{variables.$prefix}-container-side-padding, 1.6rem) * -1);
+            margin-left: calc(var(--#{variables.$prefix}-container-side-padding, 1.6rem) * -1);
+        }
+    }
+
+    & .swiper:not(.swiper-initialized) .swiper-wrapper {
+        display: flex;
+
+        & .swiper-slide {
+            flex: functions.calc-slide-width-before-swiper-initialization(4, 2.5rem);
+
+            &:nth-child(n + 5) {
+                display: none;
+            }
+        }
+
+        @include mixins.breakpoint('large-desktops') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(3, 2.5rem);
+
+                &:nth-child(n + 4) {
+                    display: none;
+                }
+            }
+        }
+
+        @include mixins.breakpoint('desktops') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(2.2, 2.5rem);
+            }
+        }
+
+        @include mixins.breakpoint('tablets') {
+            & .swiper-slide {
+                flex: functions.calc-slide-width-before-swiper-initialization(2.2, 2rem);
+            }
+        }
+    }
+
+    &__descr-wrapper {
+        position: absolute;
+        width: 100%;
+        margin-top: functions.spacing-step(2);
+    }
+}
+
+.bank-partners-slide {
+    position: relative;
+    box-sizing: border-box;
+    height: 0;
+    padding-top: 43%;
+    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+    @include mixins.breakpoint('tablets') {
+        padding-top: 54%;
+    }
+
+    &__image {
+        @include mixins.absolute-center;
+
+        object-fit: contain;
+        position: absolute;
+        display: block;
+        width: 65%;
+        height: 60%;
+
+        @include mixins.breakpoint('tablets') {
+            width: 75%;
+            height: 55%;
+        }
+    }
+
+    &__descr {
+        @include mixins.markdown-editor('small', var(--#{variables.$prefix}-dark-grey, #787878));
+    }
+}
