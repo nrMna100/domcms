@@ -203,7 +203,7 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'payment_types') {
-                $additionalFields = $cards = [];
+                $additionalFields = $cards = $label_cards = [];
 
                 foreach (PaymentTypesScreen::getAdditionalFields() as $name => $type) {
                     if ($type === 'attachment') {
@@ -224,10 +224,17 @@ class   MainController extends Controller
                         'order' => $card->order ?? 1,
                     ];
                 }
+                foreach ($block->fields()->where('name', 'label_card')->get() as $label_card) {
+                    $label_cards[] = [
+                        'title' => $label_card->string_value,
+                        'subtitle' => $label_card->text_value,
+                    ];
+                }
 
                 $page_data['payment_types'] = [
                     'fields' => $additionalFields,
                     'cards' => $cards,
+                    'label_cards' => $label_cards,
                     'order' => $block->order,
                 ];
             }

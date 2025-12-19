@@ -30,7 +30,7 @@ onMounted(() => {
 <template>
     <section
         v-if="data?.banks.length > 0"
-        id="bank-partners"
+        id="banks"
         :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
         :style="{ order: data?.order }"
         class="bank-partners section"

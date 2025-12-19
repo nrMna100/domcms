@@ -61,17 +61,6 @@ class ApartmentsScreen extends Screen
         'modal_submit_yandex_goal' => 'string_value',
         'modal_action_button_label' => 'string_value',
 
-        'modal_submit_background_color' => 'string_value',
-        'modal_submit_label_color' => 'string_value',
-        'modal_submit_border_color' => 'string_value',
-        'modal_submit_icon_fill_color' => 'string_value',
-        'modal_submit_icon_border_color' => 'string_value',
-        'modal_submit_background_hover_color' => 'string_value',
-        'modal_submit_label_hover_color' => 'string_value',
-        'modal_submit_border_hover_color' => 'string_value',
-        'modal_submit_icon_fill_hover_color' => 'string_value',
-        'modal_submit_icon_border_hover_color' => 'string_value',
-
         'discount_label' => 'string_value',
         'filter_submit_label' => 'string_value',
 
@@ -219,9 +208,6 @@ class ApartmentsScreen extends Screen
                             (new ButtonColorsLayout())
                                 ->prefix('open_modal')
                                 ->title('Цвета кнопки открытия модального окна'),
-                            (new ButtonColorsLayout())
-                                ->prefix('modal_submit')
-                                ->title('Цвета кнопки модального окна'),
                         ],
                         'Кнопка открытия фильтра' => [
                             Layout::rows([

@@ -32,7 +32,6 @@ class SliderScreen extends Screen
      * @var array|string[]
      */
     public static array $additional_fields = [
-        'block_title' => 'string_value',
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
         'info_block_background_color' => 'string_value',
@@ -40,21 +39,22 @@ class SliderScreen extends Screen
         'label_value' => 'string_value',
         'label_color' => 'string_value',
         'label_background_color' => 'string_value',
-        'title_value' => 'string_value',
         'title_color' => 'string_value',
         'subtitle_value' => 'string_value',
         'subtitle_color' => 'string_value',
         'button_value' => 'string_value',
-        'button_background_color' => 'string_value',
-        'button_label_color' => 'string_value',
-        'button_border_color' => 'string_value',
-        'button_icon_fill_color' => 'string_value',
-        'button_icon_border_color' => 'string_value',
-        'button_background_hover_color' => 'string_value',
-        'button_label_hover_color' => 'string_value',
-        'button_border_hover_color' => 'string_value',
-        'button_icon_fill_hover_color' => 'string_value',
-        'button_icon_border_hover_color' => 'string_value',
+
+        'open_modal_button_background_color' => 'string_value',
+        'open_modal_button_label_color' => 'string_value',
+        'open_modal_button_border_color' => 'string_value',
+        'open_modal_button_icon_fill_color' => 'string_value',
+        'open_modal_button_icon_border_color' => 'string_value',
+        'open_modal_button_background_hover_color' => 'string_value',
+        'open_modal_button_label_hover_color' => 'string_value',
+        'open_modal_button_border_hover_color' => 'string_value',
+        'open_modal_button_icon_fill_hover_color' => 'string_value',
+        'open_modal_button_icon_border_hover_color' => 'string_value',
+
         'modal_title' => 'string_value',
         'modal_subtitle' => 'string_value',
         'modal_submit_label' => 'string_value',
@@ -167,7 +167,10 @@ class SliderScreen extends Screen
                     'Слайды' => SliderLayout::class,
                     'Информационный блок' => Layout::accordion([
                         'Цвета' => Layout::rows([
-                            ColorNullable::make('info_block_background_color')->title('Цвет фона'),
+                            Group::make([
+                                ColorNullable::make('info_block_background_color')->title('Цвет фона'),
+                                ColorNullable::make('title_color')->title('Цвет заголовка'),
+                            ])
                         ]),
                         'Лейбл' => Layout::rows([
                             Input::make('label_value')
@@ -177,15 +180,10 @@ class SliderScreen extends Screen
                                 ColorNullable::make('label_background_color')->title('Цвет фона'),
                             ])
                         ]),
-                        'Заголовки' => Layout::rows([
-                            Group::make([
-                                Input::make('title_value')
-                                    ->title('Заголовок'),
-                                ColorNullable::make('title_color')->title('Цвет заголовка'),
-                            ]),
+                        'Подзаголовок' => Layout::rows([
                             Group::make([
                                 Input::make('subtitle_value')
-                                    ->title('Подзаголовок'),
+                                    ->title('Значение'),
                                 ColorNullable::make('subtitle_color')->title('Цвет подзаголовка'),
                             ])
                         ]),
@@ -195,7 +193,7 @@ class SliderScreen extends Screen
                                     ->title('Лейбл'),
                             ]),
                             (new ButtonColorsLayout())
-                                ->prefix('button'),
+                                ->prefix('open_modal_button'),
                         ],
                         'Модальное окно' => Layout::rows([
                             Input::make('modal_title')->title('Заголовок'),
@@ -242,8 +240,6 @@ class SliderScreen extends Screen
                     ]
                 ]),
                 Layout::rows([
-                    Input::make('block_title')
-                        ->title('Заголовок блока'),
                     Input::make('block_menu_label')
                         ->title('Лейбл в меню'),
                     Switcher::make('block_bottom_margin')

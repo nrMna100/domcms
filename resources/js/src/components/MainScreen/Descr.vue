@@ -2,13 +2,13 @@
 import AppButton from '@/components/AppButton.vue';
 import AppSliderButton from '@/components/AppSliderButton.vue';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
-import { getModalData } from '@/utils/helpers';
+import { getModalData, setButtonColors } from '@/utils/helpers';
 import { inject } from 'vue';
 
 const props = defineProps<{
-    fields: Object,
-    sliderId: string,
-    title: string,
+    fields: Object;
+    sliderId: string;
+    title: string;
 }>();
 
 const modalMenu = inject('modal_menu');
@@ -17,10 +17,7 @@ const modalMenu = inject('modal_menu');
 <template>
     <div class="main-screen-descr">
         <div class="main-screen-descr__wrapper">
-            <span
-                v-if="fields?.label_value"
-                class="main-screen-descr__label"
-            >
+            <span v-if="fields?.label_value" class="main-screen-descr__label">
                 {{ fields?.label_value }}
             </span>
 
@@ -28,16 +25,14 @@ const modalMenu = inject('modal_menu');
                 {{ title }}
             </h1>
 
-            <p
-                v-if="fields?.subtitle_value"
-                class="main-screen-descr__subtitle"
-            >
+            <p v-if="fields?.subtitle_value" class="main-screen-descr__subtitle">
                 {{ fields.subtitle_value }}
             </p>
 
             <AppButton
                 :label="fields?.button_value"
                 class="main-screen-descr__open-modal-btn"
+                :colors="setButtonColors('open_modal_button', fields)"
                 @click="modalMenu?.open(getModalData('modal', fields))"
             />
         </div>

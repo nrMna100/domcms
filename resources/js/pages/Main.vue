@@ -16,6 +16,7 @@ import AppAboutProject from '@/components/AppAboutProject.vue';
 import AppGallery from '@/components/AppGallery.vue';
 import AppBankPartners from '@/components/AppBankPartners.vue';
 import AppInfrastructure from '@/components/AppInfrastructure.vue';
+import AppPaymentTypes from '@/components/AppPaymentTypes.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -76,6 +77,8 @@ provide('filter_menu', filterMenu);
             <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
 
             <AppBankPartners v-if="pageData?.banks" :data="pageData.banks" />
+
+            <AppPaymentTypes v-if="pageData?.payment_types" :data="pageData.payment_types" />
 
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>

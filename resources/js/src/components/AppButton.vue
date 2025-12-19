@@ -68,12 +68,6 @@ const linkProps = computed(() => {
     };
 });
 
-const btnClasses = computed(() => [
-    {
-        'btn--loading': buttonProps.value?.hasPreloader && buttonProps.value?.isLoading,
-    },
-]);
-
 const slots = useSlots();
 const hasIconSlot = computed(() => !!slots.icon);
 </script>
@@ -81,7 +75,7 @@ const hasIconSlot = computed(() => !!slots.icon);
 <template>
     <component
         class="btn"
-        :class="btnClasses"
+        :class="{ 'btn--loading': buttonProps?.hasPreloader && buttonProps?.isLoading }"
         :is="tag"
         :aria-label="ariaLabel"
         :disabled="buttonProps?.disabled"
@@ -105,7 +99,7 @@ const hasIconSlot = computed(() => !!slots.icon);
             <slot name="icon"></slot>
         </span>
 
-        <span class="btn__label">
+        <span class="btn__label" v-if="label">
             {{ label }}
 
             <span v-if="labelPostfix">

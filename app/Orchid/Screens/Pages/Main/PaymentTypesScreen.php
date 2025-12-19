@@ -16,6 +16,7 @@ use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Fields\Upload;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 
@@ -34,14 +35,10 @@ class PaymentTypesScreen extends Screen
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
         'text_block_title_color' => 'string_value',
+        'cards_background_hover' => 'string_value',
         'text_block_title' => 'string_value',
-        'text_block_credit_percent_label' => 'string_value',
-        'text_block_payment_percent_label' => 'string_value',
-        'text_block_payment_label' => 'string_value',
-        'text_block_credit_percent_text' => 'string_value',
-        'text_block_payment_percent_text' => 'string_value',
-        'text_block_payment_text' => 'string_value',
         'text_block_image' => 'attachment',
+
         'text_block_button_label' => 'string_value',
         'text_block_button_background_color' => 'string_value',
         'text_block_button_label_color' => 'string_value',
@@ -53,11 +50,23 @@ class PaymentTypesScreen extends Screen
         'text_block_button_border_hover_color' => 'string_value',
         'text_block_button_icon_fill_hover_color' => 'string_value',
         'text_block_button_icon_border_hover_color' => 'string_value',
+
+        'cards_block_button_label' => 'string_value',
+        'cards_block_button_background_color' => 'string_value',
+        'cards_block_button_label_color' => 'string_value',
+        'cards_block_button_border_color' => 'string_value',
+        'cards_block_button_icon_fill_color' => 'string_value',
+        'cards_block_button_icon_border_color' => 'string_value',
+        'cards_block_button_background_hover_color' => 'string_value',
+        'cards_block_button_label_hover_color' => 'string_value',
+        'cards_block_button_border_hover_color' => 'string_value',
+        'cards_block_button_icon_fill_hover_color' => 'string_value',
+        'cards_block_button_icon_border_hover_color' => 'string_value',
+
         'text_block_modal_form_title' => 'string_value',
         'text_block_modal_form_subtitle' => 'string_value',
         'text_block_modal_form_submit_label' => 'string_value',
         'text_block_modal_form_yandex_goal' => 'string_value',
-
     ];
 
     /**
@@ -75,6 +84,8 @@ class PaymentTypesScreen extends Screen
 
         // Карточки
         $data['cards'] = $parent->fields()->where('name', 'card_title')->orderBy('order')->get();
+
+        $data['label_cards'] = $parent->fields()->where('name', 'label_card')->orderBy('order')->get();
 
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
@@ -110,6 +121,10 @@ class PaymentTypesScreen extends Screen
                 ->icon('plus-square')
                 ->method('addOrEditCard')
                 ->modal('addOrEditCardModal'),
+            ModalToggle::make('Добавить карточку лейбла')
+                ->icon('plus-square')
+                ->method('addOrEditLabelCard')
+                ->modal('addOrEditLabelCardModal'),
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('save'),
@@ -137,6 +152,19 @@ class PaymentTypesScreen extends Screen
                 ->async('asyncGetCard')
                 ->title('Добавление карточки')
                 ->withoutCloseButton(),
+            Layout::modal('addOrEditLabelCardModal', [
+                Layout::rows([
+                    Input::make('string_value')
+                        ->required()
+                        ->title('Заголовок'),
+                    Input::make('text_value')
+                        ->title('Подзаголовок'),
+                ])
+            ])
+                ->title('Добавление карточки лейбла')
+                ->applyButton('Сохранить')
+                ->async('asyncGetLabelCard')
+                ->withoutCloseButton(),
             Layout::split([
                 [
                     Layout::accordion([
@@ -145,34 +173,29 @@ class PaymentTypesScreen extends Screen
                                 Input::make('text_block_title')
                                     ->placeholder('Ипотека')
                                     ->title('Заголовок'),
-                                Group::make([
-                                    Input::make('text_block_credit_percent_label')
-                                        ->placeholder('От 6%')
-                                        ->title('Лейбл'),
-                                    Input::make('text_block_payment_percent_label')
-                                        ->placeholder('от 30%')
-                                        ->title('Лейбл'),
-                                    Input::make('text_block_payment_label')
-                                        ->placeholder('от 20 000₽')
-                                        ->title('Лейбл'),
-                                ]),
-                                Group::make([
-                                    Input::make('text_block_credit_percent_text')
-                                        ->placeholder('ставка по ипотеке')
-                                        ->title('Текст'),
-                                    Input::make('text_block_payment_percent_text')
-                                        ->placeholder('сумма первоначального взноса')
-                                        ->title('Текст'),
-                                    Input::make('text_block_payment_text')
-                                        ->placeholder('ежемесячный платеж')
-                                        ->title('Текст')
-                                ]),
                                 Upload::make('text_block_image')
                                     ->title('Изображение'),
                                 Input::make('text_block_button_label')
                                     ->placeholder('Рассчитать')
                                     ->title('Лейбл кнопки открытия модального окна')
                             ]),
+                            Layout::sortable('label_cards', [
+                                Sight::make('')->render(function ($field) {
+                                    $card = "<div>$field->string_value</div>";
+                                    if ($field->text_value) {
+                                        $card .= "<div><small>$field->text_value</small></div>";
+                                    }
+                                    return $card;
+                                }),
+                                Sight::make('')->render(function ($card) {
+                                    return Button::make('')->class('btn border gap-2')
+                                        ->icon('trash')
+                                        ->method('deleteField')
+                                        ->parameters([
+                                            'id' => $card->id
+                                        ]);
+                                })
+                            ])->title('Список карточек лейблов'),
                             (new ButtonColorsLayout)
                                 ->prefix('text_block_button')
                                 ->title('Цвета кнопки открытия модального окна'),
@@ -180,28 +203,33 @@ class PaymentTypesScreen extends Screen
                                 ->prefix('text_block_modal')
                                 ->title('Модальное окно')
                         ],
-                        'Карточки' => Layout::sortable('cards', [
-                            Sight::make('string_value'),
-                            Sight::make()->render(function ($card) {
-                                return ModalToggle::make('Редактировать карточку')
-                                    ->class('btn btn-default gap-2 icon-link text-decoration-none')
-                                    ->icon('pencil')
-                                    ->method('addOrEditCard')
-                                    ->modal('addOrEditCardModal')
-                                    ->parameters([
-                                        'id' => $card->id
-                                    ]);
-                            }),
-                            Sight::make()->render(function ($card) {
-                               return Button::make('Удалить карточку')
-                                   ->class('btn btn-default gap-2 icon-link text-decoration-none')
-                                   ->icon('trash')
-                                   ->method('deleteCard')
-                                   ->parameters([
-                                       'id' => $card->id
-                                   ]);
-                            }),
-                        ])
+                        'Карточки' => [
+                            (new ButtonColorsLayout)
+                                ->prefix('cards_block_button')
+                                ->title('Цвета кнопки открытия модального окна'),
+                            Layout::sortable('cards', [
+                                Sight::make('string_value'),
+                                Sight::make()->render(function ($card) {
+                                    return ModalToggle::make('Редактировать карточку')
+                                        ->class('btn btn-default gap-2 icon-link text-decoration-none')
+                                        ->icon('pencil')
+                                        ->method('addOrEditCard')
+                                        ->modal('addOrEditCardModal')
+                                        ->parameters([
+                                            'id' => $card->id
+                                        ]);
+                                }),
+                                Sight::make()->render(function ($card) {
+                                    return Button::make('Удалить карточку')
+                                        ->class('btn btn-default gap-2 icon-link text-decoration-none')
+                                        ->icon('trash')
+                                        ->method('deleteCard')
+                                        ->parameters([
+                                            'id' => $card->id
+                                        ]);
+                                }),
+                            ])
+                        ]
                     ])
                 ],
                 Layout::rows([
@@ -213,7 +241,9 @@ class PaymentTypesScreen extends Screen
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
                     ColorNullable::make('text_block_title_color')
-                        ->title('Цвет заголовков')
+                        ->title('Цвет заголовков'),
+                    ColorNullable::make('cards_background_hover')
+                        ->title('Заливка карточек при наведении')
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
@@ -301,5 +331,42 @@ class PaymentTypesScreen extends Screen
     public static function getAdditionalFields():array
     {
         return self::$additional_fields;
+    }
+
+    public function addOrEditLabelCard(Request $request): void
+    {
+        $parent = Field::where([
+            'page' => 'main',
+            'string_value' => $this->page_slug
+        ])->first();
+        if ($parent->fields()->where('name', 'label_card')->count() === 3) {
+            Alert::warning('Нельзя создавать больше трех карточек');
+        } else {
+            $label_card = $request->has('id') ? Field::find($request->get('id')) : new Field();
+            $label_card->fill([
+                'field_id' => $parent->id,
+                'name' => 'label_card',
+                'page' => 'main',
+                'string_value' => $request->get('string_value'),
+                'text_value' => $request->get('text_value'),
+            ])->save();
+
+            Toast::success('Информация успешно сохранена');
+        }
+    }
+
+    public function asyncGetLabelCard(Request $request): array
+    {
+        return $request->has('id')
+            ? Field::find($request->get('id'))->toArray()
+            : [];
+    }
+
+    public function deleteField(Request $request): void
+    {
+        $field = Field::find($request->get('id'));
+        $field->delete();
+
+        Toast::success('Данные успешно удалены');
     }
 }
