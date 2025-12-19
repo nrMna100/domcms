@@ -279,13 +279,13 @@ class   MainController extends Controller
                 foreach ($block->fields()->where('name', 'card_title')->orderBy('order')->get() as $card) {
                     $cards[] = [
                         'title' => $card->string_value,
-                        'form_title' => $card->fields()->where('name', 'card_form_title')->first()?->text_value,
-                        'price' => $card->fields()->where('name', 'card_price')->first()?->text_value,
+                        'form_title' => $card->fields()->where('name', 'card_form_title')->first()?->string_value,
+                        'price' => $card->fields()->where('name', 'card_price')->first()?->string_value,
                         'description' => $card->fields()->where('name', 'card_description')->first()?->text_value,
-                        'button_label' => $card->fields()->where('name', 'card_button_label')->first()?->text_value,
-                        'form_subtitle' => $card->fields()->where('name', 'card_form_subtitle')->first()?->text_value,
-                        'form_submit_label' => $card->fields()->where('name', 'card_form_submit_label')->first()?->text_value,
-                        'form_yandex_goal' => $card->fields()->where('name', 'card_form_yandex_goal')->first()?->text_value,
+                        'button_label' => $card->fields()->where('name', 'card_button_label')->first()?->string_value,
+                        'form_subtitle' => $card->fields()->where('name', 'card_form_subtitle')->first()?->string_value,
+                        'form_submit_label' => $card->fields()->where('name', 'card_form_submit_label')->first()?->string_value,
+                        'form_yandex_goal' => $card->fields()->where('name', 'card_form_yandex_goal')->first()?->string_value,
                         'order' => $card->order ?? 1,
                     ];
                 }

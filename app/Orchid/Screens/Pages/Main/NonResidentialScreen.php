@@ -132,8 +132,8 @@ class NonResidentialScreen extends Screen
                     Layout::sortable('cards', [
                         Sight::make()->render(function ($field) {
                             $name = $field->string_value;
-                            $description = strip_tags($field->fields()->where('name', 'card_description')->first()->string_value);
-                            $price = $field->fields()->where('name', 'card_price')->first()->string_value;
+                            $description = strip_tags($field->fields()->where('name', 'card_description')->first()?->text_value);
+                            $price = $field->fields()->where('name', 'card_price')->first()?->string_value;
 
                             return "
                                     <div>$name</div>
@@ -189,7 +189,7 @@ class NonResidentialScreen extends Screen
             return [
                 'card_title' => $card->string_value,
                 'card_price' => $fields->where('name', 'card_price')->first()?->string_value,
-                'card_description' => $fields->where('name', 'card_description')->first()?->string_value,
+                'card_description' => $fields->where('name', 'card_description')->first()?->text_value,
                 'card_button_label' => $fields->where('name', 'card_button_label')->first()?->string_value,
                 'card_form_title' => $fields->where('name', 'card_form_title')->first()?->string_value,
                 'card_form_subtitle' => $fields->where('name', 'card_form_subtitle')->first()?->string_value,
@@ -218,7 +218,6 @@ class NonResidentialScreen extends Screen
         foreach ([
             'card_form_title',
             'card_price',
-            'card_description',
             'card_button_label',
             'card_form_subtitle',
             'card_form_submit_label',
@@ -232,6 +231,14 @@ class NonResidentialScreen extends Screen
                 'string_value' => $request->get($name)
             ]);
         }
+
+        $card->fields()->updateOrCreate([
+            'field_id' => $card->id,
+            'page' => $this->page_slug,
+            'name' => 'card_description',
+        ], [
+            'text_value' => $request->get('card_description')
+        ]);
 
         Toast::success('Информация успешно сохранена');
     }
