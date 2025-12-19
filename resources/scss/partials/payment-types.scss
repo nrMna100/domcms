@@ -2,7 +2,7 @@
 @use '../abstracts/functions';
 @use '../abstracts/variables';
 
-.purchase-methods {
+.payment-types {
     &__descr + * {
         margin-top: functions.spacing-step(5);
 
@@ -30,7 +30,7 @@
     }
 }
 
-.purchase-methods-descr {
+.payment-types-descr {
     padding: functions.spacing-step(8);
     background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
@@ -44,19 +44,19 @@
         background-color: var(--#{variables.$prefix}-white, #fff);
         border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
-        &:has(.purchase-methods-descr__content-part:nth-child(2)) {
+        &:has(.payment-types-descr__content-part:nth-child(2)) {
             grid-template-columns: 1fr minmax(auto, 38rem);
 
             @include mixins.breakpoint('large-desktops') {
                 grid-template-columns: 1fr;
 
-                & .purchase-methods-descr__content-part:nth-child(2) {
+                & .payment-types-descr__content-part:nth-child(2) {
                     display: none;
                 }
             }
         }
 
-        &:not(:has(.purchase-methods-descr__content-part:nth-child(2))) {
+        &:not(:has(.payment-types-descr__content-part:nth-child(2))) {
             grid-template-columns: 1fr;
         }
     }
@@ -140,7 +140,7 @@
     }
 }
 
-.purchase-methods-card {
+.payment-types-card {
     position: relative;
     display: flex;
     flex-wrap: nowrap;
@@ -157,7 +157,7 @@
             translate: 0;
         }
 
-        & .purchase-methods-card__title {
+        & .payment-types-card__title {
             color: var(--#{variables.$prefix}-white, #fff);
         }
     }
@@ -168,7 +168,7 @@
         }
     }
 
-    &:has(.purchase-methods-card__btn:focus-visible) {
+    &:has(.payment-types-card__btn:focus-visible) {
         @include active-card-state;
     }
 

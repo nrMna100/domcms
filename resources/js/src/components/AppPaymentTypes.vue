@@ -15,7 +15,7 @@ const modalMenu = inject('modal_menu');
         id="payment_types"
         :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
         :style="{ order: data?.order }"
-        class="purchase-methods section"
+        class="payment-types section"
     >
         <div class="container">
             <h2
@@ -27,20 +27,20 @@ const modalMenu = inject('modal_menu');
 
             <div class="section__content">
                 <div
-                    class="purchase-methods-descr purchase-methods__descr"
+                    class="payment-types-descr payment-types__descr"
                     v-if="data?.label_cards?.length > 0"
                 >
-                    <div class="purchase-methods-descr__content">
-                        <div class="purchase-methods-descr__content-part">
+                    <div class="payment-types-descr__content">
+                        <div class="payment-types-descr__content-part">
                             <p
                                 v-if="data.fields?.text_block_title"
-                                class="purchase-methods-descr__title"
+                                class="payment-types-descr__title"
                             >
                                 {{ data.fields.text_block_title }}
                             </p>
 
                             <ul
-                                class="purchase-methods-descr__list"
+                                class="payment-types-descr__list"
                                 :style="{
                                     '--text-block-title-color': data.fields?.text_block_title_color,
                                 }"
@@ -48,14 +48,14 @@ const modalMenu = inject('modal_menu');
                                 <li v-for="(label_card, index) in data.label_cards" :key="index">
                                     <span
                                         v-if="label_card.title"
-                                        class="purchase-methods-descr__list-el-title"
+                                        class="payment-types-descr__list-el-title"
                                     >
                                         {{ label_card.title }}
                                     </span>
 
                                     <p
                                         v-if="label_card.subtitle"
-                                        class="purchase-methods-descr__list-el-subtitle"
+                                        class="payment-types-descr__list-el-subtitle"
                                     >
                                         {{ label_card.subtitle }}
                                     </p>
@@ -65,7 +65,7 @@ const modalMenu = inject('modal_menu');
                             <AppButton
                                 :label="data.fields?.text_block_button_label"
                                 :colors="setButtonColors('text_block_button', data.fields)"
-                                class="purchase-methods-descr__open-modal-btn"
+                                class="payment-types-descr__open-modal-btn"
                                 @click="
                                     modalMenu?.open(
                                         getModalData('text_block_modal_form', data.fields)
@@ -76,10 +76,10 @@ const modalMenu = inject('modal_menu');
 
                         <div
                             v-if="data.fields?.text_block_image"
-                            class="purchase-methods-descr__content-part"
+                            class="payment-types-descr__content-part"
                         >
                             <div
-                                class="purchase-methods-descr__background-image"
+                                class="payment-types-descr__background-image"
                                 :style="{
                                     'background-image': `url(${data.fields.text_block_image})`,
                                 }"
@@ -90,7 +90,7 @@ const modalMenu = inject('modal_menu');
 
                 <div
                     v-if="data?.cards?.length > 0"
-                    class="purchase-methods__cards"
+                    class="payment-types__cards"
                     :style="{
                         '--active-card-color': data.fields?.cards_background_hover,
                     }"
@@ -98,14 +98,14 @@ const modalMenu = inject('modal_menu');
                     <div
                         v-for="(card, index) in data.cards"
                         :key="index"
-                        class="purchase-methods-card"
+                        class="payment-types-card"
                     >
-                        <span v-if="card.title" class="purchase-methods-card__title">
+                        <span v-if="card.title" class="payment-types-card__title">
                             {{ card.title }}
                         </span>
 
                         <AppButton
-                            class="purchase-methods-card__btn"
+                            class="payment-types-card__btn"
                             :colors="setButtonColors('cards_block_button', data.fields)"
                             @click="
                                 modalMenu?.open({
