@@ -95,23 +95,25 @@ const modalMenu = inject('modal_menu');
                         '--active-card-color': data.fields?.cards_background_hover,
                     }"
                 >
-                    <button
+                    <div
                         v-for="(card, index) in data.cards"
                         :key="index"
                         class="purchase-methods-card"
-                        type="button"
-                        @click="
-                            modalMenu?.open({
-                                ...getModalData('form', card),
-                                ...{ title: card.title },
-                            })
-                        "
                     >
                         <span v-if="card.title" class="purchase-methods-card__title">
                             {{ card.title }}
                         </span>
 
-                        <AppButton :colors="setButtonColors('cards_block_button', data.fields)">
+                        <AppButton
+                            class="purchase-methods-card__btn"
+                            :colors="setButtonColors('cards_block_button', data.fields)"
+                            @click="
+                                modalMenu?.open({
+                                    ...getModalData('form', card),
+                                    ...{ title: card.title },
+                                })
+                            "
+                        >
                             <template v-slot:icon>
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -130,7 +132,7 @@ const modalMenu = inject('modal_menu');
                                 </svg>
                             </template>
                         </AppButton>
-                    </button>
+                    </div>
                 </div>
             </div>
         </div>

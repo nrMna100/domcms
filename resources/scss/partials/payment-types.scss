@@ -152,9 +152,7 @@
     background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
-    @include mixins.reset-btn($padding: false, $background-color: false);
-
-    @include mixins.interactive-states($active: false) {
+    @mixin active-card-state {
         &::before {
             translate: 0;
         }
@@ -162,6 +160,16 @@
         & .purchase-methods-card__title {
             color: var(--#{variables.$prefix}-white, #fff);
         }
+    }
+
+    &:hover {
+        @include mixins.hover-only {
+            @include active-card-state;
+        }
+    }
+
+    &:has(.purchase-methods-card__btn:focus-visible) {
+        @include active-card-state;
     }
 
     @include mixins.breakpoint('phones') {
