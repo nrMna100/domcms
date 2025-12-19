@@ -152,7 +152,9 @@
     background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
-    @mixin active-card-state {
+    @include mixins.reset-btn($padding: false, $background-color: false);
+
+    @include mixins.interactive-states{
         &::before {
             translate: 0;
         }
@@ -160,21 +162,6 @@
         & .payment-types-card__title {
             color: var(--#{variables.$prefix}-white, #fff);
         }
-    }
-
-    &:hover {
-        @include mixins.hover-only {
-            @include active-card-state;
-        }
-    }
-
-    &:has(.payment-types-card__btn:focus-visible) {
-        @include active-card-state;
-    }
-
-    @include mixins.breakpoint('phones') {
-        gap: functions.spacing-step(4);
-        padding: functions.spacing-step(4);
     }
 
     &::before {
@@ -189,6 +176,11 @@
         translate: -105% 0;
     }
 
+    @include mixins.breakpoint('phones') {
+        gap: functions.spacing-step(4);
+        padding: functions.spacing-step(4);
+    }
+
     &__title {
         @include mixins.text-style($size: 2rem, $weight: 600);
 
@@ -198,6 +190,29 @@
 
         @include mixins.breakpoint('phones') {
             @include mixins.text-scale(1.8rem);
+        }
+    }
+
+    &__btn {
+        position: relative;
+        box-sizing: border-box;
+        background-color: var(--background-color, var(--common-button-background-color));
+        border: 1px solid var(--border-color, var(--common-button-border-color));
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+        @include mixins.square-size(5.6rem);
+        @include mixins.flex-center;
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.square-size(4.8rem);
+        }
+    }
+
+    &__btn-icon {
+        @include mixins.square-size(2.4rem);
+
+        svg path {
+            stroke: var(--icon-border-color, var(--common-button-icon-border-color));
         }
     }
 }

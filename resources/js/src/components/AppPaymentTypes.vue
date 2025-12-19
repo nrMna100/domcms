@@ -95,26 +95,33 @@ const modalMenu = inject('modal_menu');
                         '--active-card-color': data.fields?.cards_background_hover,
                     }"
                 >
-                    <div
+                    <button
+                        type="button"
                         v-for="(card, index) in data.cards"
                         :key="index"
                         class="payment-types-card"
+                        @click="
+                            modalMenu?.open({
+                                ...getModalData('form', card),
+                                ...{ title: card.title },
+                            })
+                        "
                     >
                         <span v-if="card.title" class="payment-types-card__title">
                             {{ card.title }}
                         </span>
 
-                        <AppButton
+                        <span
                             class="payment-types-card__btn"
-                            :colors="setButtonColors('cards_block_button', data.fields)"
-                            @click="
-                                modalMenu?.open({
-                                    ...getModalData('form', card),
-                                    ...{ title: card.title },
-                                })
-                            "
+                            :style="{
+                                'background-color':
+                                    data.fields?.cards_block_button_background_color,
+                                'border-color': data.fields?.cards_block_button_border_color,
+                                'icon-border-color':
+                                    data.fields?.cards_block_button_icon_border_color,
+                            }"
                         >
-                            <template v-slot:icon>
+                            <span class="payment-types-card__btn-icon">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     width="24"
@@ -130,9 +137,9 @@ const modalMenu = inject('modal_menu');
                                         stroke-linejoin="round"
                                     />
                                 </svg>
-                            </template>
-                        </AppButton>
-                    </div>
+                            </span>
+                        </span>
+                    </button>
                 </div>
             </div>
         </div>

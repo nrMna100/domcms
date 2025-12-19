@@ -52,16 +52,10 @@ class PaymentTypesScreen extends Screen
         'text_block_button_icon_border_hover_color' => 'string_value',
 
         'cards_block_button_label' => 'string_value',
+
         'cards_block_button_background_color' => 'string_value',
-        'cards_block_button_label_color' => 'string_value',
         'cards_block_button_border_color' => 'string_value',
-        'cards_block_button_icon_fill_color' => 'string_value',
         'cards_block_button_icon_border_color' => 'string_value',
-        'cards_block_button_background_hover_color' => 'string_value',
-        'cards_block_button_label_hover_color' => 'string_value',
-        'cards_block_button_border_hover_color' => 'string_value',
-        'cards_block_button_icon_fill_hover_color' => 'string_value',
-        'cards_block_button_icon_border_hover_color' => 'string_value',
 
         'text_block_modal_form_title' => 'string_value',
         'text_block_modal_form_subtitle' => 'string_value',
@@ -204,9 +198,16 @@ class PaymentTypesScreen extends Screen
                                 ->title('Модальное окно')
                         ],
                         'Карточки' => [
-                            (new ButtonColorsLayout)
-                                ->prefix('cards_block_button')
-                                ->title('Цвета кнопки открытия модального окна'),
+                            Layout::rows([
+                                Group::make([
+                                    ColorNullable::make('cards_block_button_background_color')
+                                        ->help('Фон'),
+                                    ColorNullable::make('cards_block_button_border_color')
+                                        ->help('Обводка'),
+                                    ColorNullable::make('cards_block_button_icon_border_color')
+                                        ->help('Обводка иконки')
+                                    ])
+                            ]),
                             Layout::sortable('cards', [
                                 Sight::make('string_value'),
                                 Sight::make()->render(function ($card) {
