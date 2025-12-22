@@ -81,6 +81,11 @@
             padding-left: var(--#{variables.$prefix}-container-side-padding, 2.8rem);
         }
     }
+
+    &__building-progress {
+        margin-top: functions.spacing-step(6);
+        padding-bottom: functions.spacing-step(6);
+    }
 }
 
 .close-sidebar-btn {

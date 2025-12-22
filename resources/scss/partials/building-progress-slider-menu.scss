@@ -1,0 +1,99 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.building-progress-slider-menu {
+    &__title {
+        white-space: nowrap;
+
+        @include mixins.text-style($size: 3.6rem, $weight: 600);
+
+        @include mixins.breakpoint('tablets') {
+            @include mixins.text-scale(2.4rem);
+        }
+
+        @include mixins.breakpoint('phones') {
+            @include mixins.text-scale(1.8rem);
+        }
+    }
+
+    &__slider {
+        position: relative;
+        max-width: 74rem;
+        margin: functions.spacing-step(8) auto 0;
+
+        & .swiper {
+            border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
+            z-index: 1;
+            display: grid;
+        }
+
+        & .swiper-wrapper {
+            min-width: 0;
+        }
+
+        & .swiper-slide {
+            position: relative;
+            height: 0;
+            padding-top: 55.5rem;
+
+            @include mixins.breakpoint('tablets') {
+                padding-top: 75%;
+            }
+        }
+    }
+
+    &__slide-image {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__navigation-wrapper {
+        position: absolute;
+        right: 0;
+        bottom: functions.spacing-step(8);
+        left: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+        justify-content: space-between;
+
+        @include mixins.breakpoint('tablets') {
+            position: unset;
+            justify-content: center;
+            margin-top: functions.spacing-step(4);
+        }
+    }
+
+    &__pagination {
+        --swiper-pagination-bullet-inactive-color: var(
+                --slider-pagination-inactive-bullets-on-dark-background-color
+        );
+
+        @include mixins.breakpoint('tablets') {
+            --swiper-pagination-bullet-inactive-color: var(
+                    --slider-pagination-inactive-bullets-on-light-background-color
+            );
+        }
+    }
+
+    &__navigation-buttons-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(2);
+    }
+
+    &__navigation-button {
+        position: relative;
+        right: unset;
+        left: unset;
+
+        @include mixins.breakpoint('tablets') {
+            display: none;
+        }
+    }
+}

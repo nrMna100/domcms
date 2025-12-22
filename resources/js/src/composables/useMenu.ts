@@ -19,6 +19,7 @@ export function useMenu() {
     };
 
     const open = (openOptions: MenuParams = {}) => {
+        document.querySelector('body').style.overflow = 'hidden';
         params.value = { ...openOptions };
         isOpen.value = true;
 
@@ -26,6 +27,7 @@ export function useMenu() {
     };
 
     const close = () => {
+        document.querySelector('body').style.overflow = 'auto';
         setTimeout(() => {
             params.value = {};
         }, 150);

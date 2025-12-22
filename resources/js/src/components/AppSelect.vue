@@ -11,7 +11,7 @@ interface Props {
     options: string[];
     label?: string | null;
     niceSelectData?: object | null;
-    modelValue?: number[];
+    modelValue?: number[] | number | string | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {

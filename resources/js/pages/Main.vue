@@ -18,6 +18,8 @@ import AppBankPartners from '@/components/AppBankPartners.vue';
 import AppInfrastructure from '@/components/AppInfrastructure.vue';
 import AppPaymentTypes from '@/components/AppPaymentTypes.vue';
 import AppNonresidentialPremises from '@/components/AppNonresidentialPremises.vue';
+import AppBuildingProgress from '@/components/AppBuildingProgress.vue';
+import AppBuildingProgressMenu from '@/components/AppBuildingProgressMenu.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -40,6 +42,7 @@ const modalMenu = useMenu();
 const thanksModalMenu = useMenu();
 const anchorsMenu = useMenu();
 const filterMenu = useMenu();
+const buildingProgressMenu = useMenu();
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
@@ -86,6 +89,12 @@ provide('filter_menu', filterMenu);
                 :data="pageData.non_residential"
             />
 
+            <AppBuildingProgress
+                v-if="pageData?.building_steps"
+                :data="pageData.building_steps"
+                :menu="buildingProgressMenu"
+            />
+
             <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
         </AppMain>
     </Layout>
@@ -109,5 +118,14 @@ provide('filter_menu', filterMenu);
 
     <AppSidebar v-if="pageData?.apartments" :hasCloseButton="false" :menu="filterMenu" isFullSize>
         <AppCatalogMobileMenu :fields="pageData.apartments?.fields" :menu="filterMenu" />
+    </AppSidebar>
+
+    <AppSidebar
+        v-if="pageData?.building_steps"
+        :menu="buildingProgressMenu"
+        isFullSize
+        contentClass="sidebar__building-progress"
+    >
+        <AppBuildingProgressMenu :menu="buildingProgressMenu" :data="pageData.building_steps" />
     </AppSidebar>
 </template>

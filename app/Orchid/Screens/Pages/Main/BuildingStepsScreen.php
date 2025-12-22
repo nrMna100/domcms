@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Orchid\Fields\ColorNullable;
 use App\Orchid\Layouts\Page\GeotagLayout;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +37,7 @@ class BuildingStepsScreen extends Screen
         'block_title' => 'string_value',
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
+        'select_label' => 'string_value',
     ];
 
     public $groups;
@@ -162,6 +164,8 @@ class BuildingStepsScreen extends Screen
                         ->title('Заголовок блока'),
                     Input::make('block_menu_label')
                         ->title('Лейбл в меню'),
+                    Input::make('select_label')
+                        ->title('Лейбл выпадающего меню'),
                     Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
@@ -184,7 +188,7 @@ class BuildingStepsScreen extends Screen
         return [];
     }
 
-    public function addOrEditGroup(Request $request): \Illuminate\Http\RedirectResponse
+    public function addOrEditGroup(Request $request): RedirectResponse
     {
         $parent = Field::where([
             'page' => 'main',
@@ -223,7 +227,7 @@ class BuildingStepsScreen extends Screen
         return redirect()->route('site.pages.main.building_steps');
     }
 
-    public function deleteGroup(Request $request): \Illuminate\Http\RedirectResponse
+    public function deleteGroup(Request $request): RedirectResponse
     {
         $group = Field::find($request->get('id'));
         $group->fields()->each(function ($field) {
