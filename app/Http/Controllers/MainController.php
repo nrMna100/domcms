@@ -8,10 +8,13 @@ use App\Data\SeoData;
 use App\Helpers\SeoHelper;
 use App\Models\Field;
 use App\Models\Media;
+use App\Orchid\Screens\Pages\Main\AboutDeveloperScreen;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
 use App\Orchid\Screens\Pages\Main\BanksScreen;
 use App\Orchid\Screens\Pages\Main\BuildingStepsScreen;
+use App\Orchid\Screens\Pages\Main\ContactsScreen;
+use App\Orchid\Screens\Pages\Main\FormScreen;
 use App\Orchid\Screens\Pages\Main\GalleryScreen;
 use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\NonResidentialScreen;
@@ -351,10 +354,65 @@ class   MainController extends Controller
                 ];
             }
             if ($block->string_value === 'about_developer') {
+                $additionalFields = $cards = [];
+
+                foreach (AboutDeveloperScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                foreach ($block->fields()->where('name', 'card_title')->get() as $card) {
+                    $cards[] = [
+                        'title' => $card->int_value,
+                        'subtitle' => $card->fields()->where('name', 'card_subtitle')->first()?->string_value,
+                        'description' => $card->fields()->where('name', 'card_text')->first()?->text_value
+                    ];
+                }
+
+                $page_data['about_developer'] = [
+                    'cards' => $cards,
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                ];
+
             }
             if ($block->string_value === 'contacts') {
+                $additionalFields = [];
+
+                foreach (ContactsScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                $page_data['contacts'] = [
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                ];
             }
             if ($block->string_value === 'form') {
+                $additionalFields = [];
+
+                foreach (FormScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                $page_data['form'] = [
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                ];
             }
         }
 

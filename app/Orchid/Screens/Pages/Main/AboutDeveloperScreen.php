@@ -99,10 +99,8 @@ class AboutDeveloperScreen extends Screen
             Layout::modal('addOrEditCardModal', [
                 Layout::rows([
                     Input::make('card_title')
-                        ->min(1)
                         ->required()
-                        ->title('Цифра')
-                        ->type('number'),
+                        ->title('Заголовок'),
                     Input::make('card_subtitle')
                         ->required()
                         ->title('Подзаголовок'),
@@ -128,7 +126,7 @@ class AboutDeveloperScreen extends Screen
                             $subtitle = $card->fields()->where('name', 'card_subtitle')->first()?->string_value;
                             $text = $card->fields()->where('name', 'card_text')->first()?->text_value;
 
-                            $string = "<div>$card->int_value $subtitle</div>";
+                            $string = "<div>$card->string_value $subtitle</div>";
                             if ($text) {
                                 $clear_text = strip_tags($text);
                                 $string .= "<div><small class='form-text text-muted'>{$clear_text}</small></div>";
@@ -195,7 +193,7 @@ class AboutDeveloperScreen extends Screen
             'field_id' => $parent->id,
             'name' => 'card_title',
             'page' => $this->page_slug,
-            'int_value' => $request->get('card_title')
+            'string_value' => $request->get('card_title')
         ])->save();
 
         $card->fields()->updateOrCreate([
