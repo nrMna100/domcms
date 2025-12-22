@@ -21,6 +21,7 @@ use App\Orchid\Screens\Pages\Main\NonResidentialScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -335,7 +336,7 @@ class   MainController extends Controller
 
                         $date = Carbon::createFromDate(2024, $month->int_value, 1);
                         $months[] = [
-                            'month' => $date->translatedFormat('F'),
+                            'month' => Str::ucfirst($date->translatedFormat('F')),
                             'photos' => $photos,
                         ];
                     }

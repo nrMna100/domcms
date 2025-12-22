@@ -6,17 +6,17 @@ const props = defineProps({
 
 <template>
     <picture>
-        <source :srcset="slide?.resizes?.['430']?.original" media="(max-width: 768px)" />
+        <source :srcset="slide?.resizes?.['430']?.original" media="(max-width: 400px)" />
         <source
             :srcset="slide?.resizes?.['430']?.webp"
-            media="(max-width: 768px)"
+            media="(max-width: 400px)"
             type="image/webp"
         />
 
-        <source :srcset="slide?.resizes?.['991']?.original" media="(max-width: 1320x)" />
+        <source :srcset="slide?.resizes?.['991']?.original" media="(max-width: 768px)" />
         <source
             :srcset="slide?.resizes?.['991']?.webp"
-            media="(max-width: 1320x)"
+            media="(max-width: 768px)"
             type="image/webp"
         />
 

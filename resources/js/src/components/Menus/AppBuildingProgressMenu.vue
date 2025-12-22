@@ -13,15 +13,15 @@ const props = defineProps({
 const sliderId = useId();
 
 const photos = computed(() => {
-    const months = props?.data?.groups?.[props?.menu?.params?.value?.year]?.months;
+    const { year, month } = props?.menu?.params?.value || {};
+    const groups = props?.data?.groups || [];
 
-    if (!months) return;
+    const targetGroup = groups.find((group) => group.year === Number(year));
 
-    for (const month of months) {
-        if (month.month === props?.menu?.params?.value?.month) return month.photos || [];
-    }
+    if (!targetGroup?.months) return [];
 
-    return [];
+    const targetMonth = targetGroup.months.find((m) => m.month === month);
+    return targetMonth?.photos || [];
 });
 </script>
 
@@ -45,14 +45,26 @@ const photos = computed(() => {
                     }"
                 >
                     <SwiperSlide v-for="(photo, index) in photos" :key="index">
-                        <img
-                            class="building-progress-slider-menu__slide-image"
-                            :src="photo.original"
-                            loading="lazy"
-                            alt="#"
-                            width="1920"
-                            height="725"
-                        />
+                        <picture>
+                            <source :srcset="photo?.resizes?.['430']" media="(max-width: 400px)" />
+                            <source :srcset="photo?.resizes?.['991']" media="(max-width: 768px)" />
+                            <source
+                                :srcset="photo?.resizes?.['1320']"
+                                media="(max-width: 1920px)"
+                            />
+                            <source
+                                :srcset="photo?.resizes?.['1920']"
+                                media="(max-width: 2400px)"
+                            />
+                            <img
+                                :src="photo?.original"
+                                alt="#"
+                                class="building-progress-slider-menu__slide-image"
+                                loading="lazy"
+                                width="1920"
+                                height="725"
+                            />
+                        </picture>
                     </SwiperSlide>
                 </Swiper>
 

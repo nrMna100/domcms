@@ -16,7 +16,12 @@ const sliderId = useId();
 const selectRef = ref(null);
 const year = ref(props?.data?.groups?.[0]?.year);
 
-const months = computed(() => props?.data?.groups?.[year?.value]?.months);
+const months = computed(() => {
+    for (const group of props?.data?.groups) {
+        if (group.year === Number(year?.value)) return group.months;
+    }
+});
+
 const years = computed(() => props.data?.groups.map((group) => group.year) || []);
 </script>
 
@@ -113,7 +118,7 @@ const years = computed(() => props.data?.groups.map((group) => group.year) || []
                                 <span class="building-progress-slide__preview-wrapper">
                                     <img
                                         class="building-progress-slide__preview"
-                                        :src="month.photos?.[0]?.original"
+                                        :src="month.photos?.[0]?.resizes?.['991']"
                                         loading="lazy"
                                         alt="#"
                                         width="425"
