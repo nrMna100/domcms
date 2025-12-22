@@ -27,11 +27,11 @@ const copyright = props?.footerData?.copyright_text
         <div class="container">
             <div class="footer__wrapper">
                 <div class="footer__el-group">
-                    <p class="footer__text">{{ copyright }}</p>
+                    <p class="small-text">{{ copyright }}</p>
 
                     <a
                         v-if="footerData?.policy_link_text"
-                        class="footer__privacy-policy footer__text"
+                        class="footer__privacy-policy small-text"
                         href="/policy"
                     >
                         {{ footerData!.policy_link_text }}
@@ -45,7 +45,7 @@ const copyright = props?.footerData?.copyright_text
                 ></div>
 
                 <a
-                    class="footer__development-company footer__text"
+                    class="footer__development-company small-text"
                     href="https://kadema.ru/?utm_source=site&utm_medium=razrabotka&utm_campaign=demo-zhk.kadema.ru"
                     target="_blank"
                 >

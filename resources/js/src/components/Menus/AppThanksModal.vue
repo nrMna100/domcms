@@ -6,10 +6,10 @@ const props = defineProps({
 
 <template>
     <div class="modal">
-        <p class="modal__title">
+        <p class="title-h2">
             {{ settingsData?.form_success_title }}
         </p>
-        <p class="modal__subtitle">
+        <p class="text">
             {{ settingsData?.form_success_subtitle }}
         </p>
     </div>

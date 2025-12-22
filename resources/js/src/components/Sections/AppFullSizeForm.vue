@@ -37,7 +37,7 @@ const handleFormSuccess = () => {
                 Заголовок
             </h2>
 
-            <p class="full-size-form__subtitle">Подзаголовок</p>
+            <p class="full-size-form__subtitle text">Подзаголовок</p>
 
             <AppForm class="full-size-form__form" @success="handleFormSuccess" :ya-goal="'fsdfgds'">
                 <template

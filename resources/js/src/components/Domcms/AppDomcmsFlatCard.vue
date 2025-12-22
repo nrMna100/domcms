@@ -190,25 +190,25 @@ onMounted(() => {
         </div>
 
         <div class="flat-card__content-part-wrapper">
-            <p v-if="flat?.name" class="flat-card__name">
+            <p v-if="flat?.name" class="title-h4">
                 {{ flat.name }}
             </p>
 
             <ul class="flat-card__characteristics">
                 <li v-if="buildings?.length > 1" class="flat-card__characteristic">
-                    <span class="flat-card__characteristic-value">
+                    <span class="small-text">
                         {{ `Дом: ${flat.building}` }}
                     </span>
                 </li>
 
                 <li v-if="flat?.area" class="flat-card__characteristic">
-                    <span class="flat-card__characteristic-value">
+                    <span class="small-text">
                         {{ `Площадь: ${flat.area} м²` }}
                     </span>
                 </li>
 
                 <li v-if="flat?.floors" class="flat-card__characteristic">
-                    <span class="flat-card__characteristic-value">
+                    <span class="small-text">
                         {{ `Этаж: ${formatNumberRanges(flat.floors)}` }}
                     </span>
                 </li>
@@ -248,7 +248,7 @@ onMounted(() => {
         </div>
 
         <div v-if="flat?.discount" class="flat-card__price-wrapper">
-            <span v-if="newPrice" class="flat-card__price">
+            <span v-if="newPrice" class="flat-card__price title-h4">
                 {{ newPrice }}
             </span>
 
@@ -261,7 +261,7 @@ onMounted(() => {
             </span>
         </div>
 
-        <span v-else v-if="newPrice" class="flat-card__price">
+        <span v-else v-if="newPrice" class="flat-card__price title-h4">
             {{ newPrice }}
         </span>
 

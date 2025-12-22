@@ -114,10 +114,6 @@
         }
     }
 
-    &__text {
-        @include mixins.text-style($size: 1.2rem);
-    }
-
     &__privacy-policy {
         text-decoration: none;
     }

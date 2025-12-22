@@ -15,21 +15,7 @@
         margin-top: functions.spacing-step(1);
     }
 
-    &__title {
-        @include mixins.text-style($size: 3.6rem, $weight: 600);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(2.4rem);
-        }
-    }
-
     &__subtitle {
-        @include mixins.text-style(1.6rem);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.4rem);
-        }
-
         &:not(.js-is-empty) {
             margin-top: functions.spacing-step(6);
 

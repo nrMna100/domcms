@@ -37,10 +37,10 @@ const handleFormSuccess = () => {
 
 <template>
     <div class="modal">
-        <p class="modal__title">
+        <p class="title-h2">
             {{ menu?.params?.value?.title }}
         </p>
-        <p class="modal__subtitle">
+        <p class="text">
             {{ menu?.params?.value?.subtitle }}
         </p>
 

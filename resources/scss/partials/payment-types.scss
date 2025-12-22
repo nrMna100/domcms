@@ -106,22 +106,10 @@
     }
 
     &__list-el-title {
-        @include mixins.text-style($size: 2.4rem, $weight: 600, $color:  var(--text-block-title-color, var(--common-site-accent)));
+        color: var(--text-block-title-color, var(--common-site-accent));
 
         & + * {
             margin-top: functions.spacing-step(2);
-        }
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
-    }
-
-    &__list-el-subtitle {
-        @include mixins.text-style(1.6rem);
-
-        @include mixins.breakpoint('small-phones') {
-            @include mixins.text-scale(1.4rem);
         }
     }
 
@@ -182,15 +170,9 @@
     }
 
     &__title {
-        @include mixins.text-style($size: 2rem, $weight: 600);
-
         position: relative;
         text-align: left;
         transition: 0.3s color;
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
     }
 
     &__btn {

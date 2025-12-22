@@ -98,18 +98,6 @@
             margin-top: functions.spacing-step(1);
         }
     }
-
-    &__item-title {
-        @include mixins.text-style(1.2rem);
-    }
-
-    &__item-descr {
-        @include mixins.text-style(1.6rem);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.4rem);
-        }
-    }
 }
 
 .about-project-slider {
@@ -239,14 +227,6 @@
     &__text-wrapper {
         transition: 0.3s translate;
         padding-top: functions.spacing-step(4);
-    }
-
-    &__title {
-        @include mixins.text-style($size: 2.4rem, $weight: 600);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
     }
 
     &__descr {

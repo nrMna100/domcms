@@ -197,7 +197,7 @@
 @mixin text-style($size: false, $lh: 'auto', $weight: 500, $color: var(--#{variables.$prefix}-c-black)) {
   @include text-scale($size, $lh);
 
-  font-family: 'Wix Madefor Display', sans-serif;
+    font-family: 'Wix Madefor Display', sans-serif;
 
   @if $weight {
     font-weight: $weight;

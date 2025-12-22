@@ -5,16 +5,6 @@
 .building-progress-slider-menu {
     &__title {
         white-space: nowrap;
-
-        @include mixins.text-style($size: 3.6rem, $weight: 600);
-
-        @include mixins.breakpoint('tablets') {
-            @include mixins.text-scale(2.4rem);
-        }
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
     }
 
     &__slider {

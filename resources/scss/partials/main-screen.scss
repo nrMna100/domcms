@@ -192,40 +192,15 @@
         padding: functions.spacing-step(1) functions.spacing-step(3);
         background-color: var(--label-background-color);
         border-radius: functions.spacing-step(6);
-
-        @include mixins.text-style($size: 1.6rem, $color: var(--label-text-color));
-
-        @include mixins.breakpoint('large-desktops') {
-            @include mixins.text-scale(1.4rem);
-        }
-
-        @include mixins.breakpoint('desktops') {
-            @include mixins.text-scale(1.2rem);
-        }
+        color: var(--label-text-color);
     }
 
     &__title {
-        @include mixins.text-style($size: 4.8rem, $weight: 600, $color: var(--title-color));
-
-        @include mixins.breakpoint('large-desktops') {
-            @include mixins.text-scale(3.6rem);
-        }
-
-        @include mixins.breakpoint('desktops') {
-            @include mixins.text-scale(2.8rem);
-        }
+        color: var(--title-color);
     }
 
     &__subtitle {
-        @include mixins.text-style($size: 2.4rem, $weight: 600, $color: var(--subtitle-color));
-
-        @include mixins.breakpoint('large-desktops') {
-            @include mixins.text-scale(2rem);
-        }
-
-        @include mixins.breakpoint('desktops') {
-            @include mixins.text-scale(1.8rem);
-        }
+        color:  var(--subtitle-color);
     }
 
     &__open-modal-btn {
@@ -326,7 +301,7 @@
     }
 
     &__part-title {
-        @include mixins.text-style($size: 1.2rem, $color: var(--widget-text-color));
+        color: var(--widget-text-color);
 
         @include mixins.breakpoint('tablets') {
             color: var(--#{variables.$prefix}-c-black);
@@ -334,15 +309,11 @@
     }
 
     &__part-subtitle {
-        @include mixins.text-style($size: 1.6rem, $color: var(--widget-text-color));
+        color: var(--widget-text-color);
 
         @include mixins.breakpoint('tablets') {
             color: var(--widget-subtitle-color-on-tablet, var(--common-site-accent));
             text-align: right;
-        }
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.4rem);
         }
     }
 }

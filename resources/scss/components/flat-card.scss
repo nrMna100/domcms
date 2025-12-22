@@ -130,14 +130,6 @@ $z-flat-card: content, tag-tiles;
         margin-bottom: functions.spacing-step(3);
     }
 
-    &__name {
-        @include mixins.text-style($size: 2rem, $weight: 600);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
-    }
-
     &__characteristics {
         @include mixins.reset-list($margin-top: false);
         display: flex;
@@ -165,7 +157,7 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__characteristic-value {
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
+        color: var(--#{variables.$prefix}-c-dark-grey, #787878);
     }
 
     &:not(:has(.flat-card__discount)) {
@@ -184,11 +176,7 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__price {
-        @include mixins.text-style($size: 2rem, $weight: 600, $color:  var(--accent-color, var(--common-site-accent)));
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
+        color: var(--accent-color, var(--common-site-accent));
     }
 
     &__old-price {

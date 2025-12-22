@@ -20,13 +20,11 @@
     }
 
     &__subtitle {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-white));
+        color: var(--#{variables.$prefix}-c-white);
 
         margin-top: functions.spacing-step(6);
 
         @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.4rem);
-
             margin-top: functions.spacing-step(3);
         }
     }

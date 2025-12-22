@@ -28,16 +28,6 @@
             display: none;
         }
     }
-
-    &__error-text {
-        @include mixins.text-style(2.4rem);
-
-        text-align: center;
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
-    }
 }
 
 .flats-catalog {
@@ -71,11 +61,5 @@
 }
 
 .flats-catalog-error-text {
-    @include mixins.text-style(2rem);
-
     text-align: center;
-
-    @include mixins.breakpoint('phones') {
-        @include mixins.text-scale(1.6rem);
-    }
 }

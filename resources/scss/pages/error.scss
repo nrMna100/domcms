@@ -26,8 +26,6 @@
     }
 
     &__descr {
-        @include mixins.text-style(1.6rem);
-
         text-align: center;
     }
 }

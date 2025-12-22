@@ -44,7 +44,7 @@ const description = computed(() => {
         <div class="container page-error__wrapper">
             <div class="page-error__code">{{ status }}</div>
 
-            <div class="page-error__descr">{{ description }}</div>
+            <div class="page-error__descr text">{{ description }}</div>
 
             <AppButton :isLink="true" :label="settingsData?.error_page_link_text" />
         </div>

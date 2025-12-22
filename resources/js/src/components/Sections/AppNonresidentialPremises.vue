@@ -36,11 +36,17 @@ const modalMenu = inject('modal_menu', null);
                         :key="index"
                     >
                         <div class="nonresidential-premise-card__top-wrapper">
-                            <p v-if="card.title" class="nonresidential-premise-card__title">
+                            <p
+                                v-if="card.title"
+                                class="nonresidential-premise-card__title title-h3"
+                            >
                                 {{ card.title }}
                             </p>
 
-                            <span v-if="card.price" class="nonresidential-premise-card__price">
+                            <span
+                                v-if="card.price"
+                                class="nonresidential-premise-card__price title-h3"
+                            >
                                 {{ card.price }}
                             </span>
 

@@ -122,7 +122,7 @@ const years = computed(() => props.data?.groups.map((group) => group.year) || []
                                 </span>
 
                                 <span class="building-progress-slide__row-wrapper">
-                                    <span class="building-progress-slide__month">
+                                    <span class="title-h4">
                                         {{ month.month }}
                                     </span>
 

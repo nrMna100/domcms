@@ -22,7 +22,10 @@ const sliderId = useId();
         id="about_project"
     >
         <div class="container">
-            <h2 v-if="data?.fields?.block_title" class="section__title section__title--color--black">
+            <h2
+                v-if="data?.fields?.block_title"
+                class="section__title section__title--color--black"
+            >
                 {{ data.fields.block_title }}
             </h2>
 
@@ -51,18 +54,24 @@ const sliderId = useId();
                     </div>
 
                     <ul v-if="data?.widget_cards?.length > 0" class="about-project-characteristics">
-                        <li v-for="item in data?.widget_cards" class="about-project-characteristics__item">
+                        <li
+                            v-for="item in data?.widget_cards"
+                            class="about-project-characteristics__item"
+                        >
                             <div
                                 class="about-project-characteristics__item-icon"
                                 :style="{ backgroundImage: `url(${item.icon})` }"
                             ></div>
 
-                            <div v-if="item.title || item.subtitle" class="about-project-characteristics__item-text-wrapper">
-                                <p v-if="item.title" class="about-project-characteristics__item-title">
+                            <div
+                                v-if="item.title || item.subtitle"
+                                class="about-project-characteristics__item-text-wrapper"
+                            >
+                                <p v-if="item.title" class="small-text">
                                     {{ item.title }}
                                 </p>
 
-                                <p v-if="item.subtitle" class="about-project-characteristics__item-descr">
+                                <p v-if="item.subtitle" class="text">
                                     {{ item.subtitle }}
                                 </p>
                             </div>
@@ -139,7 +148,7 @@ const sliderId = useId();
                                 v-if="item.title || item.text"
                                 class="about-project-slider-slide__text-wrapper"
                             >
-                                <p v-if="item.title" class="about-project-slider-slide__title">
+                                <p v-if="item.title" class="title-h3">
                                     {{ item.title }}
                                 </p>
 

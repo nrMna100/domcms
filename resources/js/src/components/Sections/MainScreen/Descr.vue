@@ -17,15 +17,15 @@ const modalMenu = inject('modal_menu', null);
 <template>
     <div class="main-screen-descr">
         <div class="main-screen-descr__wrapper">
-            <span v-if="fields?.label_value" class="main-screen-descr__label">
+            <span v-if="fields?.label_value" class="main-screen-descr__label text">
                 {{ fields?.label_value }}
             </span>
 
-            <h1 v-if="title" class="main-screen-descr__title">
+            <h1 v-if="title" class="title-h1 main-screen-descr__title">
                 {{ title }}
             </h1>
 
-            <p v-if="fields?.subtitle_value" class="main-screen-descr__subtitle">
+            <p v-if="fields?.subtitle_value" class="title-h3 main-screen-descr__subtitle">
                 {{ fields.subtitle_value }}
             </p>
 

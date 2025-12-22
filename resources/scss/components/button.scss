@@ -83,7 +83,7 @@
     &__label {
         color: var(--button-label-color, var(--common-button-label-color));
 
-        @include mixins.text-style($size: 1.6rem, $weight: 500, $color: false);
+        @include mixins.text-style($size: 1.6rem, $color: false);
 
         transition: 0.2s color;
 

@@ -127,7 +127,7 @@ const filterMenu = inject('filter_menu', null);
                             </div>
 
                             <div class="desktop-flats-filter__footer-wrapper">
-                                <span class="desktop-flats-filter__found-flats">
+                                <span class="text">
                                     {{ fields?.search_results_prefix }}
                                     <span class="desktop-flats-filter__amount-found-flats">
                                         {{ foundApartments?.length }}
@@ -184,7 +184,7 @@ const filterMenu = inject('filter_menu', null);
 
                             <p
                                 v-else-if="foundApartments.length === 0"
-                                class="flats-catalog-error-text"
+                                class="flats-catalog-error-text title-h4"
                             >
                                 По вашему запросу найдено 0 планировок. Измените настройки фильтра
                                 или сбросьте его.
@@ -220,7 +220,7 @@ const filterMenu = inject('filter_menu', null);
                     </div>
                 </template>
 
-                <p v-else class="flats-catalog-error-text">Что-то пошло не так</p>
+                <p v-else class="flats-catalog-error-text title-h4">Что-то пошло не так</p>
             </div>
         </div>
     </div>

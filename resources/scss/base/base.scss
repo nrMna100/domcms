@@ -60,4 +60,50 @@ a[href^='tel:'] {
     white-space: nowrap;
 }
 
+.title-h1 {
+    @include mixins.text-style($size: 4.8rem, $weight: 600, $color: false);
 
+    @include mixins.breakpoint('large-desktops') {
+        @include mixins.text-scale(3.6rem);
+    }
+
+    @include mixins.breakpoint("phones") {
+        @include mixins.text-scale(2.8rem);
+    }
+}
+
+.title-h2 {
+    @include mixins.text-style($size: 3.6rem, $weight: 600, $color: false);
+
+    @include mixins.breakpoint("phones") {
+        @include mixins.text-scale(2.4rem);
+    }
+}
+
+.title-h3 {
+    @include mixins.text-style($size: 2.4rem, $weight: 600, $color: false);
+
+    @include mixins.breakpoint("phones") {
+        @include mixins.text-scale(1.8rem);
+    }
+}
+
+.title-h4 {
+    @include mixins.text-style($size: 2rem, $weight: 600, $color: false);
+
+    @include mixins.breakpoint('phones') {
+        @include mixins.text-scale(1.6rem);
+    }
+}
+
+.text {
+    @include mixins.text-style($size: 1.6rem, $color: false);
+
+    @include mixins.breakpoint("phones") {
+        @include mixins.text-scale(1.4rem);
+    }
+}
+
+.small-text {
+    @include mixins.text-style($size: 1.2rem, $color: false);
+}

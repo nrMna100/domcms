@@ -28,7 +28,7 @@ const photos = computed(() => {
 <template>
     <div class="building-progress-slider-menu">
         <div class="container">
-            <p class="building-progress-slider-menu__title">
+            <p class="building-progress-slider-menu__title title-h2">
                 {{ `${menu?.params?.value?.year} ${menu?.params?.value?.month}` }}
             </p>
 

@@ -189,26 +189,26 @@ const modalData = {
         </div>
 
         <div class="flat-card__content-part-wrapper">
-            <p class="flat-card__name">
+            <p class="title-h4">
                 {{ flatName }}
             </p>
 
             <ul class="flat-card__characteristics">
                 <li class="flat-card__characteristic">
-                    <span class="flat-card__characteristic-value">
+                    <span class="small-text">
                         {{ `Площадь: ${flat?.area} м²` }}
                     </span>
                 </li>
 
                 <li class="flat-card__characteristic">
-                    <span class="flat-card__characteristic-value">
+                    <span class="small-text">
                         {{ `Этаж: ${flat?.floor}` }}
                     </span>
                 </li>
             </ul>
         </div>
 
-        <span class="flat-card__price">
+        <span class="flat-card__price title-h4">
             {{ price }}
         </span>
 

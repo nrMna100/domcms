@@ -129,14 +129,6 @@
         margin-top: functions.spacing-step(3);
     }
 
-    &__month {
-        @include mixins.text-style(2rem);
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
-    }
-
     &__photo-amount {
         display: flex;
         flex-wrap: nowrap;

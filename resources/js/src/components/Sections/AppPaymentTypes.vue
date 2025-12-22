@@ -48,15 +48,12 @@ const modalMenu = inject('modal_menu', null);
                                 <li v-for="(label_card, index) in data.label_cards" :key="index">
                                     <span
                                         v-if="label_card.title"
-                                        class="payment-types-descr__list-el-title"
+                                        class="payment-types-descr__list-el-title title-h3"
                                     >
                                         {{ label_card.title }}
                                     </span>
 
-                                    <p
-                                        v-if="label_card.subtitle"
-                                        class="payment-types-descr__list-el-subtitle"
-                                    >
+                                    <p v-if="label_card.subtitle" class="text">
                                         {{ label_card.subtitle }}
                                     </p>
                                 </li>
@@ -107,7 +104,7 @@ const modalMenu = inject('modal_menu', null);
                             })
                         "
                     >
-                        <span v-if="card.title" class="payment-types-card__title">
+                        <span v-if="card.title" class="payment-types-card__title title-h4">
                             {{ card.title }}
                         </span>
 

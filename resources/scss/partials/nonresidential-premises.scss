@@ -79,26 +79,16 @@
     }
 
     &__title {
-        @include mixins.text-style($size: 2.4rem, $weight: 600);
-
         position: relative;
         transition: 0.3s color;
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
     }
 
     &__price {
-        @include mixins.text-style($size: 2.4rem, $weight: 600, $color: var(--accent-color, var(--common-site-accent)));
+        color: var(--accent-color, var(--common-site-accent));
         position: relative;
         display: block;
         margin-top: functions.spacing-step(2);
         transition: 0.3s color;
-
-        @include mixins.breakpoint('phones') {
-            @include mixins.text-scale(1.8rem);
-        }
     }
 
     &__descr {
