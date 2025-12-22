@@ -6,7 +6,6 @@ import Descr from '@/components/Sections/MainScreen/Descr.vue';
 
 const props = defineProps<{
     data: Object;
-    title?: string;
 }>();
 
 const isFullScreen = props?.data?.fields?.slider_full_screen;
@@ -49,7 +48,7 @@ const sliderId = useId();
     >
         <div v-if="isFullScreen" class="main-screen__wrapper">
             <div class="container main-screen__container">
-                <Descr :fields="data?.fields" :sliderId="sliderId" :title="title" />
+                <Descr :fields="data?.fields" :sliderId="sliderId" />
 
                 <Widgets
                     v-if="data?.widget_cards?.length > 0"
@@ -75,7 +74,7 @@ const sliderId = useId();
         </div>
 
         <div v-else class="container main-screen__wrapper">
-            <Descr :fields="data?.fields" :sliderId="sliderId" :title="title" />
+            <Descr :fields="data?.fields" :sliderId="sliderId" />
 
             <div class="main-screen__images-wrapper">
                 <Slider

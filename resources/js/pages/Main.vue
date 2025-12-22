@@ -65,7 +65,7 @@ provide('filter_menu', filterMenu);
         footerTheme="custom"
         mainClass="main-page"
     >
-        <AppMainScreen v-if="pageData?.slider" :data="pageData.slider" :title="seoData?.title" />
+        <AppMainScreen v-if="pageData?.slider" :data="pageData.slider" />
 
         <AppCatalog
             v-if="pageData?.apartments"

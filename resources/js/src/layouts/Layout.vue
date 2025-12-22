@@ -28,7 +28,6 @@ const props = defineProps<{
 
 const canonical = window.location.origin;
 const origin = canonical + window.location.pathname;
-const title = props.headData?.title ?? 'Главная';
 
 const setCssVariables = () => {
     const vars = {
@@ -76,9 +75,11 @@ onMounted(() => {
 
 <template>
     <Head>
-        <title>{{ title }}</title>
+        <title v-if="seoData?.title">{{ seoData?.title }}</title>
+
         <meta v-if="seoData?.description" :content="seoData?.description" name="description" />
         <meta v-if="seoData?.keywords" :content="seoData?.keywords" name="keywords" />
+        <meta v-if="seoData?.title" :content="seoData?.title" name="title" />
         <meta v-if="seoData?.ogTitle" :content="seoData?.ogTitle" property="og:title" />
         <meta
             v-if="seoData?.ogDescription"
@@ -86,7 +87,6 @@ onMounted(() => {
             property="og:description"
         />
         <meta v-if="seoData?.ogImage" :content="seoData?.ogImage" property="og:image" />
-
         <meta :content="origin" property="og:url" />
         <meta content="ru_RU" property="og:locale" />
         <meta content="website" property="og:type" />

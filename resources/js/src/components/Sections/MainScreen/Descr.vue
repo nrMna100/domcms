@@ -8,7 +8,6 @@ import { inject } from 'vue';
 const props = defineProps<{
     fields: Object;
     sliderId: string;
-    title: string;
 }>();
 
 const modalMenu = inject('modal_menu', null);
@@ -21,8 +20,8 @@ const modalMenu = inject('modal_menu', null);
                 {{ fields?.label_value }}
             </span>
 
-            <h1 v-if="title" class="title-h1 main-screen-descr__title">
-                {{ title }}
+            <h1 v-if="fields?.title_value" class="title-h1 main-screen-descr__title">
+                {{ fields?.title_value }}
             </h1>
 
             <p v-if="fields?.subtitle_value" class="title-h3 main-screen-descr__subtitle">
