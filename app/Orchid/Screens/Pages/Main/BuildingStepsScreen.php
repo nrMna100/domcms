@@ -123,7 +123,7 @@ class BuildingStepsScreen extends Screen
             Layout::modal('addOrEditGroupModal', [
                 Layout::rows([
                     Select::make('group_year')
-                        ->options(range(Carbon::now()->year - 2, Carbon::now()->year + 2))
+                        ->options(array_combine($years = range(now()->year - 3, now()->year + 3), $years))
                         ->title('Год'),
                     Select::make('group_month')
                         ->options([

@@ -312,12 +312,11 @@ class   MainController extends Controller
                     $months = [];
 
                     Carbon::setLocale('ru');
-                    foreach ($group->fields()->where('name', 'group_month')->get() as $month) {
+                    foreach ($group->fields()->where('name', 'group_month')->orderByDesc('int_value')->get() as $month) {
                         $photos = [];
 
-                        $group_month_photo = $month->fields()->where('name', 'group_month_photo')->first();
-                        if ($group_month_photo) {
-                            foreach ($group_month_photo->media()->get() as $media) {
+                        foreach ($month->fields()->where('name', 'group_month_photo')->orderBy('order')->get() as $group_month_photo) {
+                            foreach ($group_month_photo->media()->where('parent_id', null)->get() as $media) {
                                 $photos[] = [
                                     'original' => $media->url(),
                                     'resizes' => [
