@@ -39,7 +39,10 @@ class SliderScreen extends Screen
         'label_value' => 'string_value',
         'label_color' => 'string_value',
         'label_background_color' => 'string_value',
+
+        'title_value' => 'string_value',
         'title_color' => 'string_value',
+
         'subtitle_value' => 'string_value',
         'subtitle_color' => 'string_value',
         'button_value' => 'string_value',
@@ -167,10 +170,8 @@ class SliderScreen extends Screen
                     'Слайды' => SliderLayout::class,
                     'Информационный блок' => Layout::accordion([
                         'Цвета' => Layout::rows([
-                            Group::make([
-                                ColorNullable::make('info_block_background_color')->title('Цвет фона'),
-                                ColorNullable::make('title_color')->title('Цвет заголовка'),
-                            ])
+                            ColorNullable::make('info_block_background_color')
+                                ->title('Цвет фона'),
                         ]),
                         'Лейбл' => Layout::rows([
                             Input::make('label_value')
@@ -178,6 +179,14 @@ class SliderScreen extends Screen
                             Group::make([
                                 ColorNullable::make('label_color')->title('Цвет текста'),
                                 ColorNullable::make('label_background_color')->title('Цвет фона'),
+                            ])
+                        ]),
+                        'Заголовок' => Layout::rows([
+                            Group::make([
+                                Input::make('title_value')
+                                    ->title('Значение'),
+                                ColorNullable::make('title_color')
+                                    ->title('Цвет заголовка'),
                             ])
                         ]),
                         'Подзаголовок' => Layout::rows([
