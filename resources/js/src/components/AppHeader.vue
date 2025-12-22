@@ -24,7 +24,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
 const { y } = useWindowScroll();
 const isScrolled = computed(() => y.value > 0);
 
-const menu = inject('anchors_menu');
+const menu = inject('anchors_menu', null);
 </script>
 
 <template>

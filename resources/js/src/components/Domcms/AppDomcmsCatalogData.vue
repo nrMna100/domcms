@@ -42,7 +42,7 @@ onMounted(() => {
     initialize();
 });
 
-const filterMenu = inject('filter_menu');
+const filterMenu = inject('filter_menu', null);
 </script>
 
 <template>

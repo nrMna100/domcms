@@ -1,7 +1,10 @@
 import { ComputedRef, ref } from 'vue';
 import { inject } from 'vue';
 
-export function useFormSubmission(yandexGoal?: ComputedRef<unknown>, yandexCounter?: string) {
+export function useFormSubmission(
+    yandexGoal?: ComputedRef<unknown>,
+    yandexCounter?: string | null
+) {
     const isSubmitting = ref(false);
 
     const submitForm = async (formData: object, onSuccess: () => void): Promise<void> => {

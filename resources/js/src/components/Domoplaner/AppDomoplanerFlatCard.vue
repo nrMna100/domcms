@@ -28,7 +28,7 @@ const price = computed(() => {
     ].join(' ');
 });
 
-const modalMenu = inject('modal_menu');
+const modalMenu = inject('modal_menu', null);
 
 function onSwiper(swiper: Object) {
     flatCardSliderHoverRef?.value?.addEventListener('mouseover', ({ target }) => {

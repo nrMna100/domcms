@@ -11,7 +11,7 @@ const props = defineProps<{
     title: string;
 }>();
 
-const modalMenu = inject('modal_menu');
+const modalMenu = inject('modal_menu', null);
 </script>
 
 <template>

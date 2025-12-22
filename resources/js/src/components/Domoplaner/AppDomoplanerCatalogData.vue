@@ -39,7 +39,7 @@ onMounted(() => {
     initialize(props?.fields?.domoplaner_feed_id);
 });
 
-const filterMenu = inject('filter_menu');
+const filterMenu = inject('filter_menu', null);
 </script>
 
 <template>
