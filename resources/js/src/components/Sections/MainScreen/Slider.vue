@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { A11y, Autoplay, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
-import SlideImage from '@/components/MainScreen/SlideImage.vue';
+import SlideImage from '@/components/Sections/MainScreen/SlideImage.vue';
 import { Fancybox } from '@fancyapps/ui';
 import { computed } from 'vue';
 

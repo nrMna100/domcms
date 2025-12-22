@@ -3,23 +3,23 @@ import { PropType, provide } from 'vue';
 import { isAnyMenuOpen, useMenu } from '@/composables/useMenu';
 
 import Layout from '@/layouts/Layout.vue';
-import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
-import AppCatalog from '@/components/AppCatalog.vue';
+import AppFullSizeForm from '@/components/Sections/AppFullSizeForm.vue';
+import AppCatalog from '@/components/Sections/AppCatalog.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
-import AppMainScreen from '@/components/MainScreen/AppMainScreen.vue';
-import AppAnchorsMenu from '@/components/AppAnchorsMenu.vue';
-import AppModal from '@/components/AppModal.vue';
+import AppMainScreen from '@/components/Sections/MainScreen/AppMainScreen.vue';
+import AppAnchorsMenu from '@/components/Menus/AppAnchorsMenu.vue';
+import AppModal from '@/components/Menus/AppModal.vue';
 import AppMain from '@/components/AppMain.vue';
-import AppThanksModal from '@/components/AppThanksModal.vue';
-import AppCatalogMobileMenu from '@/components/AppCatalogMobileMenu.vue';
-import AppAboutProject from '@/components/AppAboutProject.vue';
-import AppGallery from '@/components/AppGallery.vue';
-import AppBankPartners from '@/components/AppBankPartners.vue';
-import AppInfrastructure from '@/components/AppInfrastructure.vue';
-import AppPaymentTypes from '@/components/AppPaymentTypes.vue';
-import AppNonresidentialPremises from '@/components/AppNonresidentialPremises.vue';
-import AppBuildingProgress from '@/components/AppBuildingProgress.vue';
-import AppBuildingProgressMenu from '@/components/AppBuildingProgressMenu.vue';
+import AppThanksModal from '@/components/Menus/AppThanksModal.vue';
+import AppCatalogMobileMenu from '@/components/Menus/AppCatalogMobileMenu.vue';
+import AppAboutProject from '@/components/Sections/AppAboutProject.vue';
+import AppGallery from '@/components/Sections/AppGallery.vue';
+import AppBankPartners from '@/components/Sections/AppBankPartners.vue';
+import AppInfrastructure from '@/components/Sections/AppInfrastructure.vue';
+import AppPaymentTypes from '@/components/Sections/AppPaymentTypes.vue';
+import AppNonresidentialPremises from '@/components/Sections/AppNonresidentialPremises.vue';
+import AppBuildingProgress from '@/components/Sections/AppBuildingProgress.vue';
+import AppBuildingProgressMenu from '@/components/Menus/AppBuildingProgressMenu.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -65,42 +65,36 @@ provide('filter_menu', filterMenu);
         footerTheme="custom"
         mainClass="main-page"
     >
-        <AppMain>
-            <AppMainScreen
-                v-if="pageData?.slider"
-                :data="pageData.slider"
-                :title="seoData?.title"
-            />
+        <AppMainScreen v-if="pageData?.slider" :data="pageData.slider" :title="seoData?.title" />
 
-            <AppCatalog
-                v-if="pageData?.apartments"
-                :data="pageData.apartments"
-                :settingsData="settingsData"
-            />
+        <AppCatalog
+            v-if="pageData?.apartments"
+            :data="pageData.apartments"
+            :settingsData="settingsData"
+        />
 
-            <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
+        <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
 
-            <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
+        <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
 
-            <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
+        <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
 
-            <AppBankPartners v-if="pageData?.banks" :data="pageData.banks" />
+        <AppBankPartners v-if="pageData?.banks" :data="pageData.banks" />
 
-            <AppPaymentTypes v-if="pageData?.payment_types" :data="pageData.payment_types" />
+        <AppPaymentTypes v-if="pageData?.payment_types" :data="pageData.payment_types" />
 
-            <AppNonresidentialPremises
-                v-if="pageData?.non_residential"
-                :data="pageData.non_residential"
-            />
+        <AppNonresidentialPremises
+            v-if="pageData?.non_residential"
+            :data="pageData.non_residential"
+        />
 
-            <AppBuildingProgress
-                v-if="pageData?.building_steps"
-                :data="pageData.building_steps"
-                :menu="buildingProgressMenu"
-            />
+        <AppBuildingProgress
+            v-if="pageData?.building_steps"
+            :data="pageData.building_steps"
+            :menu="buildingProgressMenu"
+        />
 
-            <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
-        </AppMain>
+        <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
     </Layout>
 
     <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>

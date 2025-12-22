@@ -1,25 +1,25 @@
 <script lang="ts" setup>
 import { useId } from 'vue';
-import Widgets from '@/components/MainScreen/Widget.vue';
-import Slider from '@/components/MainScreen/Slider.vue';
-import Descr from '@/components/MainScreen/Descr.vue';
+import Widgets from '@/components/Sections/MainScreen/Widget.vue';
+import Slider from '@/components/Sections/MainScreen/Slider.vue';
+import Descr from '@/components/Sections/MainScreen/Descr.vue';
 
 const props = defineProps<{
-    data: Object,
-    title?: string,
+    data: Object;
+    title?: string;
 }>();
 
 const isFullScreen = props?.data?.fields?.slider_full_screen;
 
 const swiperBreakpoints = isFullScreen
     ? {
-        992: {
-            allowTouchMove: true,
-        },
-        1376: {
-            allowTouchMove: false,
-        },
-    }
+          992: {
+              allowTouchMove: true,
+          },
+          1376: {
+              allowTouchMove: false,
+          },
+      }
     : {};
 
 const sliderId = useId();
@@ -51,8 +51,11 @@ const sliderId = useId();
             <div class="container main-screen__container">
                 <Descr :fields="data?.fields" :sliderId="sliderId" :title="title" />
 
-                <Widgets v-if="data?.widget_cards?.length > 0" :widgetData="data.widget_cards"
-                         class="main-screen__widget" />
+                <Widgets
+                    v-if="data?.widget_cards?.length > 0"
+                    :widgetData="data.widget_cards"
+                    class="main-screen__widget"
+                />
             </div>
 
             <div class="main-screen__full-size-wrapper">
