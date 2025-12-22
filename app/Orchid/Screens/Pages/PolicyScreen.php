@@ -2,10 +2,22 @@
 
 namespace App\Orchid\Screens\Pages;
 
+use App\Helpers\SeoHelper;
+use App\Models\Field;
+use App\Orchid\Layouts\Page\SeoRows;
+use Illuminate\Http\Request;
+use Orchid\Screen\Action;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Screen;
+use Orchid\Support\Facades\Layout;
+use Orchid\Support\Facades\Toast;
 
 class PolicyScreen extends Screen
 {
+    public string $page_slug = 'policy';
+
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -13,7 +25,14 @@ class PolicyScreen extends Screen
      */
     public function query(): iterable
     {
-        return [];
+        $fields = Field::where('page', $this->page_slug)->get();
+        $seo_fields = Field::where('page', 'policy_seo')->get();
+
+        return [
+            'title' => $fields->where( 'name', 'title')->first()?->string_value,
+            'content' => $fields->where( 'name', 'content')->first()?->text_value,
+            'seo_fields' => SeoHelper::seoFields($seo_fields)
+        ];
     }
 
     /**
@@ -23,26 +42,57 @@ class PolicyScreen extends Screen
      */
     public function name(): ?string
     {
-        return 'PolicyScreen';
+        return 'Политика конфиденциальности';
     }
 
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
-        return [];
+        return [
+            Button::make('Сохранить')
+                ->icon('save')
+                ->method('save'),
+        ];
     }
 
     /**
      * The screen's layout elements.
      *
-     * @return \Orchid\Screen\Layout[]|string[]
+     * @return Layout[]|string[]
      */
     public function layout(): iterable
     {
-        return [];
+        return [
+            Layout::split([
+                Layout::rows([
+                    Input::make('title'),
+                    Quill::make('content'),
+                ]),
+                SeoRows::class
+            ])->ratio('70/30'),
+        ];
+    }
+
+    public function save(Request $request): void
+    {
+        Field::updateOrCreate([
+            'page' => $this->page_slug,
+            'name' => 'title',
+        ], [
+            'string_value' => $request->get('title'),
+        ]);
+        Field::updateOrCreate([
+            'page' => $this->page_slug,
+            'name' => 'content',
+        ], [
+            'text_value' => $request->get('content'),
+        ]);
+        SeoHelper::save($request, 'policy_seo');
+
+        Toast::success('Информация успешно сохранена');
     }
 }
