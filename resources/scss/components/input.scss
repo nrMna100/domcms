@@ -21,12 +21,12 @@
 
     &.has-error {
         & .input__field {
-            border-color: var(--#{variables.$prefix}-red, #fa2727);
+            border-color: var(--#{variables.$prefix}-c-red, #fa2727);
         }
 
         & .input__text,
         .input__label {
-            color: var(--#{variables.$prefix}-red, #fa2727);
+            color: var(--#{variables.$prefix}-c-red, #fa2727);
         }
     }
 
@@ -60,18 +60,18 @@
         padding-left: var(--offset-left, 2rem);
         padding-right: var(--offset-left, 2rem);
         cursor: text;
-        background-color: var(--#{variables.$prefix}-white, #fff);
-        border: var(--border-size, 0.1rem) solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        border: var(--border-size, 0.1rem) solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         border-radius: var(--ui-b-4, 4px);
         transition: 0.2s ease border-color;
 
         &:has(input[disabled]) {
-            background-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
-            border-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
+            background-color: var(--#{variables.$prefix}-c-medium-grey, #c2c2c2);
+            border-color: var(--#{variables.$prefix}-c-medium-grey, #c2c2c2);
 
             & .input__text,
             & .input__label {
-                color: var(--#{variables.$prefix}-dark-grey, #787878);
+                color: var(--#{variables.$prefix}-c-dark-grey, #787878);
             }
         }
 
@@ -107,7 +107,7 @@
     }
 
     &__label {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
 
         position: absolute;
         top: var(--offset-top, 1.5rem);

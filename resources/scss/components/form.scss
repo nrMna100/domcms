@@ -106,7 +106,7 @@
     }
 
     &__add-file-text {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-white, #fff));
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-white, #fff));
 
         display: block;
         max-width: 30rem;

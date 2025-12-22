@@ -5,7 +5,7 @@
 .flats {
     padding-top: functions.spacing-step(12);
     padding-bottom: functions.spacing-step(12);
-    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
 
     &__desktop-flats-filter {
         position: relative;

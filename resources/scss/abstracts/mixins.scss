@@ -194,7 +194,7 @@
 }
 
 /* Setting all text styles */
-@mixin text-style($size: false, $lh: 'auto', $weight: 500, $color: var(--#{variables.$prefix}-black)) {
+@mixin text-style($size: false, $lh: 'auto', $weight: 500, $color: var(--#{variables.$prefix}-c-black)) {
   @include text-scale($size, $lh);
 
   font-family: 'Wix Madefor Display', sans-serif;
@@ -331,7 +331,7 @@
 }
 
 /* Adding decorative border lines to elements with spacing. Supports all four directions with customizable color and offset */
-@mixin separator-line($from: left, $offset: 3, $color: var(--#{variables.$prefix}-light-grey, #f4f4f4)) {
+@mixin separator-line($from: left, $offset: 3, $color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4)) {
   @if $from == left {
     margin-left: functions.spacing-step($offset);
     padding-left: functions.spacing-step($offset);

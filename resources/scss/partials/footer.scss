@@ -5,14 +5,14 @@
 .footer {
     &--theme {
         &--default {
-            background-color: var(--#{variables.$prefix}-white, #fff);
+            background-color: var(--#{variables.$prefix}-c-white, #fff);
 
             & .footer__wrapper {
-                border-color: var(--#{variables.$prefix}-black, #fff);
+                border-color: var(--#{variables.$prefix}-c-black, #fff);
             }
 
             & .footer__text {
-                color: var(--#{variables.$prefix}-black, #fff);
+                color: var(--#{variables.$prefix}-c-black, #fff);
             }
 
             & .footer__descr {
@@ -20,26 +20,26 @@
             }
 
             & .footer__development-company svg path {
-                fill: var(--#{variables.$prefix}-black, #fff);
+                fill: var(--#{variables.$prefix}-c-black, #fff);
             }
         }
         &--custom {
             background-color: var(--background-color, var(--common-site-accent));
 
             & .footer__wrapper {
-                border-color: var(--#{variables.$prefix}-white, #fff);
+                border-color: var(--#{variables.$prefix}-c-white, #fff);
             }
 
             & .footer__text {
-                color: var(--#{variables.$prefix}-white, #fff);
+                color: var(--#{variables.$prefix}-c-white, #fff);
             }
 
             & .footer__descr {
-                @include mixins.markdown-editor('small', var(--#{variables.$prefix}-white, #fff));
+                @include mixins.markdown-editor('small', var(--#{variables.$prefix}-c-white, #fff));
             }
 
             & .footer__development-company svg path {
-                fill: var(--#{variables.$prefix}-white, #fff);
+                fill: var(--#{variables.$prefix}-c-white, #fff);
             }
         }
     }
@@ -140,7 +140,7 @@
 
         @include mixins.interactive-states {
             & svg path {
-                fill: var(--#{variables.$prefix}-red, #e7220c);
+                fill: var(--#{variables.$prefix}-c-red, #e7220c);
             }
         }
     }

@@ -68,11 +68,11 @@
     }
 
     &:where(:is(button[disabled])) {
-        border-color: var(--#{variables.$prefix}-dark-grey, #787878);
-        background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+        border-color: var(--#{variables.$prefix}-c-dark-grey, #787878);
+        background-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
 
         & .btn__label {
-            color: var(--#{variables.$prefix}-silver, #c6c6c6);
+            color: var(--#{variables.$prefix}-c-silver, #c6c6c6);
         }
     }
 
@@ -120,7 +120,7 @@
         animation: preloader-animation 1s infinite linear;
 
         --circle-color: no-repeat
-        radial-gradient(circle closest-side, var(--#{variables.$prefix}-black, #151515) 90%, #0000);
+        radial-gradient(circle closest-side, var(--#{variables.$prefix}-c-black, #151515) 90%, #0000);
     }
 
     &--loading {

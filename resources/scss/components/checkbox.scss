@@ -16,8 +16,8 @@
 
     @mixin checkbox-hovered-state {
         & {
-            background-color: var(--#{variables.$prefix}-white, #fff);
-            border: 1px solid var(--#{variables.$prefix}-black, #151515);
+            background-color: var(--#{variables.$prefix}-c-white, #fff);
+            border: 1px solid var(--#{variables.$prefix}-c-black, #151515);
         }
 
         & svg {
@@ -37,14 +37,14 @@
         &--black {
             & .checkbox__text,
             & .checkbox__text * {
-                color: var(--#{variables.$prefix}-black, #171717);
+                color: var(--#{variables.$prefix}-c-black, #171717);
             }
         }
 
         &--white {
             & .checkbox__text,
             & .checkbox__text * {
-                color: var(--#{variables.$prefix}-white, #fff);
+                color: var(--#{variables.$prefix}-c-white, #fff);
             }
         }
     }
@@ -57,8 +57,8 @@
         }
 
         &:checked ~ .checkbox__custom {
-            background-color: var(--#{variables.$prefix}-black, #151515);
-            border: 1px solid var(--#{variables.$prefix}-black, #151515);
+            background-color: var(--#{variables.$prefix}-c-black, #151515);
+            border: 1px solid var(--#{variables.$prefix}-c-black, #151515);
 
             & svg {
                 opacity: 1;
@@ -67,8 +67,8 @@
     }
 
     &__custom {
-        background-color: var(--#{variables.$prefix}-white, #fff);
-        border: 1px solid var(--#{variables.$prefix}-dark-grey, #787878);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-c-dark-grey, #787878);
 
         @include mixins.checkbox-base($checkbox-size);
 

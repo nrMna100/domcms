@@ -91,7 +91,7 @@
     box-sizing: border-box;
     height: 0;
     padding-top: 43%;
-    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
     @include mixins.breakpoint('tablets') {
@@ -114,6 +114,6 @@
     }
 
     &__descr {
-        @include mixins.markdown-editor('small', var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.markdown-editor('small', var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 }

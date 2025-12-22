@@ -8,8 +8,8 @@
 
     &:has(~ .main-content > .main-screen--full-size:first-child) {
         & .header__wrapper {
-            background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
-            border-bottom: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+            border-bottom: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         }
 
         & .header__content {
@@ -18,7 +18,7 @@
 
         &.header--is-scrolled {
             & .header__wrapper {
-                border-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+                border-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
             }
         }
 
@@ -52,8 +52,8 @@
             padding-right: functions.spacing-step(8);
             padding-left: functions.spacing-step(8);
             margin-top: var(--#{variables.$prefix}-header-margin-top, 2rem);
-            background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
-            border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+            border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
             border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
             @include mixins.breakpoint('large-desktops') {
@@ -69,7 +69,7 @@
 
         &.header--is-scrolled {
             & .header__content {
-                border-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+                border-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
             }
         }
 

@@ -3,16 +3,16 @@
 
 :root {
   /* Colors */
-  --#{variables.$prefix}-white: #fff;
-  --#{variables.$prefix}-light-grey: #f4f4f4;
-  --#{variables.$prefix}-mercury: #e8e8e8;
-  --#{variables.$prefix}-medium-grey: #c2c2c2;
-  --#{variables.$prefix}-silver: #c6c6c6;
-  --#{variables.$prefix}-dark-grey: #787878;
-  --#{variables.$prefix}-black: #151515;
-  --#{variables.$prefix}-red: #fa2727;
-  --#{variables.$prefix}-transparent-gray: rgb(50 50 50 / 60%);
-  --#{variables.$prefix}-red-pink-gradient: linear-gradient(225deg, #f700a1 0%, #f02d13 100%);
+  --#{variables.$prefix}-c-white: #fff;
+  --#{variables.$prefix}-c-light-grey: #f4f4f4;
+  --#{variables.$prefix}-c-mercury: #e8e8e8;
+  --#{variables.$prefix}-c-medium-grey: #c2c2c2;
+  --#{variables.$prefix}-c-silver: #c6c6c6;
+  --#{variables.$prefix}-c-dark-grey: #787878;
+  --#{variables.$prefix}-c-black: #151515;
+  --#{variables.$prefix}-c-red: #fa2727;
+  --#{variables.$prefix}-c-transparent-gray: rgb(50 50 50 / 60%);
+  --#{variables.$prefix}-c-red-pink-gradient: linear-gradient(225deg, #f700a1 0%, #f02d13 100%);
 
   /* Scroll */
   --#{variables.$prefix}-default-scrollbar-width: 0.6rem;

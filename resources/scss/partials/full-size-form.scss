@@ -20,7 +20,7 @@
     }
 
     &__subtitle {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-white));
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-white));
 
         margin-top: functions.spacing-step(6);
 

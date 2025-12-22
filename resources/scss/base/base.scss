@@ -34,7 +34,7 @@ html {
 body {
     @include mixins.text-style(1.6rem);
 
-    background-color: var(--#{variables.$prefix}-white, #fff);
+    background-color: var(--#{variables.$prefix}-c-white, #fff);
     scroll-behavior: smooth;
     text-rendering: optimizespeed;
 

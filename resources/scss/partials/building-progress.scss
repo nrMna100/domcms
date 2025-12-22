@@ -144,6 +144,6 @@
         align-items: center;
         white-space: nowrap;
 
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 }

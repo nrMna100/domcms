@@ -34,7 +34,7 @@
     &__el {
         height: 100%;
         overflow: hidden;
-        background-color: var(--#{variables.$prefix}-medium-grey, #c2c2c2);
+        background-color: var(--#{variables.$prefix}-c-medium-grey, #c2c2c2);
         border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
     }
 }

@@ -32,7 +32,7 @@
 
 .payment-types-descr {
     padding: functions.spacing-step(8);
-    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
     @include mixins.breakpoint('desktops') {
@@ -41,7 +41,7 @@
 
     &__content {
         display: grid;
-        background-color: var(--#{variables.$prefix}-white, #fff);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
         border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
         &:has(.payment-types-descr__content-part:nth-child(2)) {
@@ -79,7 +79,7 @@
     }
 
     &__title {
-        @include mixins.section-title(var(--#{variables.$prefix}-black, #151515));
+        @include mixins.section-title(var(--#{variables.$prefix}-c-black, #151515));
     }
 
     &__list {
@@ -149,7 +149,7 @@
     justify-content: space-between;
     padding: functions.spacing-step(8) functions.spacing-step(5);
     overflow: hidden;
-    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
     @include mixins.reset-btn($padding: false, $background-color: false);
@@ -160,7 +160,7 @@
         }
 
         & .payment-types-card__title {
-            color: var(--#{variables.$prefix}-white, #fff);
+            color: var(--#{variables.$prefix}-c-white, #fff);
         }
     }
 

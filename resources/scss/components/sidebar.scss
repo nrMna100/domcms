@@ -22,7 +22,7 @@
         right: 0;
         box-sizing: border-box;
         height: 100%;
-        background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
 
         &::-webkit-scrollbar {
             display: none;
@@ -53,7 +53,7 @@
         }
 
         & .sidebar__background {
-            background-color: var(--#{variables.$prefix}-transparent-gray, rgb(50 50 50 / 60%));
+            background-color: var(--#{variables.$prefix}-c-transparent-gray, rgb(50 50 50 / 60%));
         }
     }
 

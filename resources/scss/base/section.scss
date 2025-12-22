@@ -13,11 +13,11 @@
 
     &--color {
       &--black {
-        @include mixins.section-title(var(--#{variables.$prefix}-black, #151515));
+        @include mixins.section-title(var(--#{variables.$prefix}-c-black, #151515));
       }
 
       &--white {
-        @include mixins.section-title(var(--#{variables.$prefix}-white, #fff));
+        @include mixins.section-title(var(--#{variables.$prefix}-c-white, #fff));
       }
     }
   }

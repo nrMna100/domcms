@@ -22,7 +22,7 @@
     left: functions.spacing-step(2);
     width: max-content;
     padding: functions.spacing-step(2) functions.spacing-step(4);
-    background-color: var(--#{variables.$prefix}-white, #fff);
+    background-color: var(--#{variables.$prefix}-c-white, #fff);
     border-radius: var(--#{variables.$prefix}-b-8, 8px);
     max-width: 40rem;
 
@@ -38,7 +38,7 @@
     left: 50%;
     align-items: center;
     border-radius: var(--#{variables.$prefix}-b-8, 8px);
-    background-color: var(--#{variables.$prefix}-white, #fff);
+    background-color: var(--#{variables.$prefix}-c-white, #fff);
     padding: functions.spacing-step(2) functions.spacing-step(4);
     max-width: 40rem;
     width: max-content;

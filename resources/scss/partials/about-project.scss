@@ -62,7 +62,7 @@
     flex-wrap: nowrap;
     gap: functions.spacing-step(10);
     padding: functions.spacing-step(5) functions.spacing-step(8);
-    background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
     border-radius: var(--#{variables.$prefix}-b-8, 0.8rem);
 
     @include mixins.breakpoint('phones') {
@@ -88,7 +88,7 @@
         @include mixins.square-size(3.4rem);
         @include mixins.background-icon-center;
 
-        background-color: var(--#{variables.$prefix}-white, #fff);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
         background-size: 1.8rem;
         border-radius: 50%;
     }

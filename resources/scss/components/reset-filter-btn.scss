@@ -33,11 +33,11 @@
 
         &--color {
             &--grey {
-                color: var(--#{variables.$prefix}-dark-grey, #787878);
+                color: var(--#{variables.$prefix}-c-dark-grey, #787878);
             }
 
             &--black {
-                color: var(--#{variables.$prefix}-black, #151515);
+                color: var(--#{variables.$prefix}-c-black, #151515);
             }
         }
     }
@@ -53,12 +53,12 @@
     &[disabled] {
         & .reset-filter-btn {
             &__label {
-                color: var(--#{variables.$prefix}-silver, #c6c6c6);
+                color: var(--#{variables.$prefix}-c-silver, #c6c6c6);
             }
 
             &__icon {
                 & path {
-                    fill: var(--#{variables.$prefix}-silver, #c6c6c6);
+                    fill: var(--#{variables.$prefix}-c-silver, #c6c6c6);
                 }
             }
         }

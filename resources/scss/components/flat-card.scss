@@ -12,7 +12,7 @@ $z-flat-card: content, tag-tiles;
     display: flex;
     flex-flow: column nowrap;
     padding: functions.spacing-step(4);
-    background-color: var(--#{variables.$prefix}-white, #fff);
+    background-color: var(--#{variables.$prefix}-c-white, #fff);
     border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
     & > *:not(.flat-card__tag-tiles) {
@@ -49,7 +49,7 @@ $z-flat-card: content, tag-tiles;
 
         &--theme {
             &--accent {
-                color: var(--#{variables.$prefix}-white, #fff);
+                color: var(--#{variables.$prefix}-c-white, #fff);
                 background-color:  var(--accent-color, var(--common-site-accent));
             }
         }
@@ -81,7 +81,7 @@ $z-flat-card: content, tag-tiles;
         --swiper-pagination-bullet-horizontal-gap: 2px;
         --swiper-pagination-bullet-inactive-opacity: 1;
         --swiper-pagination-color:  var(--accent-color, var(--common-site-accent));
-        --swiper-pagination-bullet-inactive-color: var(--#{variables.$prefix}-dark-grey, #787878);
+        --swiper-pagination-bullet-inactive-color: var(--#{variables.$prefix}-c-dark-grey, #787878);
 
         position: absolute;
         display: flex;
@@ -165,7 +165,7 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__characteristic-value {
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 
     &:not(:has(.flat-card__discount)) {
@@ -192,7 +192,7 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__old-price {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 
     &__discount {
@@ -200,7 +200,7 @@ $z-flat-card: content, tag-tiles;
         background-color:  var(--accent-color, var(--common-site-accent));
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-white, #fff));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-white, #fff));
     }
 
     &__tags-wrapper {
@@ -221,12 +221,12 @@ $z-flat-card: content, tag-tiles;
     }
 
     &__tag {
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
 
         width: fit-content;
         padding: functions.spacing-step(1) functions.spacing-step(2);
         white-space: nowrap;
-        background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
     }
 

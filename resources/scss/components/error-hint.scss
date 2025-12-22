@@ -5,7 +5,7 @@
 .error-hint {
     --line-height: 1.2rem;
 
-    @include mixins.text-style($size: 1rem, $lh: var(--line-height, 1.2rem), $color: var(--custom-color, var(--#{variables.$prefix}-red, #fa2727)));
+    @include mixins.text-style($size: 1rem, $lh: var(--line-height, 1.2rem), $color: var(--custom-color, var(--#{variables.$prefix}-c-red, #fa2727)));
 
     display: block;
     height: var(--line-height, 1.2rem);

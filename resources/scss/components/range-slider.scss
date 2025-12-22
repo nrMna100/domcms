@@ -44,15 +44,15 @@
     }
 
     &__input-prefix {
-        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-dark-grey, #787878));
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 
     &__inputs {
         display: flex;
         flex-wrap: nowrap;
         justify-content: space-between;
-        background-color: var(--#{variables.$prefix}-white, #fff);
-        border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
         transition: 0.2s border-color;
     }

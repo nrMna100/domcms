@@ -7,13 +7,13 @@
     &--background {
         &--light {
             &::after {
-                background-color: var(--#{variables.$prefix}-white, #fff);
+                background-color: var(--#{variables.$prefix}-c-white, #fff);
             }
         }
 
         &--dark {
             &::after {
-                background-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+                background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
             }
         }
     }

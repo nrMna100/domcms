@@ -24,7 +24,7 @@
     min-height: 40rem;
     padding: functions.spacing-step(6);
     overflow: hidden;
-    background-color: var( --#{variables.$prefix}-light-grey, #f4f4f4);
+    background-color: var( --#{variables.$prefix}-c-light-grey, #f4f4f4);
     border-radius: var( --#{variables.$prefix}-b-8, 0.8rem);
 
     @mixin active-card-state {
@@ -35,7 +35,7 @@
         & .nonresidential-premise-card__title,
         .nonresidential-premise-card__price,
         .nonresidential-premise-card__descr * {
-            color: var( --#{variables.$prefix}-white, #fff);
+            color: var( --#{variables.$prefix}-c-white, #fff);
         }
     }
 

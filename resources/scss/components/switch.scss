@@ -19,16 +19,16 @@
         cursor: auto;
 
         & .switch__entity {
-            background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
-            border-color: var(--#{variables.$prefix}-dark-grey, #787878);
+            background-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
+            border-color: var(--#{variables.$prefix}-c-dark-grey, #787878);
 
             &::after {
-                background-color: var(--#{variables.$prefix}-silver, #c6c6c6);
+                background-color: var(--#{variables.$prefix}-c-silver, #c6c6c6);
             }
         }
 
         & .switch__label {
-            color: var(--#{variables.$prefix}-dark-grey, #787878);
+            color: var(--#{variables.$prefix}-c-dark-grey, #787878);
         }
     }
 
@@ -55,8 +55,8 @@
         display: block;
         min-width: 4.8rem;
         height: 2.6rem;
-        background-color: var(--#{variables.$prefix}-white, #fff);
-        border: 1px solid var(--#{variables.$prefix}-dark-grey, #787878);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        border: 1px solid var(--#{variables.$prefix}-c-dark-grey, #787878);
         border-radius: 3.2rem;
         transition:
             0.3s background-color,
@@ -67,7 +67,7 @@
             top: var(--offset, 2px);
             left: var(--offset, 2px);
             content: '';
-            background-color: var(--#{variables.$prefix}-black, #151515);
+            background-color: var(--#{variables.$prefix}-c-black, #151515);
             border-radius: 50%;
             transition: 0.3s;
 
@@ -79,7 +79,7 @@
             border-color: var(--input-accent-color);
 
             &::after {
-                background-color: var(--#{variables.$prefix}-white, #fff);
+                background-color: var(--#{variables.$prefix}-c-white, #fff);
                 left: calc(100% - var(--offset, 2px));
                 transform: translateX(-100%);
             }

@@ -9,7 +9,7 @@
 
     &__button {
         @mixin active-button-state {
-            color: var(--#{variables.$prefix}-white, #fff);
+            color: var(--#{variables.$prefix}-c-white, #fff);
             background-color: var(--active-background-color);
             border-color: var(--active-background-color);
         }
@@ -23,7 +23,7 @@
         height: 5rem;
         white-space: nowrap;
         background-color: var(--default-background-color);
-        border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         border-radius: 3rem;
         transition: 0.2s color,
         0.2s border-color,
@@ -63,7 +63,7 @@
         @include mixins.square-size(3rem);
         @include mixins.background-icon-center;
 
-        background-color: var(--#{variables.$prefix}-black, #151515);
+        background-color: var(--#{variables.$prefix}-c-black, #151515);
         border-radius: 50%;
     }
 }

@@ -12,12 +12,12 @@
             background-color: var(--input-accent-color);
 
             & .number-of-rooms__el-label {
-                color: var(--#{variables.$prefix}-white, #fff);
+                color: var(--#{variables.$prefix}-c-white, #fff);
             }
         }
 
         padding: functions.spacing-step(3) functions.spacing-step(5);
-        background-color: var(--#{variables.$prefix}-white, #fff);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
         transition: 0.2s ease background-color;
 
@@ -26,10 +26,10 @@
         }
 
         &:has(.number-of-rooms__el-checkbox[disabled]) {
-            background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+            background-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
 
             & .number-of-rooms__el-label {
-                color: var(--#{variables.$prefix}-silver, #c6c6c6);
+                color: var(--#{variables.$prefix}-c-silver, #c6c6c6);
             }
         }
 

@@ -35,13 +35,13 @@
         justify-content: space-between;
         height: var(--height, 5.6rem);
         padding: functions.spacing-step(3) functions.spacing-step(5);
-        background-color: var(--#{variables.$prefix}-white, #fff);
-        border: var(--border-size, 1px) solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        border: var(--border-size, 1px) solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
         border-radius: var(--#{variables.$prefix}-4, 4px);
         transition: 0.2s ease border-color;
 
         @include mixins.interactive-states($focus-visible: false) {
-            border-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            border-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
 
             &::after {
                 background-color: var(--input-accent-color);
@@ -49,7 +49,7 @@
         }
 
         &:focus {
-            border-color: var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            border-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
 
             &::after {
                 background-color: var(--input-accent-color);
@@ -63,7 +63,7 @@
             top: unset;
             right: unset;
             margin-top: unset;
-            background-color: var(--#{variables.$prefix}-black, #171717);
+            background-color: var(--#{variables.$prefix}-c-black, #171717);
             border: unset;
             mask-image: url('@svg/black-arrow.svg');
             mask-repeat: no-repeat;
@@ -111,7 +111,7 @@
             margin-top: functions.spacing-step(1);
             margin-left: calc(var(--border-size, 1px) * -1);
             overflow: hidden;
-            border: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+            border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
             border-radius: var(--#{variables.$prefix}-4, 4px);
             box-shadow: unset;
 
@@ -129,7 +129,7 @@
                 }
 
                 &:hover .option.disabled:not(:hover) {
-                    background-color: var(--#{variables.$prefix}-mercury, #e8e8e8) !important;
+                    background-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8) !important;
                 }
             }
 
@@ -139,7 +139,7 @@
                 padding: functions.spacing-step(3) functions.spacing-step(5);
                 overflow: hidden;
                 text-overflow: ellipsis;
-                border-bottom: 1px solid var(--#{variables.$prefix}-light-grey, #f4f4f4);
+                border-bottom: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
                 transition:
                     0.2s ease color,
                     0.2s ease border-color;
@@ -152,8 +152,8 @@
                 }
 
                 &.disabled {
-                    color: var(--#{variables.$prefix}-silver, #c6c6c6);
-                    background-color: var(--#{variables.$prefix}-mercury, #e8e8e8);
+                    color: var(--#{variables.$prefix}-c-silver, #c6c6c6);
+                    background-color: var(--#{variables.$prefix}-c-mercury, #e8e8e8);
                 }
 
                 &[data-value=''] {

@@ -37,12 +37,12 @@
     }
 
     & .noUi-connect {
-        background: var(--#{variables.$prefix}-black, #151515);
+        background: var(--#{variables.$prefix}-c-black, #151515);
     }
 
     & .noUi-handle {
         cursor: pointer;
-        background: var(--#{variables.$prefix}-black, #151515);
+        background: var(--#{variables.$prefix}-c-black, #151515);
         border: unset;
         border-radius: 50%;
         box-shadow: unset;
