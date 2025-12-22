@@ -29,7 +29,6 @@ class FormScreen extends Screen
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
 
-        'title' => 'string_value',
         'subtitle' => 'string_value',
 
         'form_submit_label' => 'string_value',
@@ -40,6 +39,7 @@ class FormScreen extends Screen
         'form_submit_icon_fill_color' => 'string_value',
         'form_submit_icon_border_color' => 'string_value',
         'form_submit_background_hover_color' => 'string_value',
+        'form_submit_background_color' => 'string_value',
         'form_submit_label_hover_color' => 'string_value',
         'form_submit_border_hover_color' => 'string_value',
         'form_submit_icon_fill_hover_color' => 'string_value',
@@ -111,8 +111,6 @@ class FormScreen extends Screen
             Layout::split([
                 [
                     Layout::rows([
-                        Input::make('title')
-                            ->title('Заголовок'),
                         Input::make('subtitle')
                             ->title('Подзаголовок'),
                         Input::make('form_submit_label')

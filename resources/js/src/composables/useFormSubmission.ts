@@ -1,5 +1,4 @@
 import { ComputedRef, ref } from 'vue';
-import { inject } from 'vue';
 
 export function useFormSubmission(
     yandexGoal?: ComputedRef<unknown>,

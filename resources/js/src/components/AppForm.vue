@@ -19,7 +19,8 @@ const {
     registerValidator,
 } = useFormValidation();
 
-const yandexGoal = computed(() => props?.yaGoal ?? inject('yandex_default_goal', null));
+const defaultYandexGoal = inject('yandex_default_goal', null);
+const yandexGoal = computed(() => props?.yaGoal ?? defaultYandexGoal);
 
 const { submitForm } = useFormSubmission(yandexGoal, inject('yandex_counter', null));
 

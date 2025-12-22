@@ -94,7 +94,12 @@ provide('filter_menu', filterMenu);
             :menu="buildingProgressMenu"
         />
 
-        <AppFullSizeForm :settingsData="settingsData" :thanksModalMenu="thanksModalMenu" />
+        <AppFullSizeForm
+            v-if="pageData?.form"
+            :data="pageData.form"
+            :settingsData="settingsData"
+            :thanksModalMenu="thanksModalMenu"
+        />
     </Layout>
 
     <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>

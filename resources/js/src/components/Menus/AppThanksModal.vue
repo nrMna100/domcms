@@ -9,7 +9,7 @@ const props = defineProps({
         <p class="title-h2">
             {{ settingsData?.form_success_title }}
         </p>
-        <p class="text">
+        <p class="modal__subtitle text">
             {{ settingsData?.form_success_subtitle }}
         </p>
     </div>

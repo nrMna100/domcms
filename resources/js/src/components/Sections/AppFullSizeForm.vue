@@ -4,9 +4,11 @@ import { ref, watch } from 'vue';
 import AppAgreement from '@/components/AppAgreement.vue';
 import AppInput from '@/components/AppInput.vue';
 import AppButton from '@/components/AppButton.vue';
+import { setButtonColors } from '@/utils/helpers';
 
 const props = defineProps({
     settingsData: Object,
+    data: Object,
     thanksModalMenu: Object,
 });
 
@@ -31,15 +33,29 @@ const handleFormSuccess = () => {
 </script>
 
 <template>
-    <div class="full-size-form section" :style="{ '--background-color': 'green' }">
+    <div
+        class="full-size-form section"
+        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
+        :style="{ '--background-color': data?.fields?.background_color, order: data?.order }"
+        id="form"
+    >
         <div class="container">
-            <h2 class="section__title section__title--color--white full-size-form__title">
-                Заголовок
+            <h2
+                v-if="data?.fields?.block_title"
+                class="section__title section__title--color--white full-size-form__title"
+            >
+                {{ data.fields.block_title }}
             </h2>
 
-            <p class="full-size-form__subtitle text">Подзаголовок</p>
+            <p v-if="data?.fields?.subtitle" class="full-size-form__subtitle text">
+                {{ data.fields.subtitle }}
+            </p>
 
-            <AppForm class="full-size-form__form" @success="handleFormSuccess" :ya-goal="'fsdfgds'">
+            <AppForm
+                class="full-size-form__form"
+                @success="handleFormSuccess"
+                :ya-goal="data?.fields?.form_yandex_metrika_goal"
+            >
                 <template
                     #default="{
                         updateAgreementValidation,
@@ -69,7 +85,7 @@ const handleFormSuccess = () => {
                         @validation="updateFieldValidation"
                     />
 
-                    <AppInput name="email_title" type="hidden" value="Заголовок" />
+                    <AppInput name="email_title" type="hidden" :value="data?.fields?.block_title" />
 
                     <AppButton
                         :button-data="{
@@ -78,12 +94,14 @@ const handleFormSuccess = () => {
                             hasPreloader: true,
                             isLoading: isSubmitting,
                         }"
-                        label="Отправить"
+                        :colors="setButtonColors('form_submit', data?.fields)"
+                        :label="data?.fields?.form_submit_label"
                     />
 
                     <AppAgreement
                         v-model="isAgreed"
                         :agreementText="settingsData?.form_agreement_text"
+                        :customErrorColor="data?.fields?.form_input_error_color"
                         class="full-size-form__agreement"
                         theme="white"
                         @agreementChange="updateAgreementValidation"
