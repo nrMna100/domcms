@@ -6,7 +6,7 @@ import Layout from '@/layouts/Layout.vue';
 import AppFullSizeForm from '@/components/AppFullSizeForm.vue';
 import AppCatalog from '@/components/AppCatalog.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
-import MainScreen from '@/components/MainScreen/MainScreen.vue';
+import AppMainScreen from '@/components/MainScreen/AppMainScreen.vue';
 import AppAnchorsMenu from '@/components/AppAnchorsMenu.vue';
 import AppModal from '@/components/AppModal.vue';
 import AppMain from '@/components/AppMain.vue';
@@ -66,7 +66,11 @@ provide('filter_menu', filterMenu);
         mainClass="main-page"
     >
         <AppMain>
-            <MainScreen v-if="pageData?.slider" :data="pageData.slider" :title="seoData?.title" />
+            <AppMainScreen
+                v-if="pageData?.slider"
+                :data="pageData.slider"
+                :title="seoData?.title"
+            />
 
             <AppCatalog
                 v-if="pageData?.apartments"
