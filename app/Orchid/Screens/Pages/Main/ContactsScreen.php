@@ -35,6 +35,7 @@ class ContactsScreen extends Screen
         'modal_open_button_icon_fill_color' => 'string_value',
         'modal_open_button_icon_border_color' => 'string_value',
         'modal_open_button_background_hover_color' => 'string_value',
+        'modal_open_button_background_color' => 'string_value',
         'modal_open_button_label_hover_color' => 'string_value',
         'modal_open_button_border_hover_color' => 'string_value',
         'modal_open_button_icon_fill_hover_color' => 'string_value',
@@ -42,8 +43,9 @@ class ContactsScreen extends Screen
         'modal_title' => 'string_value',
         'modal_subtitle' => 'string_value',
         'modal_submit_label' => 'string_value',
-        'modal_form_yandex_metrika_goal' => 'string_value',
+        'modal_submit_yandex_goal' => 'string_value',
         'map_icon' => 'attachment',
+        'map_marker_name' => 'string_value',
         'map_latitude' => 'float_value',
         'map_longitude' => 'float_value',
         'map_open_button_label' => 'string_value',
@@ -119,7 +121,7 @@ class ContactsScreen extends Screen
                                 ->title('Подзаголовок'),
                             Input::make('modal_submit_label')
                                 ->title('Лейбл кнопки отправить'),
-                            Input::make('modal_form_yandex_metrika_goal')
+                            Input::make('modal_submit_yandex_goal')
                                 ->title('Цель Яндекс метрики'),
                             Input::make('modal_open_button_label')
                                 ->title('Лейбл кнопки открытия'),
@@ -129,6 +131,8 @@ class ContactsScreen extends Screen
                             ->title('Цвета кнопки открытия'),
                     ],
                     'Яндекс карты' => Layout::rows([
+                        Input::make('map_marker_name')
+                            ->placeholder('Название маркера на карте'),
                         Input::make('map_open_button_label')
                             ->placeholder('Смотреть на карте')
                             ->title('Лейбл кнопки открытия'),
@@ -150,7 +154,7 @@ class ContactsScreen extends Screen
                                 ->max(90)
                                 ->min(-90)
                                 ->step(0.000001)
-                                ->title('Высота')
+                                ->title('Долгота')
                                 ->type('number'),
                         ]),
                         Upload::make('map_icon')

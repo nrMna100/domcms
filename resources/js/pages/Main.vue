@@ -9,7 +9,6 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppMainScreen from '@/components/Sections/MainScreen/AppMainScreen.vue';
 import AppAnchorsMenu from '@/components/Menus/AppAnchorsMenu.vue';
 import AppModal from '@/components/Menus/AppModal.vue';
-import AppMain from '@/components/AppMain.vue';
 import AppThanksModal from '@/components/Menus/AppThanksModal.vue';
 import AppCatalogMobileMenu from '@/components/Menus/AppCatalogMobileMenu.vue';
 import AppAboutProject from '@/components/Sections/AppAboutProject.vue';
@@ -20,6 +19,8 @@ import AppPaymentTypes from '@/components/Sections/AppPaymentTypes.vue';
 import AppNonresidentialPremises from '@/components/Sections/AppNonresidentialPremises.vue';
 import AppBuildingProgress from '@/components/Sections/AppBuildingProgress.vue';
 import AppBuildingProgressMenu from '@/components/Menus/AppBuildingProgressMenu.vue';
+import AppContacts from '@/components/Sections/AppContacts.vue';
+import AppCompanyLocationMenu from '@/components/Menus/AppCompanyLocationMenu.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -43,6 +44,7 @@ const thanksModalMenu = useMenu();
 const anchorsMenu = useMenu();
 const filterMenu = useMenu();
 const buildingProgressMenu = useMenu();
+const companyLocationMenu = useMenu();
 
 provide('yandex_default_goal', props.settingsData?.yandex_default_goal);
 provide('yandex_counter', props.settingsData?.yandex_counter);
@@ -100,6 +102,13 @@ provide('filter_menu', filterMenu);
             :settingsData="settingsData"
             :thanksModalMenu="thanksModalMenu"
         />
+
+        <AppContacts
+            v-if="pageData?.contacts"
+            :data="pageData.contacts"
+            :settingsData="settingsData"
+            :menu="companyLocationMenu"
+        />
     </Layout>
 
     <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
@@ -130,5 +139,14 @@ provide('filter_menu', filterMenu);
         contentClass="sidebar__building-progress"
     >
         <AppBuildingProgressMenu :menu="buildingProgressMenu" :data="pageData.building_steps" />
+    </AppSidebar>
+
+    <AppSidebar
+        v-if="pageData?.contacts"
+        :menu="companyLocationMenu"
+        isFullSize
+        contentClass="sidebar__company-location"
+    >
+        <AppCompanyLocationMenu :data="pageData.contacts" />
     </AppSidebar>
 </template>

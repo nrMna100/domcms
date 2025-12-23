@@ -231,7 +231,7 @@ class ShareCommonData
             'price_postfix' => $settings->where('name', 'price_postfix')->first()?->string_value,
         ];
 
-        foreach ($settings->where('name', 'contacts_phone_number')->where('bool_value', false) as $p) {
+        foreach ($settings->where('name', 'contacts_phone_number') as $p) {
             $data['phones'][] = [
                 'phone' => $p->string_value,
                 'label' => $p->children()->where('name', 'contacts_phone_label')->first()?->string_value,

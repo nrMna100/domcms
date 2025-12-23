@@ -13,6 +13,8 @@
     }
 
     &__content {
+        display: flex;
+        flex-flow: nowrap column;
         overflow-y: scroll;
         transition:
             0.2s translate,
@@ -62,6 +64,7 @@
     }
 
     &__close-btn {
+        flex-shrink: 0;
         position: relative;
         margin-top: functions.spacing-step(2);
         margin-right: functions.spacing-step(3);
@@ -82,9 +85,15 @@
         }
     }
 
-    &__building-progress {
-        margin-top: functions.spacing-step(6);
-        padding-bottom: functions.spacing-step(6);
+    &__building-progress,
+    &__company-location {
+        align-content: center;
+        height: 100%;
+
+        & > * {
+            padding-top: functions.spacing-step(4);
+            padding-bottom: functions.spacing-step(4);
+        }
     }
 }
 
