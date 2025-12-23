@@ -38,8 +38,8 @@ class InfrastructureScreen extends Screen
         'main_geotag_latitude' => 'float_value',
         'main_geotag_longitude' => 'float_value',
         'main_geotag_name' => 'string_value',
-        'common_label_background_hover_color' => 'string_value',
-        'common_label_background_color' => 'string_value',
+        'block_background_hover_color' => 'string_value',
+        'block_label_background_color' => 'string_value',
     ];
     public string $page_slug = 'infrastructure';
     public $groups;
@@ -273,9 +273,9 @@ class InfrastructureScreen extends Screen
                     ])->alignEnd(),
                     Upload::make('main_geotag_icon')
                         ->title('Иконка геометки'),
-                    ColorNullable::make('common_label_background_color')
+                    ColorNullable::make('block_label_background_color')
                         ->title('Общий фон лейбла'),
-                    ColorNullable::make('common_label_background_hover_color')
+                    ColorNullable::make('block_background_hover_color')
                         ->title('Общий фон лейбла при наведении'),
                 ])->title('Настройки')
             ])->ratio('70/30')

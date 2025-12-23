@@ -33,8 +33,8 @@ class GalleryScreen extends Screen
         'block_title' => 'string_value',
         'block_menu_label' => 'string_value',
         'block_bottom_margin' => 'bool_value',
-        'common_label_background_hover_color' => 'string_value',
-        'common_label_background_color' => 'string_value',
+        'block_background_hover_color' => 'string_value',
+        'block_label_background_color' => 'string_value',
     ];
     public string $page_slug = 'gallery';
     public $groups;
@@ -200,9 +200,9 @@ class GalleryScreen extends Screen
                     Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
-                    ColorNullable::make('common_label_background_color')
+                    ColorNullable::make('block_label_background_color')
                         ->title('Общий фон лейбла'),
-                    ColorNullable::make('common_label_background_hover_color')
+                    ColorNullable::make('block_background_hover_color')
                         ->title('Общий фон лейбла при наведении'),
                 ])->title('Настройки')
             ])->ratio('70/30')

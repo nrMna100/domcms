@@ -163,9 +163,9 @@ const handleMarkerClosing = () => {
                             :class="{ 'tag-tiles__button--active': activeTabIndex === 0 }"
                             :style="{
                                 '--default-background-color':
-                                    data?.fields?.common_label_background_color,
+                                    data?.fields?.block_label_background_color,
                                 '--active-background-color':
-                                    data?.fields?.common_label_background_hover_color,
+                                    data?.fields?.block_background_hover_color,
                             }"
                             class="tag-tiles__button"
                             data-geo-points-group-id="all"
@@ -188,10 +188,10 @@ const handleMarkerClosing = () => {
                                 :style="{
                                     '--default-background-color':
                                         item.label_bg_color ??
-                                        data?.fields?.common_label_background_color,
+                                        data?.fields?.block_label_background_color,
                                     '--active-background-color':
                                         item.label_bg_hover_color ??
-                                        data?.fields?.common_label_background_hover_color,
+                                        data?.fields?.block_background_hover_color,
                                     order: item?.order,
                                 }"
                                 class="tag-tiles__button"
