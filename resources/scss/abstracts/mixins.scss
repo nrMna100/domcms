@@ -394,17 +394,52 @@
   }
 }
 
-/* Setting markdown editor styles */
-@mixin markdown-editor($size: 'default', $color: #151515) {
-  & ul,
-  & ol {
-    padding-left: functions.spacing-step(4);
-    margin-top: 0;
-    margin-bottom: 0;
-  }
+/* Setting redactor editor styles */
+@mixin html-redactor($size: 'default', $color-val: #151515) {
+    h1 {
+        @include title-h1;
+    }
+
+    h2 {
+        @include title-h2;
+    }
+
+    h3 {
+        @include title-h3;
+    }
+
+    h4 {
+        @include title-h4;
+    }
+
+    & ol {
+        @include reset-list;
+    }
+
+    & li {
+        &::before {
+            margin-right: functions.spacing-step(3);
+        }
+
+        &[data-list="ordered"] {
+            counter-increment: list-item;
+
+            &::before {
+                content: counter(list-item) ".";
+                color: var(--#{variables.$prefix}-c-black, #151515);
+            }
+        }
+
+        &[data-list="bullet"] {
+            &::before {
+                color: var(--#{variables.$prefix}-c-black, #151515);
+                content: "\2022";
+            }
+        }
+    }
 
   & a {
-    color: $color;
+    color: $color-val;
   }
 
   & strong {
@@ -412,39 +447,45 @@
   }
 
   @if $size == 'default' {
-    & ul,
     & ol {
       & > * + * {
         margin-top: functions.spacing-step(2);
       }
     }
 
+    & li::before {
+      font-size: 1.6rem;
+    }
+
     & p,
     li {
-      @include text-style(1.6rem, 'auto', 500, $color);
+      @include text-style($size: 1.6rem, $color: $color-val);
 
       @include breakpoint('small-phones') {
         @include text-scale(1.4rem);
       }
     }
 
-    & > * + *:is(ol, ul, p) {
+    & > * + *:is(ol, p) {
       margin-top: functions.spacing-step(4);
     }
   } @else if $size == 'small' {
-    & ul,
     & ol {
       & > * + * {
         margin-top: functions.spacing-step(1);
       }
     }
 
-    & p,
-    li {
-      @include text-style(1.2rem, 'auto', 500, $color);
+    & li::before {
+      font-size: 1.2rem;
     }
 
-    & > * + *:is(ol, ul, p) {
+      & p,
+    li {
+      @include text-style($size: 1.2rem, $color: $color-val);
+    }
+
+    & > * + *:is(ol, p) {
       margin-top: functions.spacing-step(2);
     }
   }
@@ -455,5 +496,41 @@
     &:is(svg) path {
         fill: var(--ui-c-dark-grey);
         opacity: 0.5;
+    }
+}
+
+@mixin title-h1 {
+    @include text-style($size: 4.8rem, $weight: 600, $color: false);
+
+    @include breakpoint('large-desktops') {
+        @include text-scale(3.6rem);
+    }
+
+    @include breakpoint("phones") {
+        @include text-scale(2.8rem);
+    }
+}
+
+@mixin title-h2 {
+    @include text-style($size: 3.6rem, $weight: 600, $color: false);
+
+    @include breakpoint("phones") {
+        @include text-scale(2.4rem);
+    }
+}
+
+@mixin title-h3 {
+    @include text-style($size: 2.4rem, $weight: 600, $color: false);
+
+    @include breakpoint("phones") {
+        @include text-scale(1.8rem);
+    }
+}
+
+@mixin title-h4 {
+    @include text-style($size: 2rem, $weight: 600, $color: false);
+
+    @include breakpoint('phones') {
+        @include text-scale(1.6rem);
     }
 }

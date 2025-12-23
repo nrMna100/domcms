@@ -72,7 +72,7 @@
     }
 
     &__descr {
-        @include mixins.markdown-editor;
+        @include mixins.html-redactor;
     }
 }
 
@@ -104,6 +104,6 @@
     &__descr {
         margin-top: auto;
 
-        @include mixins.markdown-editor;
+        @include mixins.html-redactor;
     }
 }

@@ -33,7 +33,7 @@
     }
 
     &__text {
-        @include mixins.markdown-editor();
+        @include mixins.html-redactor();
 
         & a {
             color: var(--active-link-color);

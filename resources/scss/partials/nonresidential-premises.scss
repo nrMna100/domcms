@@ -99,7 +99,7 @@
             transition: 0.3s color;
         }
 
-        @include mixins.markdown-editor;
+        @include mixins.html-redactor;
     }
 
     &__open-modal-btn {

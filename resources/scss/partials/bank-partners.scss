@@ -114,6 +114,6 @@
     }
 
     &__descr {
-        @include mixins.markdown-editor('small', var(--#{variables.$prefix}-c-dark-grey, #787878));
+        @include mixins.html-redactor('small', var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 }

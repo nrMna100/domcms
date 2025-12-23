@@ -69,8 +69,8 @@ class PolicyScreen extends Screen
         return [
             Layout::split([
                 Layout::rows([
-                    Input::make('title'),
-                    Quill::make('content'),
+                    Input::make('title')->title("Заголовок"),
+                    Quill::make('content')->title("Контент"),
                 ]),
                 SeoRows::class
             ])->ratio('70/30'),

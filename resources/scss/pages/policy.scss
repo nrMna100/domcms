@@ -1,0 +1,12 @@
+@use "../abstracts/functions";
+@use "../abstracts/mixins";
+
+.policy-page {
+    &__html-redactor {
+        @include mixins.html-redactor;
+    }
+
+    & ~ .footer {
+        @include mixins.section-spacing;
+    }
+}

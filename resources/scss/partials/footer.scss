@@ -16,7 +16,7 @@
             }
 
             & .footer__descr {
-                @include mixins.markdown-editor('small');
+                @include mixins.html-redactor('small');
             }
 
             & .footer__development-company svg path {
@@ -35,7 +35,7 @@
             }
 
             & .footer__descr {
-                @include mixins.markdown-editor('small', var(--#{variables.$prefix}-c-white, #fff));
+                @include mixins.html-redactor('small', var(--#{variables.$prefix}-c-white, #fff));
             }
 
             & .footer__development-company svg path {

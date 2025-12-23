@@ -31,7 +31,7 @@
     }
 
     &__descr {
-        @include mixins.markdown-editor;
+        @include mixins.html-redactor;
     }
 
     &__slider {
@@ -232,7 +232,7 @@
     &__descr {
         margin-top: functions.spacing-step(3);
         transition: 0.2s opacity;
-        @include mixins.markdown-editor;
+        @include mixins.html-redactor;
 
         @include mixins.breakpoint('desktops', min) {
             opacity: 0;

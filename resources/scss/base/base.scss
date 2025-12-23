@@ -1,5 +1,6 @@
 @use '../abstracts/mixins';
 @use '../abstracts/variables';
+@use '../abstracts/functions';
 
 .preload-transitions * {
     animation: none !important;
@@ -61,39 +62,19 @@ a[href^='tel:'] {
 }
 
 .title-h1 {
-    @include mixins.text-style($size: 4.8rem, $weight: 600, $color: false);
-
-    @include mixins.breakpoint('large-desktops') {
-        @include mixins.text-scale(3.6rem);
-    }
-
-    @include mixins.breakpoint("phones") {
-        @include mixins.text-scale(2.8rem);
-    }
+    @include mixins.title-h1;
 }
 
 .title-h2 {
-    @include mixins.text-style($size: 3.6rem, $weight: 600, $color: false);
-
-    @include mixins.breakpoint("phones") {
-        @include mixins.text-scale(2.4rem);
-    }
+    @include mixins.title-h2;
 }
 
 .title-h3 {
-    @include mixins.text-style($size: 2.4rem, $weight: 600, $color: false);
-
-    @include mixins.breakpoint("phones") {
-        @include mixins.text-scale(1.8rem);
-    }
+    @include mixins.title-h3;
 }
 
 .title-h4 {
-    @include mixins.text-style($size: 2rem, $weight: 600, $color: false);
-
-    @include mixins.breakpoint('phones') {
-        @include mixins.text-scale(1.6rem);
-    }
+    @include mixins.title-h4;
 }
 
 .text {
@@ -106,4 +87,36 @@ a[href^='tel:'] {
 
 .small-text {
     @include mixins.text-style($size: 1.2rem, $color: false);
+}
+
+table {
+    width: 100%;
+    overflow: hidden;
+
+    & tr {
+        background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+
+    & th {
+        @include mixins.text-style(1.6rem);
+
+        @include mixins.breakpoint('small-phones') {
+            @include mixins.text-scale(1.4rem);
+        }
+    }
+
+    & td,
+    th {
+        padding: functions.spacing-step(4);
+
+        @include mixins.html-redactor;
+
+        @include mixins.breakpoint('phones') {
+            padding: functions.spacing-step(2);
+        }
+    }
 }
