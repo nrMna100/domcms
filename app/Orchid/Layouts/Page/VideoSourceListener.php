@@ -43,6 +43,7 @@ class VideoSourceListener extends Listener
                     ])
                     ->title('Источник данных'),
                 Attach::make('video')
+                    ->accept('mp4')
                     ->canSee($this->query->get('video_source') === 'local')
                     ->title('Видеофайл'),
                 Input::make('dzen_id')
@@ -93,6 +94,7 @@ class VideoSourceListener extends Listener
     public function handle(Repository $repository, Request $request): Repository
     {
         return $repository
+            ->set('preview', $request->get('preview'))
             ->set('video_source', $request->input('video_source'));
     }
 }
