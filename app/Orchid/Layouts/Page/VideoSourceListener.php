@@ -43,7 +43,10 @@ class VideoSourceListener extends Listener
                     ])
                     ->title('Источник данных'),
                 Attach::make('video')
-                    ->accept('mp4')
+                    ->accept('video/*')
+                    ->errorTypeMessage('Некорректный формат, разрешён только .mp4')
+                    ->errorMaxSizeMessage('Некорректный размер, максимум 50 мб')
+                    ->maxSize(50)
                     ->canSee($this->query->get('video_source') === 'local')
                     ->title('Видеофайл'),
                 Input::make('dzen_id')

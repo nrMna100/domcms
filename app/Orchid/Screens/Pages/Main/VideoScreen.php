@@ -29,7 +29,7 @@ class VideoScreen extends Screen
 
         'preview' => 'attachment',
         'video' => 'attachment',
-        'video_source' => 'string',
+        'video_source' => 'string_value',
         'dzen_id' => 'string_value',
         'rutube_id' => 'string_value',
         'vk_id' => 'string_value',
