@@ -21,9 +21,9 @@ const {
 
 const defaultYandexGoal = inject('yandex_default_goal', null);
 const yandexGoal = computed(() => props?.yaGoal ?? defaultYandexGoal);
+const yandexCounter = inject('yandex_counter', null);
 
-const { submitForm } = useFormSubmission(yandexGoal, inject('yandex_counter', null));
-
+const { submitForm } = useFormSubmission(yandexGoal, yandexCounter);
 const formRef = ref<HTMLFormElement>();
 
 const handleSubmit = async (event: Event) => {
