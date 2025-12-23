@@ -21,6 +21,7 @@ import AppBuildingProgress from '@/components/Sections/AppBuildingProgress.vue';
 import AppBuildingProgressMenu from '@/components/Menus/AppBuildingProgressMenu.vue';
 import AppContacts from '@/components/Sections/AppContacts.vue';
 import AppCompanyLocationMenu from '@/components/Menus/AppCompanyLocationMenu.vue';
+import AppAboutBuilder from '@/components/Sections/AppAboutBuilder.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -108,6 +109,11 @@ provide('filter_menu', filterMenu);
             :data="pageData.contacts"
             :settingsData="settingsData"
             :menu="companyLocationMenu"
+        />
+
+        <AppAboutBuilder
+            v-if="pageData?.about_developer"
+            :data="pageData.about_developer"
         />
     </Layout>
 

@@ -369,7 +369,7 @@ class   MainController extends Controller
 
                 foreach ($block->fields()->where('name', 'card_title')->get() as $card) {
                     $cards[] = [
-                        'title' => $card->int_value,
+                        'title' => $card->string_value,
                         'subtitle' => $card->fields()->where('name', 'card_subtitle')->first()?->string_value,
                         'description' => $card->fields()->where('name', 'card_text')->first()?->text_value
                     ];

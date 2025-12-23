@@ -3,7 +3,7 @@
 namespace App\Orchid\Screens\Pages\Main;
 
 use App\Models\Field;
-use App\Orchid\Layouts\Page\ModalLayout;
+use App\Orchid\Fields\ColorNullable;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -31,6 +31,7 @@ class AboutDeveloperScreen extends Screen
         'block_bottom_margin' => 'bool_value',
         'title' => 'string_value',
         'description' => 'text_value',
+        'accent_color' => 'text_value',
     ];
 
     /**
@@ -116,7 +117,6 @@ class AboutDeveloperScreen extends Screen
                 Layout::accordion([
                     'Текстовый блок' => Layout::rows([
                         Input::make('title')
-                            ->help('sdfsdf')
                             ->title('Заголовок'),
                         Quill::make('description')
                             ->title('Текст')
@@ -163,6 +163,8 @@ class AboutDeveloperScreen extends Screen
                     Switcher::make('block_bottom_margin')
                         ->placeholder('Добавлять нижний отступ')
                         ->sendTrueOrFalse(),
+                    ColorNullable::make('accent_color')
+                        ->title('Акцентный цвет')
                 ])->title('Настройки')
             ])->ratio('70/30')
         ];
@@ -173,7 +175,7 @@ class AboutDeveloperScreen extends Screen
         $card = $request->has('id') ? Field::find($request->get('id')) : null;
         if ($card) {
             return [
-                'card_title' => $card->int_value,
+                'card_title' =>  $card->string_value,
                 'card_subtitle' => $card->fields()->where('name', 'card_subtitle')->first()?->string_value,
                 'card_text' => $card->fields()->where('name', 'card_text')->first()?->text_value,
             ];

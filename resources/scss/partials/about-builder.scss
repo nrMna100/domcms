@@ -1,0 +1,109 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.about-builder {
+    --gap: 2.5rem;
+
+    &__row-wrapper {
+        display: grid;
+        gap: var(--gap, 2.5rem);
+
+        &:has(+ .about-builder__card-list) {
+            @include mixins.breakpoint('large-desktops', min) {
+                grid-template-columns: repeat(4, 1fr);
+
+                & .about-builder__title,
+                & .about-builder__info {
+                    grid-column: 2 span;
+                }
+            }
+        }
+
+        &:not(:has(+ .about-builder__card-list)) {
+            @include mixins.breakpoint('large-desktops', min) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @include mixins.breakpoint('large-desktops') {
+            gap: functions.spacing-step(8);
+        }
+
+        @include mixins.breakpoint('phones') {
+            gap: functions.spacing-step(6);
+        }
+    }
+
+    &__card-list {
+        @include mixins.reset-list($margin-top: false);
+
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--gap, 2.5rem);
+        margin-top: functions.spacing-step(13);
+
+        @include mixins.breakpoint('large-desktops') {
+            grid-template-columns: repeat(2, 1fr);
+            margin-top: functions.spacing-step(8);
+        }
+
+        @include mixins.breakpoint('phones') {
+            gap: functions.spacing-step(4);
+            margin-top: functions.spacing-step(4);
+        }
+    }
+}
+
+.about-builder-info {
+    &__title {
+        & b,
+        strong {
+            color: var(--accent-color, var(--common-site-accent));
+        }
+
+        & + * {
+            margin-top: functions.spacing-step(6);
+
+            @include mixins.breakpoint('phones') {
+                margin-top: functions.spacing-step(4);
+            }
+        }
+    }
+
+    &__descr {
+        @include mixins.markdown-editor;
+    }
+}
+
+.about-builder-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-flow: column nowrap;
+    min-height: 28.8rem;
+    padding: functions.spacing-step(4);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+    @include mixins.breakpoint('phones') {
+        min-height: 22rem;
+    }
+
+    &__title {
+        color: var(--accent-color, var(--common-site-accent));
+    }
+
+    &__subtitle {
+        color: var(--accent-color, var(--common-site-accent));
+
+        &:has(+ .about-builder-card__descr) {
+            margin-bottom: functions.spacing-step(4);
+        }
+    }
+
+    &__descr {
+        margin-top: auto;
+
+        @include mixins.markdown-editor;
+    }
+}
