@@ -22,6 +22,7 @@ import AppBuildingProgressMenu from '@/components/Menus/AppBuildingProgressMenu.
 import AppContacts from '@/components/Sections/AppContacts.vue';
 import AppCompanyLocationMenu from '@/components/Menus/AppCompanyLocationMenu.vue';
 import AppAboutBuilder from '@/components/Sections/AppAboutBuilder.vue';
+import AppVideo from '@/components/Sections/AppVideo.vue';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -114,6 +115,11 @@ provide('filter_menu', filterMenu);
         <AppAboutBuilder
             v-if="pageData?.about_developer"
             :data="pageData.about_developer"
+        />
+
+        <AppVideo
+            v-if="pageData?.video"
+            :data="pageData.video"
         />
     </Layout>
 
