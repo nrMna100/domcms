@@ -65,7 +65,11 @@ class GalleryScreen extends Screen
 
         // Дополнительные поля
         foreach (self::$additional_fields as $name => $type) {
-            $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;
+            if ($type !== 'attachment') {
+                $data[$name] = $parent->fields()->where('name', $name)->first()?->$type;
+            } else {
+                $data[$name] = $parent->fields()->where('name', $name)->first()?->attachments()->first()?->id;
+            }
         }
 
         return $data;

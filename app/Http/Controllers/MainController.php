@@ -20,6 +20,7 @@ use App\Orchid\Screens\Pages\Main\InfrastructureScreen;
 use App\Orchid\Screens\Pages\Main\NonResidentialScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use App\Orchid\Screens\Pages\Main\SliderScreen;
+use App\Orchid\Screens\Pages\Main\VideoScreen;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -411,6 +412,23 @@ class   MainController extends Controller
                 }
 
                 $page_data['form'] = [
+                    'fields' => $additionalFields,
+                    'order' => $block->order,
+                ];
+            }
+            if ($block->string_value === 'video') {
+                $additionalFields = [];
+
+                foreach (VideoScreen::getAdditionalFields() as $name => $type) {
+                    if ($type === 'attachment') {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)
+                            ->first()?->attachments()->first()?->url();
+                    } else {
+                        $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+                    }
+                }
+
+                $page_data['video'] = [
                     'fields' => $additionalFields,
                     'order' => $block->order,
                 ];

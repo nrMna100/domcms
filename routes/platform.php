@@ -100,6 +100,11 @@ $mainPages = [
         'title' => 'Полноразмерная форма',
         'screen' => App\Orchid\Screens\Pages\Main\FormScreen::class
     ],
+    [
+        'slug' => 'video',
+        'title' => 'Видео о ЖК',
+        'screen' => App\Orchid\Screens\Pages\Main\VideoScreen::class
+    ],
 ];
 foreach ($mainPages as $page) {
     Route::screen("/pages/main/{$page['slug']}", $page['screen'])

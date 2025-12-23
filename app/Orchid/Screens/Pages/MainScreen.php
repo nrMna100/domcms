@@ -153,6 +153,10 @@ class MainScreen extends Screen
             'form' => (object)[
                 'name' => 'Полноразмерная форма',
                 'order' => 11
+            ],
+            'video' => (object)[
+                'name' => 'Видео о ЖК',
+                'order' => 12
             ]
         ];
 
