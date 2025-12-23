@@ -67,7 +67,9 @@ class DataSourceListener extends Listener
     public function handle(Repository $repository, Request $request): Repository
     {
         return $repository
-            ->set('title', $request->input('title'))
+            ->set('block_title', $request->input('block_title'))
+            ->set('block_menu_label', $request->input('block_menu_label'))
+            ->set('block_bottom_margin', $request->input('block_bottom_margin'))
             ->set('data_source', $request->input('data_source'));
     }
 }
