@@ -246,7 +246,7 @@ class ShareCommonData
                 'telegram_icon_bg' => $p->children()->where('name', 'contacts_telegram_icon_bg')->first()?->string_value,
             ];
         }
-        foreach ($settings->where('name', 'snippet_name')->where('bool_value', true)->orderBy('order') as $s) {
+        foreach ($settings->where('name', 'snippet_name')->where('bool_value', true)->sortBy('order') as $s) {
             $data['snippets'][] = [
                 'id' => $s->id,
                 'order' => $s->order,
