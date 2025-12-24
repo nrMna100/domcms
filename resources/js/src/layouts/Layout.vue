@@ -4,7 +4,9 @@ import AppFooter from '@/components/AppFooter.vue';
 import { Head } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
 import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
-import initializeLeadgets from '@/utils/initializeLeadgets';
+import { initializeLeadgets } from '@/utils/helpers';
+import { initializeYandexMetrica } from '@/utils/helpers';
+import { setSnippets } from '@/utils/helpers';
 
 import HeadData = App.Data.HeadData;
 import SeoData = App.Data.SeoData;
@@ -69,6 +71,8 @@ const setCssVariables = () => {
 
 onMounted(() => {
     initializeLeadgets(props.settingsData?.leadgets);
+    initializeYandexMetrica(props.settingsData?.yandex_counter);
+    setSnippets(props.settingsData?.snippets);
     setCssVariables();
 });
 </script>

@@ -228,6 +228,7 @@ class ShareCommonData
             'yandex_default_goal' => $settings->where('name', 'yandex_default_goal')->first()?->string_value,
             'yandex_map_api_key' => $settings->where('name', 'yandex_map_api_key')->first()?->string_value,
             'phones' => [],
+            'snippets' => [],
             'price_prefix' => $settings->where('name', 'price_prefix')->first()?->string_value,
             'price_postfix' => $settings->where('name', 'price_postfix')->first()?->string_value,
         ];
@@ -249,7 +250,6 @@ class ShareCommonData
         foreach ($settings->where('name', 'snippet_name')->where('bool_value', true)->sortBy('order') as $s) {
             $data['snippets'][] = [
                 'id' => $s->id,
-                'order' => $s->order,
                 'name' => $s->string_value,
                 'place' => $s->children()->where('name', 'snippet_place')->first()?->string_value,
                 'code' => $s->children()->where('name', 'snippet_code')->first()?->text_value,

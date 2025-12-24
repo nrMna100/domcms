@@ -39,6 +39,7 @@ class SettingsData extends Data
         public ?string $yandex_default_goal,
         public ?string $yandex_map_api_key,
         public ?array $phones,
+        public ?array $snippets,
         public ?string $price_prefix,
         public ?string $price_postfix,
     ) {}
