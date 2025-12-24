@@ -6,19 +6,22 @@ use App\Http\Middleware\ShareCommonData;
 use App\Models\Settings;
 use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Fields\Attach;
+use Orchid\Screen\Fields\Code;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
+use Orchid\Screen\Sight;
 use Orchid\Screen\TD;
+use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
 use ReflectionException;
@@ -134,6 +137,7 @@ class SiteSettingsScreen extends Screen
 
         // Базовые данные
         $data['phones'] = $settings->where('name', 'contacts_phone_number');
+        $data['snippets'] = $settings->where('name', 'snippet_name');
 
         foreach (self::$types as $name => $type) {
             if ($type === 'attachment') {
@@ -174,6 +178,11 @@ class SiteSettingsScreen extends Screen
                 ->method('addOrEditPhone')
                 ->modal('addOrEditPhoneModal')
                 ->modalTitle('Добавление телефона'),
+            ModalToggle::make('Добавить сниппет')
+                ->icon('plus-square')
+                ->method('addOrEditSnippet')
+                ->modal('addOrEditSnippetModal')
+                ->modalTitle('Добавление сниппета'),
             Button::make('Сохранить')
                 ->canSee(auth()->user()->hasAnyAccess(['platform.access.admin', 'site.settings']))
                 ->icon('save')
@@ -226,6 +235,32 @@ class SiteSettingsScreen extends Screen
                 ->applyButton('Сохранить')
                 ->async('asyncGetPhone')
                 ->title('Редактирование телефона')
+                ->withoutCloseButton(),
+            Layout::modal('addOrEditSnippetModal', [
+                Layout::rows([
+                    Input::make('snippet_name')
+                        ->help('Для добавления Яндекс.Метрики укажите код счетчика в секции "Настройка внешних сервисов"')
+                        ->title('Название'),
+                    Switcher::make('snippet_status')
+                        ->title('Состояние')
+                        ->sendTrueOrFalse(),
+                    Select::make('snippet_place')
+                        ->help("
+                            Шапка - перед закрывающим тегом </head>
+                            <br>Подвал - перед закрывающим тегом </footer>
+                        ")
+                        ->options([
+                            'header' => 'Шапка',
+                            'footer' => 'Подвал'
+                        ])
+                        ->title('Место вставки'),
+                    Code::make('snippet_code')
+                        ->title('Код')
+                ])
+            ])
+                ->applyButton('Сохранить')
+                ->async('asyncGetSnippet')
+                ->title('Редактирование сниппета')
                 ->withoutCloseButton(),
             Layout::accordion([
                 'Шапка' => [
@@ -497,6 +532,43 @@ class SiteSettingsScreen extends Screen
                     Input::make('price_postfix')
                         ->placeholder('руб.')
                         ->title('Постфикс цены'),
+                ]),
+                'Сниппеты' => Layout::sortable('snippets', [
+                    Sight::make()->render(function ($snippet) {
+                        if ($snippet->bool_value) {
+                            $name = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="#008000" class="bi bi-circle-fill" viewBox="0 0 16 16">
+                                      <circle cx="7" cy="7" r="7"></circle>
+                                    </svg>';
+                        } else {
+                            $name = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="#dc3545" class="bi bi-circle-fill" viewBox="0 0 16 16">
+                                      <circle cx="7" cy="7" r="7"></circle>
+                                    </svg>';
+                        }
+                        $place = $snippet->children()->where('name', 'snippet_place')->first()?->string_value;
+                        $place = $place === 'header' ? 'Шапка' : 'Подвал';
+
+                        $name .= "<span class='ms-2'>$snippet->string_value</span>";
+                        $name .= "<span class='ms-2'>[$place]</span>";
+                        return $name;
+                    }),
+                    Sight::make('id')->render(function ($snippet) {
+                        return ModalToggle::make('Редактировать')
+                            ->icon('pencil')
+                            ->method('addOrEditSnippet')
+                            ->modal('addOrEditSnippetModal')
+                            ->modalTitle('Редактирование сниппета')
+                            ->parameters([
+                                'id' => $snippet->id,
+                            ]);
+                    }),
+                    Sight::make('id')->render(function ($snippet) {
+                        return Button::make('Удалить')
+                            ->icon('trash')
+                            ->method('deleteSnippet')
+                            ->parameters([
+                                'id' => $snippet->id,
+                            ]);
+                    }),
                 ])
             ]),
         ];
@@ -578,6 +650,62 @@ class SiteSettingsScreen extends Screen
             $s->delete();
         });
         $phone->delete();
+    }
+
+    public function asyncGetSnippet(Request $request):array{
+        if ($request->has('id')) {
+            $snippet = Settings::find($request->get('id'));
+
+            return [
+                'snippet_name' => $snippet->string_value,
+                'snippet_status' => $snippet->bool_value,
+                'snippet_place' => $snippet->children()->where('name', 'snippet_place')->first()?->string_value,
+                'snippet_code' => $snippet->children()->where('name', 'snippet_code')->first()?->text_value,
+            ];
+        }
+
+        return [];
+    }
+
+    public function addOrEditSnippet(Request $request):void
+    {
+        if ($request->has('snippet_code') && str_contains($request->get('snippet_code'), 'ym(')) {
+            Alert::error('Для добавления Яндекс.Метрики укажите код счетчика в секции "Настройка внешних сервисов"');
+        } else {
+            $snippet = Settings::where([
+                'name' => 'snippet_name',
+                'string_value' => $request->get('snippet_name')
+            ])->firstOrNew();
+
+            $snippet->fill([
+                'name' => 'snippet_name',
+                'string_value' => $request->get('snippet_name'),
+                'bool_value' => $request->get('snippet_status')
+            ])->save();
+
+            foreach ([
+                         'snippet_place' => 'string_value',
+                         'snippet_code' => 'text_value',
+                     ] as $name => $type) {
+                $snippet->children()->where('name', $name)->updateOrCreate([
+                    'name' => $name,
+                ], [
+                    $type => $request->get($name)
+                ]);
+            }
+
+            Toast::success('Информация успешно сохранена');
+        }
+    }
+
+    public function deleteSnippet(Request $request):void
+    {
+        $snippet = Settings::find($request->get('id'));
+
+        $snippet->children()->each(function ($s) {
+            $s->delete();
+        });
+        $snippet->delete();
     }
 
     public function save(Request $request): void
