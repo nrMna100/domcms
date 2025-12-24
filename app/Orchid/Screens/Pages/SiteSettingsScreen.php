@@ -533,8 +533,8 @@ class SiteSettingsScreen extends Screen
                         ->placeholder('руб.')
                         ->title('Постфикс цены'),
                 ]),
-                'Сниппеты' => Layout::sortable('snippets', [
-                    Sight::make()->render(function ($snippet) {
+                'Сниппеты' => Layout::table('snippets', [
+                    TD::make('Название')->render(function ($snippet) {
                         if ($snippet->bool_value) {
                             $name = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="#008000" class="bi bi-circle-fill" viewBox="0 0 16 16">
                                       <circle cx="7" cy="7" r="7"></circle>
@@ -551,24 +551,27 @@ class SiteSettingsScreen extends Screen
                         $name .= "<span class='ms-2'>[$place]</span>";
                         return $name;
                     }),
-                    Sight::make('id')->render(function ($snippet) {
-                        return ModalToggle::make('Редактировать')
-                            ->icon('pencil')
-                            ->method('addOrEditSnippet')
-                            ->modal('addOrEditSnippetModal')
-                            ->modalTitle('Редактирование сниппета')
-                            ->parameters([
-                                'id' => $snippet->id,
+                    TD::make()->render(function ($snippet) {
+                        return DropDown::make()
+                            ->icon('three-dots-vertical')
+                            ->list([
+                                ModalToggle::make('Редактировать')
+                                    ->icon('pencil')
+                                    ->method('addOrEditSnippet')
+                                    ->modal('addOrEditSnippetModal')
+                                    ->modalTitle('Редактирование сниппета')
+                                    ->parameters([
+                                        'id' => $snippet->id,
+                                    ]),
+                                Button::make('Удалить')
+                                    ->icon('trash')
+                                    ->method('deleteSnippet')
+                                    ->parameters([
+                                        'id' => $snippet->id,
+                                    ])
                             ]);
-                    }),
-                    Sight::make('id')->render(function ($snippet) {
-                        return Button::make('Удалить')
-                            ->icon('trash')
-                            ->method('deleteSnippet')
-                            ->parameters([
-                                'id' => $snippet->id,
-                            ]);
-                    }),
+                    })
+                        ->alignRight(),
                 ])
             ]),
         ];
