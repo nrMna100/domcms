@@ -18,13 +18,13 @@ html {
         scrollbar-gutter: stable;
     }
 
-    &:has(.main-content > .main-screen--full-size:first-child) {
+    &:has(.header--full-size) {
         scroll-padding-block-start: calc(
             var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-header-content-offset, 2rem)
         );
     }
 
-    &:not(:has(.main-content > .main-screen--full-size:first-child)) {
+    &:not(:has(.header--full-size)) {
         scroll-padding-block-start: calc(
             var(--#{variables.$prefix}-header-height, 7rem) + var(--#{variables.$prefix}-header-margin-top, 2rem) +
             var(--#{variables.$prefix}-header-content-offset, 2rem)

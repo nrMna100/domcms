@@ -31,6 +31,7 @@ class SiteSettingsScreen extends Screen
         'header_height' => 'int_value',
         'header_logo_max_width' => 'int_value',
         'header_logo_max_height' => 'int_value',
+        'header_full_screen' => 'bool_value',
         'header_favicon_512' => 'attachment',
         'header_favicon_192' => 'attachment',
         'header_favicon_180' => 'attachment',
@@ -256,7 +257,10 @@ class SiteSettingsScreen extends Screen
                                     ->placeholder(40)
                                     ->title('Высота логотипа')
                                     ->type('number'),
-                                ])
+                                ]),
+                            Switcher::make('header_full_screen')
+                                ->placeholder('Полноэкранная шапка')
+                                ->sendTrueOrFalse(),
                         ])
                     ])->ratio('20/80'),
                     Layout::rows([

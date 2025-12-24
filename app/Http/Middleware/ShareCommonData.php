@@ -97,6 +97,7 @@ class ShareCommonData
                 'header_height' => $settings->where('name', 'header_height')->first()?->int_value,
                 'header_logo_max_width' => $settings->where('name', 'header_logo_max_width')->first()?->int_value,
                 'header_logo_max_height' => $settings->where('name', 'header_logo_max_height')->first()?->int_value,
+                'header_full_screen' => $settings->where('name', 'header_full_screen')->first()?->bool_value,
             ])
         ];
     }

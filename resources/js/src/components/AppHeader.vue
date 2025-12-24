@@ -28,7 +28,13 @@ const menu = inject('anchors_menu', null);
 </script>
 
 <template>
-    <header class="header" :class="{ 'header--is-scrolled': isScrolled }">
+    <header
+        class="header"
+        :class="{
+            'header--is-scrolled': isScrolled,
+            'header--full-size': headerData?.settings?.header_full_screen,
+        }"
+    >
         <div class="header__wrapper">
             <div class="header__content">
                 <div class="header__logo-hamburger-wrapper">

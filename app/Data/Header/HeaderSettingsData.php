@@ -11,6 +11,7 @@ class HeaderSettingsData extends Data
     public function __construct(
         public ?int $header_height,
         public ?int $header_logo_max_width,
-        public ?int $header_logo_max_height
+        public ?int $header_logo_max_height,
+        public ?bool $header_full_screen
     ) {}
 }
