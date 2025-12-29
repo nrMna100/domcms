@@ -9,8 +9,6 @@ const props = defineProps({
 });
 
 function scrollTo(event: Event) {
-    event.preventDefault();
-
     props?.menu?.close();
 
     setTimeout(() => {
@@ -28,7 +26,11 @@ function scrollTo(event: Event) {
             <nav>
                 <ul class="anchors-menu__list">
                     <li v-for="item in headerData.menu">
-                        <a class="anchors-menu__link" :href="`#${item.url}`" @click="scrollTo">
+                        <a
+                            class="anchors-menu__link"
+                            :href="`#${item.url}`"
+                            @click.prevent="scrollTo"
+                        >
                             {{ item.label }}
                         </a>
                     </li>

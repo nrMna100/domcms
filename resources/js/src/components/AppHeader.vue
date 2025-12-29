@@ -11,8 +11,6 @@ const props = defineProps({
     headData: Object as PropType<HeadData>,
 });
 function scrollTo(event: Event) {
-    event.preventDefault();
-
     document.getElementById(event.target?.hash?.substring(1))?.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
@@ -73,7 +71,11 @@ const menu = inject('anchors_menu', null);
                 <nav v-if="headerData?.menu?.length > 0">
                     <ul class="anchor-menu header__anchor-menu">
                         <li v-for="item in headerData!.menu">
-                            <a :href="`#${item.url}`" class="anchor-menu__item" @click="scrollTo">
+                            <a
+                                :href="`#${item.url}`"
+                                class="anchor-menu__item"
+                                @click.prevent="scrollTo"
+                            >
                                 {{ item.label }}
                             </a>
                         </li>

@@ -26,9 +26,7 @@ const yandexCounter = inject('yandex_counter', null);
 const { submitForm } = useFormSubmission(yandexGoal, yandexCounter);
 const formRef = ref<HTMLFormElement>();
 
-const handleSubmit = async (event: Event) => {
-    event.preventDefault();
-
+const handleSubmit = async () => {
     if (!validateAllFields() || isSubmitting.value) return;
 
     setSubmitting(true);
@@ -44,7 +42,7 @@ const handleSubmit = async (event: Event) => {
 </script>
 
 <template>
-    <form ref="formRef" @submit="handleSubmit">
+    <form ref="formRef" @submit.prevent="handleSubmit">
         <slot
             :is-form-valid="isFormValid"
             :is-submitting="isSubmitting"

@@ -112,19 +112,13 @@ provide('filter_menu', filterMenu);
             :menu="companyLocationMenu"
         />
 
-        <AppAboutBuilder
-            v-if="pageData?.about_developer"
-            :data="pageData.about_developer"
-        />
+        <AppAboutBuilder v-if="pageData?.about_developer" :data="pageData.about_developer" />
 
-        <AppVideo
-            v-if="pageData?.video"
-            :data="pageData.video"
-        />
+        <AppVideo v-if="pageData?.video" :data="pageData.video" />
     </Layout>
 
     <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>
-        <AppAnchorsMenu :headerData="headerData" />
+        <AppAnchorsMenu :headerData="headerData" :menu="anchorsMenu" />
     </AppSidebar>
 
     <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
