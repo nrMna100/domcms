@@ -200,32 +200,6 @@ class ApartmentListScreen extends Screen
                             'type' => 'apartment'
                         ])
                         ->style('justify-content: end'),
-                    /*
-                    ModalToggle::make('Коммерческих помещений')
-                        ->method('importApartment')
-                        ->modal('importCommerceModal')
-                        ->modalTitle('Импорт коммерческих помещений')
-                        ->parameters([
-                            'type' => 'commerce'
-                        ])
-                        ->style('justify-content: end'),
-                    ModalToggle::make('Паркингов')
-                        ->method('importApartment')
-                        ->modal('importParkingModal')
-                        ->modalTitle('Импорт паркингов')
-                        ->parameters([
-                            'type' => 'parking'
-                        ])
-                        ->style('justify-content: end'),
-                    ModalToggle::make('Кладовых')
-                        ->method('importApartment')
-                        ->modal('importStoreroomModal')
-                        ->modalTitle('Импорт кладовых')
-                        ->parameters([
-                            'type' => 'storeroom'
-                        ])
-                        ->style('justify-content: end')
-                    */
                 ]),
         ];
     }
@@ -388,7 +362,11 @@ class ApartmentListScreen extends Screen
                 ->applyButton('Импортировать'),
             ApartmentSelection::class,
             Layout::tabs([
-                'Квартиры' => Layout::table('apartments', [
+                'Шахматка' => Layout::view('orchid.layouts.building_grid', [
+                    'apartments_by_entrances' => $this->getApartmentsByEntrances(),
+                    'building_id' => $this->building?->id,
+                ]),
+                'Помещения' => Layout::table('apartments', [
                     TD::make('is_active', '')
                         ->usingComponent(Boolean::class)
                         ->width(10),
@@ -401,7 +379,7 @@ class ApartmentListScreen extends Screen
                             }
                             return Link::make($name)
                                 ->icon('box-arrow-in-right')
-                                ->route('catalog.apartment.edit', [$this->building->id, $apartment->id]);
+                                ->route('catalog.apartment.edit', [$this->building?->id, $apartment->id]);
                         }),
                     TD::make('number', 'Номер')
                         ->alignRight()
@@ -486,6 +464,23 @@ class ApartmentListScreen extends Screen
         ];
     }
 
+    private function getApartmentsByEntrances(): array
+    {
+        $ordered_apartments = Apartment::where('building_id', $this->building?->id)
+            ->select(['id', 'entrance', 'floor', 'name', 'number', 'price', 'discount', 'area', 'room_count', 'status', 'type'])
+            ->orderBy('entrance')
+            ->orderBy('floor', 'desc')
+            ->orderBy('number')
+            ->get();
+
+        $apartments_by_entrances = [];
+
+        foreach ($ordered_apartments as $apartment) {
+            $apartments_by_entrances[$apartment->entrance][$apartment->floor][] = $apartment;
+        }
+
+        return $apartments_by_entrances;
+    }
     public function asyncGetApartment(Request $request):array
     {
         $this->type = $request->get('type');

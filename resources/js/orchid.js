@@ -1,9 +1,13 @@
-import './bootstrap';
 import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Controller } from '@hotwired/stimulus';
 import QuillToggleFullscreenButton from 'quill-toggle-fullscreen-button';
 import Sortable from 'sortablejs';
+
+const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+const tooltipList = [...tooltipTriggerList].map(
+    (tooltipTriggerEl) => new window.Bootstrap.Tooltip(tooltipTriggerEl, { sanitize: false })
+);
 
 // Обработка событий
 ['turbo:load', 'DOMContentLoaded'].forEach((event) => {
