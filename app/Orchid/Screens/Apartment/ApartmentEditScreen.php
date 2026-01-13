@@ -251,11 +251,10 @@ class ApartmentEditScreen extends Screen
                             ->title('Тип планировки'),
                         Select::make('apartment.status')
                             ->canSee($this->fields_show->status)
-                            ->required()
                             ->options([
-                                'available' => 'В продаже',
-                                'booked' => 'Забронировано',
-                                'sold' => 'Продано',
+                                'В продаже',
+                                'Забронировано',
+                                'Продано',
                             ])
                             ->title('Статус')
                     ]),

@@ -4,14 +4,15 @@ import { Controller } from '@hotwired/stimulus';
 import QuillToggleFullscreenButton from 'quill-toggle-fullscreen-button';
 import Sortable from 'sortablejs';
 
-const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-const tooltipList = [...tooltipTriggerList].map(
-    (tooltipTriggerEl) => new window.Bootstrap.Tooltip(tooltipTriggerEl, { sanitize: false })
-);
-
 // Обработка событий
 ['turbo:load', 'DOMContentLoaded'].forEach((event) => {
     document.addEventListener(event, () => {
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        [...tooltipTriggerList].map(
+            (tooltipTriggerEl) => new window.Bootstrap.Tooltip(tooltipTriggerEl, { sanitize: false })
+        );
+
+
         Fancybox.bind('[data-fancybox]', {});
         document.querySelectorAll('.sortable-gallery').forEach((gallery) => {
             new Sortable(gallery, {

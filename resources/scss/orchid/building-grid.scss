@@ -1,0 +1,42 @@
+.cell-tooltip {
+    --bs-tooltip-bg: var(--bs-white, #fff);
+    --bs-tooltip-color: var(--bs-black, #000);
+    --bs-tooltip-opacity: 1;
+
+    & .tooltip-inner {
+        width: 12rem;
+    }
+}
+
+.apartment-cell {
+    width: 2.5rem;
+    height: 2.5rem;
+    justify-content: center;
+}
+
+.floor-number {
+    width: 1.5rem;
+}
+
+.legend {
+    &::before {
+        content: '';
+        width: 1rem;
+        height: 1rem;
+        border-radius: 2px;
+    }
+
+    &--status {
+        &--available::before {
+            background-color: var(--bs-success, #28a745);
+        }
+
+        &--booked::before {
+            background-color: var(--bs-warning, #ffc107);
+        }
+
+        &--sold::before {
+            background-color: var(--bs-secondary, #6c757d);
+        }
+    }
+}

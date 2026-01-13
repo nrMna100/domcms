@@ -4,13 +4,13 @@ namespace App\Helpers;
 
 use App\Models\Apartment;
 
-class BuildingGrid
+class BuildingGridHelper
 {
     public static function getCellColorByStatus(?string $status): string {
         $map = [
-            'available' => 'success',
-            'booked' => 'warning',
-            'sold' => 'secondary',
+            0 => 'success',
+            1 => 'warning',
+            2 => 'secondary',
         ];
 
         return $map[$status] ?? '';
