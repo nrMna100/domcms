@@ -1,4 +1,3 @@
-import './bootstrap';
 import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Controller } from '@hotwired/stimulus';
@@ -8,6 +7,12 @@ import Sortable from 'sortablejs';
 // Обработка событий
 ['turbo:load', 'DOMContentLoaded'].forEach((event) => {
     document.addEventListener(event, () => {
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        [...tooltipTriggerList].map(
+            (tooltipTriggerEl) => new window.Bootstrap.Tooltip(tooltipTriggerEl, { sanitize: false })
+        );
+
+
         Fancybox.bind('[data-fancybox]', {});
         document.querySelectorAll('.sortable-gallery').forEach((gallery) => {
             new Sortable(gallery, {

@@ -23,6 +23,7 @@ use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
@@ -44,8 +45,8 @@ class ApartmentEditScreen extends Screen
     public function query(Building $building, Apartment $apartment): iterable
     {
         $fields_show = (object)[
-            'entrance' => in_array($apartment->type, ['apartment']),
-            'floor' => in_array($apartment->type, ['apartment', 'commerce']),
+            'entrance' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'floor' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
             'room_count' => in_array($apartment->type, ['apartment']),
             'plan_type' => in_array($apartment->type, ['apartment']),
             'number' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
@@ -248,12 +249,14 @@ class ApartmentEditScreen extends Screen
                             ->allowEmpty()
                             ->fromModel(Apartment::class, 'plan_type', 'plan_type')
                             ->title('Тип планировки'),
-                        Relation::make('apartment.status')
+                        Select::make('apartment.status')
                             ->canSee($this->fields_show->status)
-                            ->allowAdd()
-                            ->allowEmpty()
-                            ->fromModel(Apartment::class, 'status', 'status')
-                            ->title('Статус'),
+                            ->options([
+                                'В продаже',
+                                'Забронировано',
+                                'Продано',
+                            ])
+                            ->title('Статус')
                     ]),
                     Group::make([
                         Input::make('apartment.deadline')
@@ -381,7 +384,7 @@ class ApartmentEditScreen extends Screen
             }
 
             Alert::success('Картинки успешно загружены');
-        };
+        }
     }
 
     public function deleteMedia(Request $request): void
