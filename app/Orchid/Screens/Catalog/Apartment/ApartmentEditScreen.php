@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Orchid\Screens\Apartment;
+namespace App\Orchid\Screens\Catalog\Apartment;
 
 use App\Jobs\ConvertImages;
 use App\Models\Apartment;
@@ -23,6 +23,7 @@ use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Fields\Relation;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
 use Orchid\Screen\Sight;
@@ -63,6 +64,7 @@ class ApartmentEditScreen extends Screen
             'external_id' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
             'label' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
             'tag' => in_array($apartment->type, ['apartment', 'commerce', 'parking', 'storeroom']),
+            'avito_feed_params' => in_array($apartment->type, ['apartment']),
         ];
 
         return [
@@ -75,6 +77,7 @@ class ApartmentEditScreen extends Screen
                 ->sorted()
                 ->get(),
             'labels' => $apartment->labels()->get(),
+            'feed' =>$apartment->feed,
             'tags' => $apartment->tags()->get(),
         ];
     }
@@ -349,7 +352,31 @@ class ApartmentEditScreen extends Screen
                             ->canSee($this->fields_show->description)
                             ->title('Описание')
                             ->toolbar(["text", "color", "header", "list"]),
-                    ])
+                    ]),
+                    'Данные для фидов' =>
+                        $this->fields_show->avito_feed_params ?
+                            Layout::accordion([
+                                'Авито' => Layout::rows([
+                                    Quill::make('feed.avito_descr')
+                                        ->title('Описание')
+                                        ->help('Строка не более 7500 символов.'),
+                                    Select::make('feed.avito_decoration')
+                                        ->options([
+                                            'Без отделки' => 'Без отделки',
+                                            'Предчистовая' => 'Предчистовая',
+                                            'Чистовая' => 'Чистовая'
+                                        ])
+                                        ->title('Отделка помещения'),
+                                    Select::make('feed.avito_status')
+                                        ->options([
+                                            'Квартира' => 'Квартира',
+                                            'Апартаменты' => 'Апартаменты'
+                                        ])
+                                        ->title('Статус недвижимости')
+                                ])
+                            ])
+                            :
+                            Layout::view('orchid.layouts.empty_feed_params')
                 ]),
             ])->ratio('40/60')
         ];
@@ -442,6 +469,9 @@ class ApartmentEditScreen extends Screen
     public function save(Request $request): void
     {
         $this->apartment->fill($request->get('apartment'))->save();
+        $this->apartment?->feed()->updateOrCreate([], $request->get('feed', []));
+
+        $this->building?->fill(['floors' => $this->getFloorsAmount()])->save();
 
         $message = $this->apartment->getName() . ' успешно ';
         switch ($this->apartment->type) {
@@ -458,5 +488,14 @@ class ApartmentEditScreen extends Screen
         }
 
         Alert::success($message);
+    }
+
+    public function getFloorsAmount(): int
+    {
+        $maxFloor = Apartment::where("type", $this->apartment?->type)
+            ->where("building_id", $this->building?->id)
+            ->max('floor');
+
+        return $maxFloor ?? 0;
     }
 }

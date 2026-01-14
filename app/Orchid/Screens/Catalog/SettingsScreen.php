@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Orchid\Screens\Catalog;
+
+use App\Http\Middleware\ShareCommonData;
+use App\Models\Settings;
+use Illuminate\Http\Request;
+use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Screen;
+use Orchid\Support\Facades\Layout;
+use Orchid\Support\Facades\Toast;
+
+class SettingsScreen extends Screen
+{
+    public static array $types = [
+        // Параметры фидов
+        'avito_new_development_id' => 'int_value',
+    ];
+    /**
+     * Fetch data to be displayed on the screen.
+     *
+     * @return array
+     */
+    public function query(): iterable
+    {
+        $settings = Settings::all();
+        $data = [];
+
+        foreach (self::$types as $name => $type) {
+            $data[$name] = $settings->where('name', $name)->first()?->$type;
+        }
+
+        return $data;
+    }
+
+    /**
+     * The name of the screen displayed in the header.
+     *
+     * @return string|null
+     */
+    public function name(): ?string
+    {
+        return 'Настройки';
+    }
+
+    /**
+     * The screen's action buttons.
+     *
+     * @return \Orchid\Screen\Action[]
+     */
+    public function commandBar(): iterable
+    {
+        return [
+            Button::make('Сохранить')
+                ->canSee(auth()->user()->hasAnyAccess(['platform.access.admin', 'site.settings']))
+                ->icon('save')
+                ->method('save'),
+        ];
+    }
+
+    /**
+     * The screen's layout elements.
+     *
+     * @return \Orchid\Screen\Layout[]|string[]
+     */
+    public function layout(): iterable
+    {
+        return [
+            Layout::accordion([
+                "Параметры фидов" => Layout::rows([
+                    Input::make('avito_new_development_id')
+                        ->help('ID объекта из XML-справочника')
+                        ->title('Объект новостройки')
+                        ->placeholder('23597')
+                        ->type('number'),
+                ])->title("Авито")
+            ])
+        ];
+    }
+
+    public function save(Request $request): void
+    {
+        foreach (self::$types as $name => $type) {
+            $settings = Settings::firstOrCreate(['name' => $name]);
+
+            $settings->fill([
+                'name' => $name,
+                $type => $request->get($name),
+            ])->save();
+        }
+
+        Toast::success('Информация успешно сохранена');
+    }
+}

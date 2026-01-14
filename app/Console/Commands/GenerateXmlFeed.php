@@ -17,7 +17,7 @@ class GenerateXmlFeed extends Command
      *
      * @var string
      */
-    protected $signature = 'app:generate-xml-feeds';
+    protected $signature = 'app:generate-xml-feeds {feed?}';
 
     /**
      * The console command description.
@@ -33,8 +33,14 @@ class GenerateXmlFeed extends Command
     {
         $apartments = Apartment::where('type', 'apartment')->get();
 
-        if (!empty($apartments)) {
-            $this->createAvitoXml($apartments);
+        if (empty($apartments)) return;
+
+        switch ($this->argument('feed')) {
+            case 'avito':
+                $this->createAvitoXml($apartments);
+                break;
+            default:
+                $this->createAvitoXml($apartments);
         }
     }
 
@@ -161,15 +167,15 @@ class GenerateXmlFeed extends Command
         xmlwriter_end_element($xw);
         xmlwriter_end_document($xw);
 
-        Storage::disk('public')->put('feeds/avito_feed.xml', xmlwriter_output_memory($xw));
+        $file_path = 'feeds/avito_feed.xml';
+        Storage::disk('public')->put($file_path, xmlwriter_output_memory($xw));
 
-        $this->createOrUpdateFeedRecord();
+        $this->createOrUpdateFeedRecord($file_path);
     }
 
 
-    private function createOrUpdateFeedRecord(): void
+    private function createOrUpdateFeedRecord(string $filePath): void
     {
-        $filePath = 'feeds/avito_feed.xml';
 
         // Check if file exists
         if (!Storage::disk('public')->exists($filePath)) {
@@ -185,8 +191,6 @@ class GenerateXmlFeed extends Command
             ['name' => 'avito'],
             [
                 'name' => 'avito',
-                'mime_type' => 'application/xml',
-                'file_name' => 'avito_feed.xml',
                 'path' => $filePath,
                 'status_is_active' => true,
             ]

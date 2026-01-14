@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Orchid\Attachment\Attachable;
@@ -225,5 +226,10 @@ class Apartment extends Model
         return $query->where('building_id', $building_id)
             ->where('id', '!=', $apartment_id)
             ->where('group_id', null);
+    }
+
+    public function feed(): HasOne
+    {
+        return $this->hasOne(ApartmentFeedParams::class, 'apartment_id', 'id');
     }
 }

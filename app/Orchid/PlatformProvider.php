@@ -62,7 +62,13 @@ class PlatformProvider extends OrchidServiceProvider
                 ->route('catalog.label.list'),
             Menu::make('Список тегов')
                 ->icon('tags')
-                ->route('catalog.tag.list')
+                ->route('catalog.tag.list'),
+            Menu::make('Список фидов')
+                ->icon('filetype-xml')
+                ->route('catalog.feeds.list'),
+            Menu::make('Настройки')
+                ->icon('gear')
+                ->route('catalog.settings')
                 ->divider(),
 
             Menu::make(__('Users'))

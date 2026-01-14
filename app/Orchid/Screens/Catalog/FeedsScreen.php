@@ -61,12 +61,16 @@ class FeedsScreen extends Screen
         $allFeedNames = ['avito'];
         $allFeedsAdded = Feed::whereIn('name', $allFeedNames)->count() === count($allFeedNames);
 
+
         return [
             DropDown::make('Добавить')
                 ->icon('plus-square')
                 ->list([
                     Button::make('Авито')
-                        ->method('addAvitoFeed')
+                        ->method('addFeed')
+                        ->parameters([
+                            'name' => 'avito'
+                        ])
                         ->canSee(!Feed::where('name', 'avito')->exists()),
                 ])
                 ->canSee(!$allFeedsAdded),
@@ -85,69 +89,52 @@ class FeedsScreen extends Screen
     public function layout(): iterable
     {
         return [
-//            Layout::table('feeds', [
-//                TD::make('status_is_active', 'Статус')
-//                    ->usingComponent(Boolean::class)
-//                    ->width(10),
-//                TD::make('name', 'Название'),
-//                TD::make('file_size', 'Размер'),
-//                TD::make('actions', 'Действия')
-//                    ->render(function ($feed) {
-//                        $label = $feed->status_is_active ? 'Включен' : 'Выключен';
-//                        $icon = $feed->status_is_active ? 'toggle-on' : 'toggle-off';
-//
-//                        return Group::make([
-//                            Link::make('Просмотреть')
-//                                ->icon('eye-fill')
-//                                ->href($feed->path),
-//                            Button::make($label)
-//                                ->icon($icon)
-//                                ->method('toggleFeedStatus')
-//                                ->parameters([
-//                                    'id' => $feed->id,
-//                                ]),
-//                            Button::make('Удалить')
-//                                ->icon('trash')
-//                                ->confirm("Вы уверены, что хотите удалить фид «{$feed->name}»?")
-//                                ->method('deleteFeed', [
-//                                    'id' => $feed->id,
-//                                ])
-//                        ]);
-//                    })
-//                    ->width(10)
-//                    ->alignRight()
-//            ])
-            Layout::table('storage_files', [
-                TD::make('name', 'Имя файла')
-                    ->render(function ($filePath) {
-                        $fileName = basename($filePath);
-                        $fileUrl = Storage::disk('public')->url($filePath);
+            Layout::table('feeds', [
+                TD::make('status_is_active', 'Статус')
+                    ->usingComponent(Boolean::class)
+                    ->width(10),
 
-                        return Link::make($fileName)
-                            ->href($fileUrl)
-                            ->target('_blank');
-                    }),
+                TD::make('name', 'Название'),
 
-                TD::make('size', 'Размер')
-                    ->render(function ($filePath) {
+                TD::make('updated_at', 'Изменен'),
+
+                TD::make('file_size', 'Размер')
+                    ->render(function ($feed) {
                         return $this->formatBytes(
-                            Storage::disk('public')->size($filePath)
+                            $feed->file_size
                         );
                     }),
 
-                TD::make('modified', 'Изменен')
-                    ->render(function ($filePath) {
-                        $timestamp = Storage::disk('public')->lastModified($filePath);
-                        return date('d.m.Y H:i', $timestamp);
-                    }),
-
                 TD::make('actions', 'Действия')
-                    ->render(function ($filePath) {
+                    ->render(function ($feed) {
+                        $label = $feed->status_is_active ? 'Включен' : 'Выключен';
+                        $icon = $feed->status_is_active ? 'toggle-on' : 'toggle-off';
+
                         return Group::make([
                             Link::make('Просмотреть')
-                                ->href(Storage::disk('public')->url($filePath))
-                                ->target('_blank')
-                                ->icon('eye-fill'),
+                                ->icon('eye-fill')
+                                ->href(Storage::disk('public')->url($feed->path))
+                                ->target('_blank'),
+
+                            Button::make($label)
+                                ->icon($icon)
+                                ->method('toggleFeedStatus')
+                                ->parameters([
+                                    'id' => $feed->id,
+                                ]),
+
+                            Button::make('Обновить')
+                                ->icon('arrow-repeat')
+                                ->method('updateFeed', [
+                                    'id' => $feed->id,
+                                ]),
+
+                            Button::make('Удалить')
+                                ->icon('trash')
+                                ->confirm("Вы уверены, что хотите удалить фид «{$feed->name}»?")
+                                ->method('deleteFeed', [
+                                    'id' => $feed->id,
+                                ])
                         ]);
                     })
                     ->width(10)
@@ -159,26 +146,28 @@ class FeedsScreen extends Screen
     public function deleteFeed($id)
     {
         $feed = Feed::find($id);
+
+        Storage::disk('public')->delete($feed->path);
         $feed->delete();
 
         Alert::success("Фид «{$feed->name}» был успешно удален");
     }
 
-    public function addAvitoFeed()
+    public function addFeed(Request $request)
     {
-        Log::info('2332');
-        Artisan::call('app:generate-xml-feeds');
+        Artisan::call('app:generate-xml-feeds', ['feed' => $request->get('name')]);
+    }
+
+    public function updateFeed($id)
+    {
+        $feed = Feed::find($id);
+
+        Artisan::call('app:generate-xml-feeds', ['feed' => $feed->name]);
     }
 
     public function updateFeeds()
     {
-//        $active_feeds = Feed::where('status_is_active', 1)->get();
-//
-//        if ($active_feeds->isNotEmpty()) {
-            Log::info('2332');
-            Artisan::call('app:generate-xml-feeds');
-//        }
-
+        Artisan::call('app:generate-xml-feeds');
     }
 
     public function toggleFeedStatus(Request $request):void

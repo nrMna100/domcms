@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Orchid\Screens\Building;
+namespace App\Orchid\Screens\Catalog\Building;
 
 use App\Models\Building;
 use Illuminate\Http\Request;
