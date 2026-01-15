@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Apartment;
 use App\Models\Feed;
 use App\Models\Settings;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
@@ -29,32 +30,41 @@ class GenerateXmlFeed extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): void
+    public function handle(): int
     {
-        $apartments = Apartment::where('type', 'apartment')->get();
+        try {
+            $apartments = Apartment::where('type', 'apartment')->get();
 
-        if (empty($apartments)) return;
+            if ($apartments->isEmpty()) {
+                $this->error('No apartments found');
+                return 1;
+            }
 
-        switch ($this->argument('feed')) {
-            case 'avito':
-                $this->createAvitoXml($apartments);
-                break;
-            default:
-                $this->createAvitoXml($apartments);
+            switch ($this->argument('feed')) {
+                case 'avito_feed':
+                    $this->createAvitoXml($apartments);
+                    break;
+                default:
+                    $this->createAvitoXml($apartments);
+            }
+
+            $this->info('Feed generated successfully');
+            return 0;
+        } catch (Exception $e) {
+            $this->error('Error: ' . $e->getMessage());
+            Log::error('Feed generation failed', ['error' => $e->getMessage()]);
+            return 1;
         }
     }
 
-    private function createAvitoXml(Collection $apartments):void
+    private function createAvitoXml(Collection $apartments): bool
     {
-        $feed_name = 'avito';
+        $feed_name = 'avito_feed';
         $new_development_id = Settings::where('name', 'avito_new_development_id')->first()?->int_value;
-        if (is_null($new_development_id)) {
-           return;
-        }
 
-        $feed = Feed::where('name', $feed_name);
-        if($feed->exists() && !$feed->first()->status_is_active) {
-            return;
+        if (is_null($new_development_id)) {
+            $this->error('New development ID not found');
+            return false;
         }
 
         $xw = xmlwriter_open_memory();
@@ -63,7 +73,6 @@ class GenerateXmlFeed extends Command
 
         xmlwriter_start_document($xw, '1.0', 'UTF-8');
 
-        // Root element with required attributes
         xmlwriter_start_element($xw, 'Ads');
         xmlwriter_start_attribute($xw, 'formatVersion');
         xmlwriter_text($xw, '3');
@@ -73,7 +82,15 @@ class GenerateXmlFeed extends Command
         xmlwriter_text($xw, 'Avito.ru');
         xmlwriter_end_attribute($xw);
 
+        $validApartments = 0;
+
         foreach ($apartments as $apartment) {
+            if (!$this->isValidApartmentForAvito($apartment)) {
+                continue;
+            }
+
+            $validApartments++;
+
             if (is_null($apartment->id)) continue;
             if (is_null($apartment->price)) continue;
             if (is_null($apartment->floor)) continue;
@@ -168,35 +185,38 @@ class GenerateXmlFeed extends Command
         xmlwriter_end_element($xw);
         xmlwriter_end_document($xw);
 
-        $file_path = $this->create_feed_path($feed_name);
-        $disk = Storage::disk('public');
-
-        $disk->put($file_path, xmlwriter_output_memory($xw));
-        $this->createOrUpdateFeed($file_path, $feed_name, $disk);
-    }
-
-    private function create_feed_path($feed_name): string
-    {
-        return "feeds/{$feed_name}_feed.xml";
-    }
-
-    private function createOrUpdateFeed(string $file_path, string $feed_name, Storage $disk): void
-    {
-        if (!$disk->exists($file_path)) {
-            Log::error('Feed file not found at: ' . $file_path);
-            return;
+        if ($validApartments === 0) {
+            $this->error('No valid apartments for feed');
+            return false;
         }
 
-        $feed = Feed::firstOrCreate(
-            ['name' => $feed_name],
-            [
-                'name' => $feed_name,
-                'path' => $file_path,
-                'status_is_active' => true,
-            ]
-        );
+        Storage::disk('public')->put("feeds/{$feed_name}.xml", xmlwriter_output_memory($xw));
 
-        $feed->file_size = $disk->size($file_path);
-        $feed->save();
+        $this->info("Generated {$validApartments} items");
+        return true;
+    }
+
+    private function isValidApartmentForAvito($apartment): bool
+    {
+        $required = [
+            $apartment->id,
+            $apartment->price,
+            $apartment->floor,
+            $apartment->room_count,
+            $apartment->area,
+            $apartment->feed?->avito_status,
+            $apartment->feed?->avito_descr,
+            $apartment->feed?->avito_decoration,
+            $apartment->building?->feed?->avito_house_type,
+            $apartment->building?->floors,
+        ];
+
+        foreach ($required as $field) {
+            if (is_null($field)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

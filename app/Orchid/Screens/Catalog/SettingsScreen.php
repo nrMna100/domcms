@@ -18,7 +18,7 @@ class SettingsScreen extends Screen
     public static array $types = [
         // Параметры фидов
         'avito_new_development_id' => 'int_value',
-        'feed_genereration_schedule' => 'string_value',
+        'feed_generation_schedule' => 'string_value',
     ];
     /**
      * Fetch data to be displayed on the screen.
@@ -73,8 +73,9 @@ class SettingsScreen extends Screen
             Layout::accordion([
                 "Параметры фидов" => [
                     Layout::rows([
-                        Select::make('feed_genereration_schedule')
+                        Select::make('feed_generation_schedule')
                             ->options([
+                                null => 'Не генерировать фиды',
                                 'hourly' => 'Каждый час',
                                 'everyTwoHours' => 'Каждые 2 часа',
                                 'everyThreeHours' => 'Каждые 3 часа',
@@ -82,7 +83,6 @@ class SettingsScreen extends Screen
                                 'everySixHours' => 'Каждые 6 часов',
                                 'daily' => 'Каждый день',
                             ])
-                            ->empty('Не выбрано')
                             ->title('Частота автоматического обновления фидов'),
                     ]),
                     Layout::rows([

@@ -2,31 +2,25 @@
 
 namespace App\Orchid\Screens\Catalog;
 
-use App\Http\Middleware\ShareCommonData;
-use App\Models\Feed;
-use App\Models\Field;
-use App\Models\ProductStockTransaction;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\Link;
-use Orchid\Screen\Actions\ModalToggle;
-use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
-use Orchid\Support\Color;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
+use Illuminate\Support\Number;
 
 class FeedsScreen extends Screen
 {
-    public $feeds;
+    public $files;
     /**
      * Fetch data to be displayed on the screen.
      *
@@ -34,7 +28,18 @@ class FeedsScreen extends Screen
      */
     public function query(): iterable
     {
-        return ['feeds' => Feed::all()];
+        $this->files = Storage::disk('public')->files('feeds');
+        $feedFiles = collect($this->files)->map(function ($filePath) {
+            return [
+                'path' => $filePath,
+                'name' => pathinfo($filePath, PATHINFO_FILENAME),
+                'size' => Storage::disk('public')->size($filePath),
+                'last_modified' => Storage::disk('public')->lastModified($filePath),
+                'url' => Storage::disk('public')->url($filePath),
+            ];
+        });
+
+        return ['feed_files' => $feedFiles];
     }
 
     /**
@@ -54,26 +59,36 @@ class FeedsScreen extends Screen
      */
     public function commandBar(): iterable
     {
-        $allFeedNames = ['avito'];
-        $allFeedsAdded = Feed::whereIn('name', $allFeedNames)->count() === count($allFeedNames);
+        $allFeedNames = [
+            [
+                'name' => 'avito_feed',
+                'title' => 'Авито'
+            ]
+        ];
 
+        $existingFeeds = $this->getExistingFeeds($allFeedNames);
+        $allFeedsAdded = count($existingFeeds) === count($allFeedNames);
+
+        $addButtons = [];
+
+        foreach ($allFeedNames as $feed) {
+            $feedExists = in_array($feed['name'], $existingFeeds);
+
+            $addButtons[] = Button::make($feed['title'])
+                ->method('addFeed')
+                ->parameters(['name' => $feed['name']])
+                ->canSee(!$feedExists);
+        }
 
         return [
             DropDown::make('Добавить')
                 ->icon('plus-square')
-                ->list([
-                    Button::make('Авито')
-                        ->method('addFeed')
-                        ->parameters([
-                            'name' => 'avito'
-                        ])
-                        ->canSee(!Feed::where('name', 'avito')->exists()),
-                ])
+                ->list($addButtons)
                 ->canSee(!$allFeedsAdded),
             Button::make('Обновить')
                 ->icon('arrow-repeat')
                 ->method('updateFeeds')
-            ->canSee($this->feeds->isNotEmpty())
+                ->canSee(count($existingFeeds) > 0)
         ];
     }
 
@@ -85,110 +100,149 @@ class FeedsScreen extends Screen
     public function layout(): iterable
     {
         return [
-            Layout::table('feeds', [
-                TD::make('status_is_active', 'Статус')
-                    ->usingComponent(Boolean::class)
-                    ->width(10),
-
-                TD::make('name', 'Название'),
-
-                TD::make('file_size', 'Размер')
-                    ->render(function ($feed) {
-                        return $this->formatBytes(
-                            $feed->file_size
-                        );
+            Layout::table('feed_files', [
+                TD::make('name', 'Название')
+                    ->render(function ($file) {
+                        return Link::make($file['name'])
+                            ->href($file['url'])
+                            ->target('_blank')
+                            ->icon('eye-fill');
                     }),
 
-                TD::make('updated_at', 'Изменен'),
-
                 TD::make('actions', 'Действия')
-                    ->render(function ($feed) {
-                        $label = $feed->status_is_active ? 'Включен для автоматического обновления' : 'Выключен для автоматического обновления';
-                        $icon = $feed->status_is_active ? 'toggle-on' : 'toggle-off';
-
+                    ->render(function ($file) {
                         return Group::make([
-                            Link::make('Просмотреть')
-                                ->icon('eye-fill')
-                                ->href(Storage::disk('public')->url($feed->path))
-                                ->target('_blank'),
-
-                            Button::make($label)
-                                ->icon($icon)
-                                ->method('toggleFeedStatus')
-                                ->parameters([
-                                    'id' => $feed->id,
-                                ]),
-
                             Button::make('Обновить')
                                 ->icon('arrow-repeat')
                                 ->method('updateFeed', [
-                                    'id' => $feed->id,
+                                    'name' => $file['name'],
                                 ]),
 
                             Button::make('Удалить')
                                 ->icon('trash')
-                                ->confirm("Вы уверены, что хотите удалить фид «{$feed->name}»?")
+                                ->confirm("Вы уверены, что хотите удалить фид «{$file['name']}»?")
                                 ->method('deleteFeed', [
-                                    'id' => $feed->id,
+                                    'name' => $file['name'],
+                                    'path' => $file['path'],
                                 ])
                         ]);
                     })
                     ->width(10)
-                    ->alignRight()
+                    ->alignRight(),
+
+                TD::make('size', 'Размер')
+                    ->render(function ($file) {
+                        return Number::fileSize($file['size']);
+                    })
+                    ->defaultHidden()
+                    ->width(10)
+                    ->alignRight(),
+
+                TD::make('modified', 'Изменен')
+                    ->render(function ($file) {
+                        return date('d.m.Y H:i', $file['last_modified']);
+                    })
+                    ->defaultHidden()
+                    ->width(150)
+                    ->alignRight(),
             ])
         ];
     }
 
-    public function deleteFeed($id)
+    private function getExistingFeeds(array $allFeedNames): array
     {
-        $feed = Feed::find($id);
+        $existingFeeds = [];
 
-        Storage::disk('public')->delete($feed->path);
-        $feed->delete();
+        foreach ($allFeedNames as $feed) {
+            $feedName = $feed['name'];
 
-        Alert::success("Фид «{$feed->name}» был успешно удален");
+            if ($this->checkFeedInStorage($feedName)) {
+                $existingFeeds[] = $feedName;
+            }
+        }
+
+        return $existingFeeds;
+    }
+
+    private function checkFeedInStorage(string $feedName): bool
+    {
+        foreach ($this->files as $filePath) {
+            if (pathinfo($filePath, PATHINFO_FILENAME) === $feedName) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function deleteFeed($path, $name)
+    {
+        $disk = Storage::disk('public');
+        if (!$disk->exists($path)) {
+            Alert::warning("Фид «{$name}» не найден");
+            return;
+        }
+
+        $deleted = $disk->delete($path);
+
+        if ($deleted) {
+            Alert::success("Фид «{$name}» был успешно удален");
+        } else {
+            Alert::error("Не удалось удалить фид «{$name}»");
+        }
     }
 
     public function addFeed(Request $request)
     {
-        Artisan::call('app:generate-xml-feeds', ['feed' => $request->get('name')]);
+        $feedName = $request->get('name');
+
+        try {
+            $exitCode = Artisan::call('app:generate-xml-feeds', [
+                'feed' => $feedName
+            ]);
+
+            if ($exitCode === 0) {
+                Toast::success("Фид «{$feedName}» создан успешно");
+            } else {
+                Toast::error("Ошибка при создании фида «{$feedName}»");
+            }
+
+        } catch (Exception $e) {
+            Toast::error("Ошибка: " . $e->getMessage());
+        }
     }
 
-    public function updateFeed($id)
+    public function updateFeed(string $name)
     {
-        $feed = Feed::find($id);
+        try {
+            $exitCode = Artisan::call('app:generate-xml-feeds', [
+                'feed' => $name
+            ]);
 
-        Artisan::call('app:generate-xml-feeds', ['feed' => $feed->name]);
+            if ($exitCode === 0) {
+                Toast::success("Фид «{$name}» обновлен успешно");
+            } else {
+                Toast::error("Ошибка при обновлении фида «{$name}»");
+            }
 
-        Toast::success("Фид «{$feed->name}» был успешно обновлен");
+        } catch (Exception $e) {
+            Toast::error("Ошибка: " . $e->getMessage());
+        }
     }
 
     public function updateFeeds()
     {
-        Artisan::call('app:generate-xml-feeds');
+        try {
+            $exitCode = Artisan::call('app:generate-xml-feeds');
 
-        Toast::success('Фиды были успешно обновлены');
-    }
+            if ($exitCode === 0) {
+                Toast::success('Все фиды обновлены успешно');
+            } else {
+                Toast::error('Ошибка при обновлении фидов');
+            }
 
-    public function toggleFeedStatus(Request $request):void
-    {
-        $feed = Feed::find($request->get('id'));
-
-        $feed->update(['status_is_active' => !$feed->status_is_active]);
-
-        Toast::success('Статус изменен успешно');
-    }
-
-    private function formatBytes($bytes, $precision = 2): string
-    {
-        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-
-        $bytes = max($bytes, 0);
-        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-        $pow = min($pow, count($units) - 1);
-
-        $bytes /= pow(1024, $pow);
-
-        return round($bytes, $precision) . ' ' . $units[$pow];
+        } catch (Exception $e) {
+            Toast::error("Ошибка: " . $e->getMessage());
+        }
     }
 }
