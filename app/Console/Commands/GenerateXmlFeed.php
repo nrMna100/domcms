@@ -18,7 +18,7 @@ class GenerateXmlFeed extends Command
      *
      * @var string
      */
-    protected $signature = 'app:generate-xml-feeds {feed?}';
+    protected $signature = 'app:generate-xml-feeds';
 
     /**
      * The console command description.
@@ -40,13 +40,7 @@ class GenerateXmlFeed extends Command
                 return 1;
             }
 
-            switch ($this->argument('feed')) {
-                case 'avito_feed':
-                    $this->createAvitoXml($apartments);
-                    break;
-                default:
-                    $this->createAvitoXml($apartments);
-            }
+            $this->createAvitoXml($apartments);
 
             $this->info('Feed generated successfully');
             return 0;
