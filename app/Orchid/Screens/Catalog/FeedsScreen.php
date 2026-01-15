@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
 use Orchid\Screen\Actions\Link;
@@ -33,12 +34,7 @@ class FeedsScreen extends Screen
      */
     public function query(): iterable
     {
-        $storageFiles = Storage::disk('public')->files('feeds');
-
-        return [
-            'feeds' => Feed::all(),
-            'storage_files' => $storageFiles,
-        ];
+        return ['feeds' => Feed::all()];
     }
 
     /**
@@ -54,7 +50,7 @@ class FeedsScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -96,8 +92,6 @@ class FeedsScreen extends Screen
 
                 TD::make('name', 'Название'),
 
-                TD::make('updated_at', 'Изменен'),
-
                 TD::make('file_size', 'Размер')
                     ->render(function ($feed) {
                         return $this->formatBytes(
@@ -105,9 +99,11 @@ class FeedsScreen extends Screen
                         );
                     }),
 
+                TD::make('updated_at', 'Изменен'),
+
                 TD::make('actions', 'Действия')
                     ->render(function ($feed) {
-                        $label = $feed->status_is_active ? 'Включен' : 'Выключен';
+                        $label = $feed->status_is_active ? 'Включен для автоматического обновления' : 'Выключен для автоматического обновления';
                         $icon = $feed->status_is_active ? 'toggle-on' : 'toggle-off';
 
                         return Group::make([
@@ -163,11 +159,15 @@ class FeedsScreen extends Screen
         $feed = Feed::find($id);
 
         Artisan::call('app:generate-xml-feeds', ['feed' => $feed->name]);
+
+        Toast::success("Фид «{$feed->name}» был успешно обновлен");
     }
 
     public function updateFeeds()
     {
         Artisan::call('app:generate-xml-feeds');
+
+        Toast::success('Фиды были успешно обновлены');
     }
 
     public function toggleFeedStatus(Request $request):void

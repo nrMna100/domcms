@@ -9,13 +9,11 @@ use Orchid\Screen\AsSource;
 
 class Feed extends Model
 {
-    use AsSource, Filterable, Sortable;
+    use AsSource;
 
     protected $fillable = [
         'name',
-        'mime_type',
         'file_size',
-        'file_name',
         'status_is_active',
         'path',
     ];

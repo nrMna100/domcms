@@ -46,12 +46,13 @@ class GenerateXmlFeed extends Command
 
     private function createAvitoXml(Collection $apartments):void
     {
+        $feed_name = 'avito';
         $new_development_id = Settings::where('name', 'avito_new_development_id')->first()?->int_value;
         if (is_null($new_development_id)) {
            return;
         }
 
-        $feed = Feed::where('name', 'avito');
+        $feed = Feed::where('name', $feed_name);
         if($feed->exists() && !$feed->first()->status_is_active) {
             return;
         }
@@ -167,37 +168,35 @@ class GenerateXmlFeed extends Command
         xmlwriter_end_element($xw);
         xmlwriter_end_document($xw);
 
-        $file_path = 'feeds/avito_feed.xml';
-        Storage::disk('public')->put($file_path, xmlwriter_output_memory($xw));
+        $file_path = $this->create_feed_path($feed_name);
+        $disk = Storage::disk('public');
 
-        $this->createOrUpdateFeedRecord($file_path);
+        $disk->put($file_path, xmlwriter_output_memory($xw));
+        $this->createOrUpdateFeed($file_path, $feed_name, $disk);
     }
 
-
-    private function createOrUpdateFeedRecord(string $filePath): void
+    private function create_feed_path($feed_name): string
     {
+        return "feeds/{$feed_name}_feed.xml";
+    }
 
-        // Check if file exists
-        if (!Storage::disk('public')->exists($filePath)) {
-            Log::error('Feed file not found at: ' . $filePath);
+    private function createOrUpdateFeed(string $file_path, string $feed_name, Storage $disk): void
+    {
+        if (!$disk->exists($file_path)) {
+            Log::error('Feed file not found at: ' . $file_path);
             return;
         }
 
-        // Get file info
-        $fileSize = Storage::disk('public')->size($filePath);
-//        $lastModified = Storage::disk('public')->lastModified($filePath);
-
         $feed = Feed::firstOrCreate(
-            ['name' => 'avito'],
+            ['name' => $feed_name],
             [
-                'name' => 'avito',
-                'path' => $filePath,
+                'name' => $feed_name,
+                'path' => $file_path,
                 'status_is_active' => true,
             ]
         );
 
-// Always update file_size (whether new or existing)
-        $feed->file_size = $fileSize;
+        $feed->file_size = $disk->size($file_path);
         $feed->save();
     }
 }

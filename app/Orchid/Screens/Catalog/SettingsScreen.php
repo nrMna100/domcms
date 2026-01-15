@@ -5,8 +5,10 @@ namespace App\Orchid\Screens\Catalog;
 use App\Http\Middleware\ShareCommonData;
 use App\Models\Settings;
 use Illuminate\Http\Request;
+use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Support\Facades\Layout;
 use Orchid\Support\Facades\Toast;
@@ -16,6 +18,7 @@ class SettingsScreen extends Screen
     public static array $types = [
         // Параметры фидов
         'avito_new_development_id' => 'int_value',
+        'feed_genereration_schedule' => 'string_value',
     ];
     /**
      * Fetch data to be displayed on the screen.
@@ -47,7 +50,7 @@ class SettingsScreen extends Screen
     /**
      * The screen's action buttons.
      *
-     * @return \Orchid\Screen\Action[]
+     * @return Action[]
      */
     public function commandBar(): iterable
     {
@@ -68,13 +71,28 @@ class SettingsScreen extends Screen
     {
         return [
             Layout::accordion([
-                "Параметры фидов" => Layout::rows([
-                    Input::make('avito_new_development_id')
-                        ->help('ID объекта из XML-справочника')
-                        ->title('Объект новостройки')
-                        ->placeholder('23597')
-                        ->type('number'),
-                ])->title("Авито")
+                "Параметры фидов" => [
+                    Layout::rows([
+                        Select::make('feed_genereration_schedule')
+                            ->options([
+                                'hourly' => 'Каждый час',
+                                'everyTwoHours' => 'Каждые 2 часа',
+                                'everyThreeHours' => 'Каждые 3 часа',
+                                'everyFourHours' => 'Каждые 4 часа',
+                                'everySixHours' => 'Каждые 6 часов',
+                                'daily' => 'Каждый день',
+                            ])
+                            ->empty('Не выбрано')
+                            ->title('Частота автоматического обновления фидов'),
+                    ]),
+                    Layout::rows([
+                        Input::make('avito_new_development_id')
+                            ->help('ID объекта из XML-справочника')
+                            ->title('Объект новостройки')
+                            ->placeholder('23597')
+                            ->type('number'),
+                    ])->title("Авито")
+                ]
             ])
         ];
     }
