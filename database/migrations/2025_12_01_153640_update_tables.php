@@ -33,11 +33,13 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::create('user_residential_complexes', function (Blueprint $table) {
+        Schema::create('residential_complexes', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
             $table->unsignedBigInteger('user_id');
             $table->string('residential_complex_id');
+            $table->string('price_prefix')->nullable();
+            $table->string('price_postfix')->nullable();
         });
         Schema::create('residential_complex_labels', function (Blueprint $table) {
             $table->id();

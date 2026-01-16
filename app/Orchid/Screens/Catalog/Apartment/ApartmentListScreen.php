@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Orchid\Screens\Apartment;
+namespace App\Orchid\Screens\Catalog\Apartment;
 
 use App\Models\Apartment;
 use App\Models\Building;
@@ -31,6 +31,7 @@ use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Components\Cells\Currency;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
+use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Screen;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
@@ -131,7 +132,8 @@ class ApartmentListScreen extends Screen
                 ])
                 ->orderBy('order')->paginate(20),
             'name' => 'квартиры',
-            'type' => 'apartment'
+            'type' => 'apartment',
+            'feed' => $building->feed,
         ];
     }
 
@@ -153,6 +155,14 @@ class ApartmentListScreen extends Screen
     public function commandBar(): iterable
     {
         return [
+            DropDown::make('Обновить параметры фида')
+                ->icon('arrow-repeat')
+                ->list([
+                    ModalToggle::make('Авито')
+                        ->method('updateAvitoFeedParams')
+                        ->modal('avitoFeedParamsModal')
+                        ->modalTitle('Обновление параметров фида Авито')
+                ]),
             DropDown::make('Добавить')
                 ->icon('plus-square')
                 ->list([
@@ -214,6 +224,20 @@ class ApartmentListScreen extends Screen
     public function layout(): iterable
     {
         return [
+            Layout::modal('avitoFeedParamsModal', [
+                Layout::rows([
+                    Select::make('feed.avito_house_type')
+                        ->options([
+                            'Кирпичный' => 'Кирпичный',
+                            'Панельный'  => 'Панельный',
+                            'Блочный'  => 'Блочный',
+                            'Монолитный'  => 'Монолитный',
+                            'Монолитно-кирпичный'  => 'Монолитно-кирпичный',
+                        ])
+                        ->title('Тип дома')
+                ])
+            ])
+                ->applyButton('Сохранить'),
             Layout::modal('addApartmentModal', [
                 Layout::rows([
                     Input::make('apartment.name')
@@ -539,6 +563,11 @@ class ApartmentListScreen extends Screen
             'default' => $name . ' успешно клонирован',
         };
         Alert::success($message);
+    }
+
+    public function updateAvitoFeedParams(Request $request): void
+    {
+        $this->building?->feed()->updateOrCreate([], $request->get('feed', []));
     }
 
     public function importApartment(Request $request): void

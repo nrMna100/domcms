@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.ts',
                 'resources/scss/orchid.scss',
                 'resources/scss/app.scss',
+                'resources/js/screens/feeds.js',
             ],
             refresh: true,
         }),
@@ -20,10 +21,17 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks: {
-                    'ui-libs': ['swiper','@fancyapps/ui', 'tippy.js', 'nouislider', 'nice-select2', 'inputmask'],
-                }
-            }
-        }
+                    'ui-libs': [
+                        'swiper',
+                        '@fancyapps/ui',
+                        'tippy.js',
+                        'nouislider',
+                        'nice-select2',
+                        'inputmask',
+                    ],
+                },
+            },
+        },
     },
     resolve: {
         alias: {
