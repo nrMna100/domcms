@@ -7,7 +7,6 @@ use App\Data\Main\SliderData;
 use App\Data\SeoData;
 use App\Helpers\SeoHelper;
 use App\Models\Field;
-use App\Models\Media;
 use App\Orchid\Screens\Pages\Main\AboutDeveloperScreen;
 use App\Orchid\Screens\Pages\Main\AboutProjectScreen;
 use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
@@ -26,7 +25,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class   MainController extends Controller
+class MainController extends Controller
 {
     public function __invoke(): Response
     {
