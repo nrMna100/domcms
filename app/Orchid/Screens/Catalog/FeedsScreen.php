@@ -2,8 +2,11 @@
 
 namespace App\Orchid\Screens\Catalog;
 
+use App\Console\Commands\GenerateXmlFeed;
+use App\Models\Settings;
 use Exception;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
@@ -16,7 +19,6 @@ use Illuminate\Support\Number;
 
 class FeedsScreen extends Screen
 {
-    public $files;
     public $feedFiles;
     /**
      * Fetch data to be displayed on the screen.
@@ -25,8 +27,8 @@ class FeedsScreen extends Screen
      */
     public function query(): iterable
     {
-        $this->files = Storage::disk('public')->files('feeds');
-        $this->feedFiles = collect($this->files)->map(function ($filePath) {
+        $files = Storage::disk('public')->files('feeds');
+        $this->feedFiles = collect($files)->map(function ($filePath) {
             return [
                 'path' => $filePath,
                 'name' => pathinfo($filePath, PATHINFO_FILENAME),
@@ -60,10 +62,10 @@ class FeedsScreen extends Screen
             Button::make('Обновить')
                 ->icon('arrow-repeat')
                 ->method('updateFeeds')
+                ->id('updateFeedsButton')
                 ->canSee($this->feedFiles->count() > 0)
         ];
     }
-
     /**
      * The screen's layout elements.
      *
@@ -71,7 +73,19 @@ class FeedsScreen extends Screen
      */
     public function layout(): iterable
     {
+        $feedGenerationSchedule = Settings::where('name', 'feed_generation_schedule')->first()?->string_value;
+        $nextRunDate = Schedule::command('app:generate-xml-feeds')->{$feedGenerationSchedule}()->nextRunDate();
+
         return [
+            Layout::view('orchid.screens.feeds'),
+
+            Layout::view('orchid.layouts.feeds_schedule_next_run', [
+                'nextRunDate' => $nextRunDate
+            ])
+              ->canSee(!is_null($feedGenerationSchedule)),
+            Layout::view('orchid.layouts.feeds_generation_status')
+                ->canSee(!is_null($feedGenerationSchedule)),
+
             Layout::table('feed_files', [
                 TD::make('name', 'Название')
                     ->render(function ($file) {
@@ -107,6 +121,11 @@ class FeedsScreen extends Screen
 
     public function updateFeeds()
     {
+        if (GenerateXmlFeed::isAlreadyRunning()) {
+            Toast::warning('Генерация фида уже выполняется. Пожалуйста, подождите.');
+            return;
+        }
+
         try {
             $exitCode = Artisan::call('app:generate-xml-feeds');
 

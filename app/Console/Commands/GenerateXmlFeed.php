@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Apartment;
-use App\Models\Feed;
+use App\Models\CommandExecution;
 use App\Models\Settings;
 use Exception;
 use Illuminate\Console\Command;
@@ -33,18 +33,28 @@ class GenerateXmlFeed extends Command
     public function handle(): int
     {
         try {
+            if (self::isAlreadyRunning()) {
+                $this->error('Feed generation is already running');
+                return 1;
+            }
+
+            $this->setRunningStatus(true);
+
             $apartments = Apartment::where('type', 'apartment')->get();
 
             if ($apartments->isEmpty()) {
                 $this->error('No apartments found');
+                $this->setRunningStatus(false);
                 return 1;
             }
 
             $this->createAvitoXml($apartments);
 
+            $this->setRunningStatus(false);
             $this->info('Feed generated successfully');
             return 0;
         } catch (Exception $e) {
+            $this->setRunningStatus(false);
             $this->error('Error: ' . $e->getMessage());
             Log::error('Feed generation failed', ['error' => $e->getMessage()]);
             return 1;
@@ -188,6 +198,19 @@ class GenerateXmlFeed extends Command
 
         $this->info("Generated {$validApartments} items");
         return true;
+    }
+
+    private function setRunningStatus(bool $isRunning): void
+    {
+        CommandExecution::updateOrCreate(
+            ['name' => 'feed_generation_running'],
+            ['is_running' => $isRunning]
+        );
+    }
+
+    public static function isAlreadyRunning(): bool
+    {
+        return (bool)CommandExecution::where('name', 'feed_generation_running')->first()?->is_running;
     }
 
     private function isValidApartmentForAvito($apartment): bool
