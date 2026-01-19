@@ -6,10 +6,12 @@ import { Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import AppSelect from '@/components/AppSelect.vue';
 
-const props = defineProps({
-    data: Object,
-    menu: Object,
-});
+const props = defineProps<{
+    data: Object;
+    menu: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const sliderId = useId();
 
@@ -29,8 +31,8 @@ const years = computed(() => props.data?.groups.map((group) => group.year) || []
     <section
         v-if="data?.groups?.length > 0"
         id="building_steps"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ order: data.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         class="building-progress section"
     >
         <div class="container">

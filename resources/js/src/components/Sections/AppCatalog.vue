@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import Menu from '@/classes/Menu';
 import AppDomoplanerCatalogData from '@/components/Domoplaner/AppDomoplanerCatalogData.vue';
 import AppDomcmsCatalogData from '@/components/Domcms/AppDomcmsCatalogData.vue';
 
 const props = defineProps<{
     data?: Object;
     settingsData?: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
 }>();
 </script>
 
@@ -13,14 +14,16 @@ const props = defineProps<{
     <AppDomcmsCatalogData
         v-if="data?.fields?.data_source === 'domcms'"
         :fields="data?.fields"
-        :order="data?.order"
+        :order="order"
+        :hasBottomOffset="hasBottomOffset"
         :settingsData="settingsData"
     />
 
     <AppDomoplanerCatalogData
         v-else-if="data?.fields?.data_source === 'domoplaner'"
-        :order="data?.order"
+        :order="order"
         :fields="data?.fields"
+        :hasBottomOffset="hasBottomOffset"
         :settingsData="settingsData"
     />
 </template>

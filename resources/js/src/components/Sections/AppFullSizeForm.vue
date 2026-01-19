@@ -6,11 +6,13 @@ import AppInput from '@/components/AppInput.vue';
 import AppButton from '@/components/AppButton.vue';
 import { setButtonColors } from '@/utils/helpers';
 
-const props = defineProps({
-    settingsData: Object,
-    data: Object,
-    thanksModalMenu: Object,
-});
+const props = defineProps<{
+    settingsData: Object;
+    data: Object;
+    thanksModalMenu: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const formIsSubmitted = ref(false);
 const firstName = ref('');
@@ -35,8 +37,11 @@ const handleFormSuccess = () => {
 <template>
     <div
         class="full-size-form section"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ '--background-color': data?.fields?.background_color, order: data?.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{
+            '--background-color': data?.fields?.background_color,
+            order: order,
+        }"
         id="form"
     >
         <div class="container">

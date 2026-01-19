@@ -123,6 +123,27 @@ class SiteSettingsScreen extends Screen
         // Цифровой каталог
         'price_prefix' => 'string_value',
         'price_postfix' => 'string_value',
+
+        // Детальная страница апартаментов
+        'main_screen_apartment_plan_label' => 'string_value',
+        'apartment_open_modal_button_label' => 'string_value',
+
+        'apartment_open_modal_button_background_color' => 'string_value',
+        'apartment_open_modal_button_label_color' => 'string_value',
+        'apartment_open_modal_button_border_color' => 'string_value',
+        'apartment_open_modal_button_icon_fill_color' => 'string_value',
+        'apartment_open_modal_button_icon_border_color' => 'string_value',
+        'apartment_open_modal_button_background_hover_color' => 'string_value',
+        'apartment_open_modal_button_label_hover_color' => 'string_value',
+        'apartment_open_modal_button_border_hover_color' => 'string_value',
+        'apartment_open_modal_button_icon_fill_hover_color' => 'string_value',
+        'apartment_open_modal_button_icon_border_hover_color' => 'string_value',
+
+        'apartment_modal_title' => 'string_value',
+        'apartment_modal_subtitle' => 'string_value',
+        'apartment_modal_submit_label' => 'string_value',
+        'apartment_modal_submit_yandex_goal' => 'string_value',
+        'similar_apartments_title' => 'string_value',
     ];
 
     /**
@@ -572,7 +593,31 @@ class SiteSettingsScreen extends Screen
                             ]);
                     })
                         ->alignRight(),
-                ])
+                ]),
+                'Детальная страница апартаментов' => [
+                    Layout::rows([
+                        Group::make([
+                            Input::make('main_screen_apartment_plan_label')
+                                ->title('Лейбл планировки'),
+                        ])
+                    ])->title('Главный экран'),
+                    Layout::rows([
+                        Input::make('apartment_open_modal_button_label')
+                            ->title('Лейбл'),
+                    ])->title('Кнопка вызова модального окна'),
+                    (new ButtonColorsLayout())
+                        ->prefix('apartment_open_modal_button'),
+                    Layout::rows([
+                        Input::make('apartment_modal_title')->title('Заголовок'),
+                        Input::make('apartment_modal_subtitle')->title('Подзаголовок'),
+                        Input::make('apartment_modal_submit_label')->title('Лейбл кнопки "Отправить"'),
+                        Input::make('apartment_modal_submit_yandex_goal')->title('Код цели для Яндекс Метрики'),
+                    ])->title('Модальное окно'),
+                    Layout::rows([
+                        Input::make('similar_apartments_title')
+                            ->title('Заголовок'),
+                    ])->title('Похожие квартиры')
+                ]
             ]),
         ];
     }

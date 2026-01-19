@@ -6,6 +6,8 @@ import Descr from '@/components/Sections/MainScreen/Descr.vue';
 
 const props = defineProps<{
     data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
 }>();
 
 const isFullScreen = props?.data?.fields?.slider_full_screen;
@@ -29,7 +31,7 @@ const sliderId = useId();
         id="slider"
         :class="{
             'main-screen--full-size': isFullScreen,
-            'main-content__has-bottom-offset': data?.fields?.block_bottom_margin,
+            'main-content__has-bottom-offset': hasBottomOffset,
         }"
         :style="{
             '--widget-text-color': data?.fields?.widget_text_color,
@@ -42,7 +44,7 @@ const sliderId = useId();
             '--label-text-color': data?.fields?.label_color,
             '--title-color': data?.fields?.title_color,
             '--subtitle-color': data?.fields?.subtitle_color,
-            order: data?.order,
+            order: order,
         }"
         class="main-screen section"
     >

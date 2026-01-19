@@ -1,12 +1,12 @@
 <script setup lang="ts">
-
 import { getModalData, getPhoneLink, setButtonColors } from '@/utils/helpers';
 import AppButton from '@/components/AppButton.vue';
 import { inject, ref } from 'vue';
 import {
     YandexMap,
     YandexMapControls,
-    YandexMapDefaultFeaturesLayer, YandexMapDefaultSchemeLayer,
+    YandexMapDefaultFeaturesLayer,
+    YandexMapDefaultSchemeLayer,
     YandexMapHint,
     YandexMapMarker,
     YandexMapZoomControl,
@@ -14,11 +14,13 @@ import {
 import AppYandexMapPopup from '@/components/AppYandexMapPopup.vue';
 import AppContactIcon from '@/components/AppContactIcon.vue';
 
-const props = defineProps({
-    settingsData: Object,
-    data: Object,
-    menu: Object,
-});
+const props = defineProps<{
+    settingsData: Object;
+    data: Object;
+    menu: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const modalMenu = inject('modal_menu', null);
 
@@ -35,8 +37,8 @@ const handleMarkerClosing = () => {
 <template>
     <section
         class="contacts section"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ order: data?.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         id="contacts"
     >
         <div class="contacts__wrapper">
@@ -45,10 +47,7 @@ const handleMarkerClosing = () => {
                     :settings="{
                         behaviors: ['drag', 'dblClick'],
                         location: {
-                            center: [
-                                data?.fields?.map_longitude,
-                                data?.fields?.map_latitude,
-                            ],
+                            center: [data?.fields?.map_longitude, data?.fields?.map_latitude],
                             zoom: data?.fields?.map_scale ?? 15,
                         },
                     }"
@@ -61,10 +60,7 @@ const handleMarkerClosing = () => {
 
                     <YandexMapMarker
                         :settings="{
-                            coordinates: [
-                                data?.fields?.map_longitude,
-                                data?.fields?.map_latitude,
-                            ],
+                            coordinates: [data?.fields?.map_longitude, data?.fields?.map_latitude],
                             properties: {
                                 hint: data?.fields?.map_marker_name,
                             },
@@ -92,7 +88,6 @@ const handleMarkerClosing = () => {
                 </YandexMap>
             </div>
 
-
             <div class="contacts-info contacts__contacts-info">
                 <h2
                     v-if="data?.fields?.block_title"
@@ -102,46 +97,70 @@ const handleMarkerClosing = () => {
                 </h2>
 
                 <div class="contacts-info__part">
-                     <template v-if="settingsData?.contacts_sale_department_text">
-                         <p v-if="settingsData.contacts_sale_department_label" class="title-h4">
+                    <template v-if="settingsData?.contacts_sale_department_text">
+                        <p v-if="settingsData.contacts_sale_department_label" class="title-h4">
                             {{ settingsData.contacts_sale_department_label }}
-                         </p>
+                        </p>
 
-                         <p class="contacts-info__value">
-                             {{ settingsData.contacts_sale_department_text }}
-                         </p>
-                     </template>
+                        <p class="contacts-info__value">
+                            {{ settingsData.contacts_sale_department_text }}
+                        </p>
+                    </template>
 
-                    <button class="contacts-info__open-yandex-map-btn"
-                            type="button"
-                            :style="{'--active-color': data?.fields?.map_open_button_color}"
-                            @click="menu?.open()"
+                    <button
+                        class="contacts-info__open-yandex-map-btn"
+                        type="button"
+                        :style="{ '--active-color': data?.fields?.map_open_button_color }"
+                        @click="menu?.open()"
                     >
                         {{ data?.fields?.map_open_button_label }}
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M9 6L14.2929 11.2929C14.6834 11.6834 14.6834 12.3166 14.2929 12.7071L9 18" stroke="#1C1C1C"
-                                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                        >
+                            <path
+                                d="M9 6L14.2929 11.2929C14.6834 11.6834 14.6834 12.3166 14.2929 12.7071L9 18"
+                                stroke="#1C1C1C"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
                         </svg>
                     </button>
                 </div>
 
                 <div v-if="settingsData?.contacts_work_hours_text" class="contacts-info__part">
-                    <p v-if="settingsData.contacts_work_hours_label" class="contacts-info__title small-text">
+                    <p
+                        v-if="settingsData.contacts_work_hours_label"
+                        class="contacts-info__title small-text"
+                    >
                         {{ settingsData.contacts_work_hours_label }}
                     </p>
 
-                    <div class="contacts-info__value" v-html="settingsData.contacts_work_hours_text">
-                    </div>
+                    <div
+                        class="contacts-info__value"
+                        v-html="settingsData.contacts_work_hours_text"
+                    ></div>
                 </div>
 
-                <div v-if="settingsData?.phones?.length > 0" v-for="phone in settingsData.phones" class="contacts-info__row-wrapper">
+                <div
+                    v-if="settingsData?.phones?.length > 0"
+                    v-for="phone in settingsData.phones"
+                    class="contacts-info__row-wrapper"
+                >
                     <div class="contacts-info__part">
                         <p v-if="phone.label" class="contacts-info__title small-text">
-                             {{ phone.label }}
+                            {{ phone.label }}
                         </p>
 
-                        <a v-if="phone.phone" class="contacts-info__value"
-                           :href="getPhoneLink(phone.phone)">
+                        <a
+                            v-if="phone.phone"
+                            class="contacts-info__value"
+                            :href="getPhoneLink(phone.phone)"
+                        >
                             {{ phone.phone }}
                         </a>
                     </div>
@@ -163,14 +182,18 @@ const handleMarkerClosing = () => {
                     </div>
                 </div>
 
-
                 <div v-if="settingsData?.contacts_email_text" class="contacts-info__part">
-                    <p v-if="settingsData.contacts_email_label" class="contacts-info__title small-text">
+                    <p
+                        v-if="settingsData.contacts_email_label"
+                        class="contacts-info__title small-text"
+                    >
                         {{ settingsData.contacts_email_label }}
                     </p>
 
-                    <a class="contacts-info__value"
-                       :href="`mailto:${settingsData.contacts_email_text}`">
+                    <a
+                        class="contacts-info__value"
+                        :href="`mailto:${settingsData.contacts_email_text}`"
+                    >
                         {{ settingsData.contacts_email_text }}
                     </a>
                 </div>

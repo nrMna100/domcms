@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-
 import { Fancybox } from '@fancyapps/ui';
 
-const props = defineProps({
-    data: Object,
-});
-
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 function onCardClick() {
     const fields = props?.data?.fields;
     if (!fields?.video_source) return;
@@ -68,10 +68,10 @@ function getVideoConfig(fields: any) {
 <template>
     <section
         id="video"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
         :style="{
-            order: data?.order,
-            '--accent-color': data?.fields?.block_accent_color
+            order: order,
+            '--accent-color': data?.fields?.block_accent_color,
         }"
         class="section"
     >
@@ -95,15 +95,22 @@ function getVideoConfig(fields: any) {
                         height="560"
                         loading="lazy"
                         width="1320"
-                    >
+                    />
 
                     <span class="video-card__btn">
-                      <svg class="video-card__btn-icon" fill="none" height="22" viewBox="0 0 19 22"
-                           width="19" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M18.5 10.134C19.1667 10.5189 19.1667 11.4811 18.5 11.866L2 21.3923C1.33333 21.7772 0.5 21.2961 0.5 20.5263V1.47372C0.5 0.703919 1.33333 0.222795 2 0.607695L18.5 10.134Z"
-                            fill="white" />
-                      </svg>
+                        <svg
+                            class="video-card__btn-icon"
+                            fill="none"
+                            height="22"
+                            viewBox="0 0 19 22"
+                            width="19"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="M18.5 10.134C19.1667 10.5189 19.1667 11.4811 18.5 11.866L2 21.3923C1.33333 21.7772 0.5 21.2961 0.5 20.5263V1.47372C0.5 0.703919 1.33333 0.222795 2 0.607695L18.5 10.134Z"
+                                fill="white"
+                            />
+                        </svg>
                     </span>
                 </button>
             </div>

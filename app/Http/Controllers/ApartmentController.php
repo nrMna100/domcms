@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Apartment;
 use App\Models\Field;
+use App\Orchid\Screens\Pages\Main\ApartmentsScreen;
+use App\Orchid\Screens\Pages\Main\FormScreen;
 use App\Orchid\Screens\Pages\Main\PaymentTypesScreen;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,13 +17,24 @@ class ApartmentController extends Controller
     {
         $apartment = Apartment::find($request->apartment)->firstOrFail();
 
-        $page_data = [];
+        return Inertia::render('Apartment', [
+            'apartment' => $apartment,
+            'paymentTypes' => $this->get_payment_types(),
+            'form' => $this->get_form(),
+            'similarApartments' => $this->get_similar_apartments($apartment),
+            'apartments' => $this->get_apartments(),
+        ]);
+    }
+
+    private function get_payment_types(): array
+    {
         $block = Field::where([
             'page' => 'main',
             'string_value' => 'payment_types',
         ])->first();
 
         $additionalFields = $cards = $label_cards = [];
+
         foreach (PaymentTypesScreen::getAdditionalFields() as $name => $type) {
             if ($type === 'attachment') {
                 $additionalFields[$name] = $block->fields()->where('name', $name)
@@ -46,16 +59,131 @@ class ApartmentController extends Controller
                 'subtitle' => $label_card->text_value,
             ];
         }
-        $page_data['payment_types'] = [
+
+        return [
             'fields' => $additionalFields,
             'cards' => $cards,
             'label_cards' => $label_cards,
-            'order' => $block->order,
         ];
+    }
 
-        return Inertia::render('Apartment', [
-            'apartment' => $apartment,
-            'pageData' => $page_data,
-        ]);
+    private function get_form(): array
+    {
+        $block = Field::where([
+            'page' => 'main',
+            'string_value' => 'form',
+        ])->first();
+
+        $additionalFields = [];
+
+        foreach (FormScreen::getAdditionalFields() as $name => $type) {
+            if ($type === 'attachment') {
+                $additionalFields[$name] = $block->fields()->where('name', $name)
+                    ->first()?->attachments()->first()?->url();
+            } else {
+                $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+            }
+        }
+
+        return ['fields' => $additionalFields];
+    }
+
+    private function get_apartments(): array
+    {
+        $block = Field::where([
+            'page' => 'main',
+            'string_value' => 'apartments',
+        ])->first();
+
+        $additionalFields = [];
+
+        foreach (ApartmentsScreen::getAdditionalFields() as $name => $type) {
+            $additionalFields[$name] = $block->fields()->where('name', $name)->first()?->$type;
+        }
+
+        return $additionalFields;
+    }
+
+    private function get_similar_apartments($apartment): array
+    {
+        $found_apartments = Apartment::where('floor', $apartment->floor)
+            ->where('status', '!=', 2)
+            ->where('type', 'apartment')
+            ->where('building_id', $apartment->building_id)
+            ->get();
+
+        $apartments = [];
+
+        foreach ($found_apartments as $apartment) {
+            $labels = [];
+            $media_arr = [];
+            $resizes = [];
+            $tags = [];
+            foreach ($apartment->labels()->get() as $label) {
+                $labels[] = [
+                    'name' => $label->name,
+                    'text_color' => $label->text_color,
+                    'bg_color' => $label->bg_color,
+                    'order' => $label->order,
+                ];
+            }
+            foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
+                foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
+                    if ($children->extension == 'webp') {
+                        $resizes[$children->group]['webp'] = $children?->url();
+                    } else {
+                        $resizes[$children->group]['original'] = $children?->url();
+                    }
+                }
+
+                $media_arr[] = [
+                    'original' => $media?->url(),
+                    'webp' => $apartment->media()
+                        ->where('extension', 'webp')
+                        ->where('group', 'original')
+                        ->where('parent_id', $media->id)
+                        ->first()?->url(),
+                    'resizes' => $resizes
+                ];
+            }
+            foreach ($apartment->tags()->get() as $tag) {
+                $tags[] = [
+                    'name' => $tag->name,
+                    'text_color' => $tag->text_color,
+                    'bg_color' => $tag->bg_color,
+                    'order' => $tag->order,
+                ];
+            }
+
+            $apartments[] = [
+                'id' => $apartment->id,
+                'area' => $apartment->area,
+                'building' => $apartment->building()->first()?->number,
+                'commerce_type' => $apartment->commerce_type,
+                'deadline' => $apartment->deadline,
+                'description' => $apartment->description,
+                'discount' => $apartment->discount,
+                'entrance' => $apartment->entrance,
+                'external_id' => $apartment->external_id,
+                'finishing_type' => $apartment->finishing_type,
+                'floor' => $apartment->floor,
+                'floors' => $apartment->floors(),
+                'is_promotional' => $apartment->is_promotional,
+                'labels' => $labels,
+                'media' => $media_arr,
+                'name' => $apartment->name,
+                'number' => $apartment->number,
+                'parking_type' => $apartment->parking_type,
+                'plan_type' => $apartment->plan_type,
+                'price' => $apartment->price,
+                'price_per_meter' => $apartment->price_per_meter,
+                'sector' => $apartment->sector,
+                'status' => $apartment->status,
+                'tags' => $tags,
+                'type' => $apartment->type,
+            ];
+        }
+
+        return $apartments;
     }
 }

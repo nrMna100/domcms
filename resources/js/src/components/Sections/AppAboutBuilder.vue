@@ -1,25 +1,30 @@
 <script setup lang="ts">
-
-const props = defineProps({
-    data: Object,
-});
-
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 </script>
 
 <template>
     <section
         class="about-builder section"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
         :style="{
-            order: data?.order,
-            '--accent-color': data?.fields?.accent_color
+            order: order,
+            '--accent-color': data?.fields?.accent_color,
         }"
         id="about_developer"
     >
-
         <div class="container">
-            <div v-if="data?.fields?.title || data?.fields?.description" class="about-builder__row-wrapper">
-                <h2 v-if="data.fields.block_title" class="section__title section__title--color--black about-builder__title">
+            <div
+                v-if="data?.fields?.title || data?.fields?.description"
+                class="about-builder__row-wrapper"
+            >
+                <h2
+                    v-if="data.fields.block_title"
+                    class="section__title section__title--color--black about-builder__title"
+                >
                     {{ data.fields.block_title }}
                 </h2>
 
@@ -28,15 +33,21 @@ const props = defineProps({
                         v-if="data.fields.title"
                         class="about-builder-info__title title-h1"
                         v-html="data.fields.title"
-                    >
-                    </p>
+                    ></p>
 
-                    <div v-if="data.fields.description" class="about-builder-info__descr" v-html="data.fields.description">
-                    </div>
+                    <div
+                        v-if="data.fields.description"
+                        class="about-builder-info__descr"
+                        v-html="data.fields.description"
+                    ></div>
                 </div>
             </div>
 
-            <h2 v-else v-if="data?.fields?.block_title" class="section__title section__title--color--black">
+            <h2
+                v-else
+                v-if="data?.fields?.block_title"
+                class="section__title section__title--color--black"
+            >
                 {{ data.fields.block_title }}
             </h2>
 
@@ -50,8 +61,11 @@ const props = defineProps({
                         {{ card.subtitle }}
                     </p>
 
-                    <div v-if="card.description" class="about-builder-card__descr" v-html="card.description">
-                    </div>
+                    <div
+                        v-if="card.description"
+                        class="about-builder-card__descr"
+                        v-html="card.description"
+                    ></div>
                 </li>
             </ul>
         </div>

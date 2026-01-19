@@ -13,6 +13,7 @@ import { inject, onMounted, ref } from 'vue';
 const props = defineProps<{
     fields?: Object;
     order?: Number;
+    hasBottomOffset?: boolean;
     settingsData?: Object;
 }>();
 
@@ -45,7 +46,7 @@ const filterMenu = inject('filter_menu', null);
 <template>
     <div
         class="flats section"
-        :class="{ 'main-content__has-bottom-offset': fields?.block_bottom_margin }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
         :style="{ order: order }"
         id="apartments"
     >

@@ -7,9 +7,11 @@ import AppButton from '@/components/AppButton.vue';
 import { setButtonColors } from '@/utils/helpers';
 import { useId } from 'vue';
 
-const props = defineProps({
-    data: Object,
-});
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const sliderId = useId();
 </script>
@@ -17,8 +19,8 @@ const sliderId = useId();
 <template>
     <section
         class="about-project section"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ order: data?.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         id="about_project"
     >
         <div class="container">

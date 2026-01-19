@@ -13,9 +13,11 @@ import {
 } from 'vue-yandex-maps';
 import AppYandexMapPopup from '@/components/AppYandexMapPopup.vue';
 
-const props = defineProps({
-    data: Object,
-});
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const activeTabIndex = ref<null | number>(0);
 const openedPopupName = ref<null | string>(null);
@@ -43,8 +45,8 @@ const handleMarkerClosing = () => {
 <template>
     <section
         id="infrastructure"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ order: data?.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         class="infrastructure section"
     >
         <div class="container">

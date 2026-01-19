@@ -6,9 +6,11 @@ import { Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import tippy from 'tippy.js';
 
-const props = defineProps({
-    data: Object,
-});
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const sliderId = useId();
 
@@ -31,8 +33,8 @@ onMounted(() => {
     <section
         v-if="data?.banks.length > 0"
         id="banks"
-        :class="{ 'main-content__has-bottom-offset': data?.fields?.block_bottom_margin }"
-        :style="{ order: data?.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         class="bank-partners section"
     >
         <div class="container">

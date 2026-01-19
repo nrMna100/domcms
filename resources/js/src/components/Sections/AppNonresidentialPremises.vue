@@ -3,9 +3,11 @@ import { getModalData, setButtonColors } from '@/utils/helpers';
 import AppButton from '@/components/AppButton.vue';
 import { inject } from 'vue';
 
-const props = defineProps({
-    data: Object,
-});
+const props = defineProps<{
+    data: Object;
+    hasBottomOffset?: boolean;
+    order?: number;
+}>();
 
 const modalMenu = inject('modal_menu', null);
 </script>
@@ -14,8 +16,8 @@ const modalMenu = inject('modal_menu', null);
     <section
         v-if="data?.cards?.length > 0"
         id="non_residential"
-        :class="{ 'main-content__has-bottom-offset': data.fields?.block_bottom_margin }"
-        :style="{ order: data.order }"
+        :class="{ 'main-content__has-bottom-offset': hasBottomOffset }"
+        :style="{ order: order }"
         class="nonresidential-premises section"
     >
         <div class="container">

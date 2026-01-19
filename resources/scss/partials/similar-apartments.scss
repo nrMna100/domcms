@@ -1,0 +1,10 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.similar-apartments {
+    padding-top: functions.spacing-step(12);
+    padding-bottom: functions.spacing-step(12);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+
+}

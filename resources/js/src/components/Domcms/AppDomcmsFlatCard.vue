@@ -27,8 +27,9 @@ const flatCardSliderHoverRef = ref<HTMLInputElement>();
 const tagWithHiddenTagsRef = ref<HTMLInputElement>();
 
 const maxVisibleTags = 4;
-const visibleTags = props?.flat?.tags.slice(0, maxVisibleTags);
-const hiddenTags = props?.flat?.tags.slice(maxVisibleTags);
+
+const visibleTags = props?.flat?.tags?.slice(0, maxVisibleTags);
+const hiddenTags = props?.flat?.tags?.slice(maxVisibleTags);
 
 const newPrice = computed(() => {
     if (!props?.flat?.price) return null;

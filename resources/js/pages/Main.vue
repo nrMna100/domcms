@@ -69,33 +69,69 @@ provide('filter_menu', filterMenu);
         footerTheme="custom"
         mainClass="main-page"
     >
-        <AppMainScreen v-if="pageData?.slider" :data="pageData.slider" />
+        <AppMainScreen
+            v-if="pageData?.slider"
+            :data="pageData.slider"
+            :hasBottomOffset="pageData.slider.fields?.block_bottom_margin"
+            :order="pageData.slider.order"
+        />
 
         <AppCatalog
             v-if="pageData?.apartments"
             :data="pageData.apartments"
             :settingsData="settingsData"
+            :hasBottomOffset="pageData.apartments.fields?.block_bottom_margin"
+            :order="pageData.apartments.order"
         />
 
-        <AppAboutProject v-if="pageData?.about_project" :data="pageData.about_project" />
+        <AppAboutProject
+            v-if="pageData?.about_project"
+            :data="pageData.about_project"
+            :hasBottomOffset="pageData.about_project.fields?.block_bottom_margin"
+            :order="pageData.about_project.order"
+        />
 
-        <AppGallery v-if="pageData?.gallery" :data="pageData.gallery" />
+        <AppGallery
+            v-if="pageData?.gallery"
+            :data="pageData.gallery"
+            :hasBottomOffset="pageData.gallery.fields?.block_bottom_margin"
+            :order="pageData.gallery.order"
+        />
 
-        <AppInfrastructure v-if="pageData?.infrastructure" :data="pageData.infrastructure" />
+        <AppInfrastructure
+            v-if="pageData?.infrastructure"
+            :data="pageData.infrastructure"
+            :hasBottomOffset="pageData.infrastructure.fields?.block_bottom_margin"
+            :order="pageData.infrastructure.order"
+        />
 
-        <AppBankPartners v-if="pageData?.banks" :data="pageData.banks" />
+        <AppBankPartners
+            v-if="pageData?.banks"
+            :data="pageData.banks"
+            :hasBottomOffset="pageData.banks.fields?.block_bottom_margin"
+            :order="pageData.banks.order"
+        />
 
-        <AppPaymentTypes v-if="pageData?.payment_types" :data="pageData.payment_types" />
+        <AppPaymentTypes
+            v-if="pageData?.payment_types"
+            :data="pageData.payment_types"
+            :hasBottomOffset="pageData.payment_types.fields?.block_bottom_margin"
+            :order="pageData.payment_types.order"
+        />
 
         <AppNonresidentialPremises
             v-if="pageData?.non_residential"
             :data="pageData.non_residential"
+            :hasBottomOffset="pageData.non_residential.fields?.block_bottom_margin"
+            :order="pageData.non_residential.order"
         />
 
         <AppBuildingProgress
             v-if="pageData?.building_steps"
             :data="pageData.building_steps"
             :menu="buildingProgressMenu"
+            :hasBottomOffset="pageData.building_steps.fields?.block_bottom_margin"
+            :order="pageData.building_steps.order"
         />
 
         <AppFullSizeForm
@@ -103,6 +139,8 @@ provide('filter_menu', filterMenu);
             :data="pageData.form"
             :settingsData="settingsData"
             :thanksModalMenu="thanksModalMenu"
+            :hasBottomOffset="pageData.form.fields?.block_bottom_margin"
+            :order="pageData.form.order"
         />
 
         <AppContacts
@@ -110,11 +148,23 @@ provide('filter_menu', filterMenu);
             :data="pageData.contacts"
             :settingsData="settingsData"
             :menu="companyLocationMenu"
+            :hasBottomOffset="pageData.contacts.fields?.block_bottom_margin"
+            :order="pageData.contacts.order"
         />
 
-        <AppAboutBuilder v-if="pageData?.about_developer" :data="pageData.about_developer" />
+        <AppAboutBuilder
+            v-if="pageData?.about_developer"
+            :data="pageData.about_developer"
+            :hasBottomOffset="pageData.about_developer.fields?.block_bottom_margin"
+            :order="pageData.about_developer.order"
+        />
 
-        <AppVideo v-if="pageData?.video" :data="pageData.video" />
+        <AppVideo
+            v-if="pageData?.video"
+            :data="pageData.video"
+            :hasBottomOffset="pageData.video.fields?.block_bottom_margin"
+            :order="pageData.video.order"
+        />
     </Layout>
 
     <AppSidebar :menu="anchorsMenu" contentClass="sidebar__anchor-menu" isFullSize>

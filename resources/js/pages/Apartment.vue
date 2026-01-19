@@ -1,11 +1,76 @@
 <script setup lang="ts">
+import HeaderData = App.Data.HeaderData;
+import FooterData = App.Data.FooterData;
+import SettingsData = App.Data.SettingsData;
+import HeadData = App.Data.HeadData;
+import ColorsData = App.Data.ColorsData;
+import Layout from '@/layouts/Layout.vue';
+import { PropType, provide } from 'vue';
+import AppFullSizeForm from '@/components/Sections/AppFullSizeForm.vue';
+import { useMenu } from '@/composables/useMenu';
+import AppModal from '@/components/Menus/AppModal.vue';
+import AppThanksModal from '@/components/Menus/AppThanksModal.vue';
+import AppSidebar from '@/components/AppSidebar.vue';
+import AppPaymentTypes from '@/components/Sections/AppPaymentTypes.vue';
+import AppSimilarApartments from '@/components/Sections/AppSimilarApartments.vue';
 
+const props = defineProps({
+    headData: Object as PropType<HeadData>,
+    headerData: Object as PropType<HeaderData>,
+    footerData: Object as PropType<FooterData>,
+    colorsData: Object as PropType<ColorsData>,
+    settingsData: Object as PropType<SettingsData>,
+    apartment: Object,
+    paymentTypes: Object,
+    form: Object,
+    similarApartments: Object,
+    apartments: Object,
+});
+
+const modalMenu = useMenu();
+const thanksModalMenu = useMenu();
+
+provide('modal_menu', modalMenu);
 </script>
 
 <template>
+    <Layout
+        :headData="headData"
+        :headerData="headerData"
+        :footerData="footerData"
+        :colorsData="colorsData"
+        :settingsData="settingsData"
+        footerTheme="custom"
+        mainClass="apartment"
+    >
+        <AppPaymentTypes v-if="paymentTypes" :data="paymentTypes" :hasBottomOffset="true" />
 
+        <AppSimilarApartments
+            v-if="similarApartments"
+            :similarApartments="similarApartments"
+            :hasBottomOffset="true"
+            :settingsData="settingsData"
+            :apartments="apartments"
+        />
+
+        <AppFullSizeForm
+            v-if="form"
+            :data="form"
+            :settingsData="settingsData"
+            :thanksModalMenu="thanksModalMenu"
+        />
+    </Layout>
+
+    <AppSidebar :menu="modalMenu" contentClass="sidebar__modal">
+        <AppModal
+            :colorsData="colorsData"
+            :menu="modalMenu"
+            :settingsData="settingsData"
+            :thanksModalMenu="thanksModalMenu"
+        />
+    </AppSidebar>
+
+    <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
+        <AppThanksModal :settingsData="settingsData" />
+    </AppSidebar>
 </template>
-
-<style scoped>
-
-</style>
