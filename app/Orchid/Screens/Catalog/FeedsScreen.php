@@ -74,7 +74,7 @@ class FeedsScreen extends Screen
     public function layout(): iterable
     {
         $feedGenerationSchedule = Settings::where('name', 'feed_generation_schedule')->first()?->string_value;
-        $nextRunDate = Schedule::command('app:generate-xml-feeds')->{$feedGenerationSchedule}()->nextRunDate();
+        $nextRunDate = $feedGenerationSchedule ? Schedule::command('app:generate-xml-feeds')->{$feedGenerationSchedule}()->nextRunDate() : null;
 
         return [
             Layout::view('orchid.screens.feeds'),
