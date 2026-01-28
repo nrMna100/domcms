@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
 use Orchid\Screen\Actions\DropDown;
+use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
@@ -121,7 +122,11 @@ class ApartmentEditScreen extends Screen
                 ]),
             Button::make('Сохранить')
                 ->icon('save')
-                ->method('save')
+                ->method('save'),
+            Link::make('Перейти')
+                ->icon('arrow-right-square')
+                ->target('_blank')
+                ->route('apartment', ['apartment' => $this->apartment->id]),
         ];
     }
 

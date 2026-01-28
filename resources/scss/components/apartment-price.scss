@@ -1,0 +1,29 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.apartment-price {
+    &__discount-wrapper {
+        display: grid;
+        justify-content: start;
+        grid-template-columns: repeat(3, auto);
+        gap: functions.spacing-step(3);
+        align-items: center;
+    }
+
+    &__value {
+        color: var(--accent-color, var(--common-site-accent));
+    }
+
+    &__old-price {
+        color: var(--#{variables.$prefix}-c-dark-grey, #787878);
+    }
+
+    &__discount {
+        padding: functions.spacing-step(1) functions.spacing-step(2);
+        background-color: var(--accent-color, var(--common-site-accent));
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-white, #fff));
+    }
+}

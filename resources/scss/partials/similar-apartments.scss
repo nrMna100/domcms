@@ -7,4 +7,43 @@
     padding-bottom: functions.spacing-step(12);
     background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
 
+    & .swiper-slide {
+        height: auto;
+    }
+
+    &__row-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    &__sliders-nav-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(2);
+
+        @include mixins.breakpoint('desktops') {
+            display: none;
+        }
+    }
+
+    &__navigation-button {
+        position: relative;
+        right: unset;
+        left: unset;
+    }
+
+    &__flat-card {
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    &__pagination {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        margin-top: functions.spacing-step(5);
+        height: var(--#{variables.$prefix}-swiper-pagination-height, 1.2rem); // It's to prevent dynamic height change
+    }
 }

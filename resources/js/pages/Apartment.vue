@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import HeaderData = App.Data.HeaderData;
 import FooterData = App.Data.FooterData;
 import SettingsData = App.Data.SettingsData;
@@ -13,6 +13,7 @@ import AppThanksModal from '@/components/Menus/AppThanksModal.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppPaymentTypes from '@/components/Sections/AppPaymentTypes.vue';
 import AppSimilarApartments from '@/components/Sections/AppSimilarApartments.vue';
+import AppApartmentScreen from '@/components/Apartment/Sections/AppApartmentScreen.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -35,22 +36,29 @@ provide('modal_menu', modalMenu);
 
 <template>
     <Layout
+        :colorsData="colorsData"
+        :footerData="footerData"
         :headData="headData"
         :headerData="headerData"
-        :footerData="footerData"
-        :colorsData="colorsData"
         :settingsData="settingsData"
         footerTheme="custom"
-        mainClass="apartment"
+        mainClass="page-apartment"
     >
+        <AppApartmentScreen
+            :apartment="apartment"
+            :apartments="apartments"
+            :hasBottomOffset="true"
+            :settingsData="settingsData"
+            class="page-apartment__apartment-screen"
+        />
+
         <AppPaymentTypes v-if="paymentTypes" :data="paymentTypes" :hasBottomOffset="true" />
 
         <AppSimilarApartments
             v-if="similarApartments"
-            :similarApartments="similarApartments"
-            :hasBottomOffset="true"
-            :settingsData="settingsData"
             :apartments="apartments"
+            :settingsData="settingsData"
+            :similarApartments="similarApartments"
         />
 
         <AppFullSizeForm

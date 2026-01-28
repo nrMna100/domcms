@@ -60,20 +60,21 @@ class ApartmentsScreen extends Screen
         'modal_submit_label' => 'string_value',
         'modal_submit_yandex_goal' => 'string_value',
         'modal_action_button_label' => 'string_value',
+        'apartment_card_button_label' => 'string_value',
 
         'discount_label' => 'string_value',
         'filter_submit_label' => 'string_value',
 
-        'open_modal_background_color' => 'string_value',
-        'open_modal_label_color' => 'string_value',
-        'open_modal_border_color' => 'string_value',
-        'open_modal_icon_fill_color' => 'string_value',
-        'open_modal_icon_border_color' => 'string_value',
-        'open_modal_background_hover_color' => 'string_value',
-        'open_modal_label_hover_color' => 'string_value',
-        'open_modal_border_hover_color' => 'string_value',
-        'open_modal_icon_fill_hover_color' => 'string_value',
-        'open_modal_icon_border_hover_color' => 'string_value',
+        'apartment_card_button_background_color' => 'string_value',
+        'apartment_card_button_label_color' => 'string_value',
+        'apartment_card_button_border_color' => 'string_value',
+        'apartment_card_button_icon_fill_color' => 'string_value',
+        'apartment_card_button_icon_border_color' => 'string_value',
+        'apartment_card_button_background_hover_color' => 'string_value',
+        'apartment_card_button_label_hover_color' => 'string_value',
+        'apartment_card_button_border_hover_color' => 'string_value',
+        'apartment_card_button_icon_fill_hover_color' => 'string_value',
+        'apartment_card_button_icon_border_hover_color' => 'string_value',
 
         'submit_filter_background_color' => 'string_value',
         'submit_filter_label_color' => 'string_value',
@@ -192,6 +193,8 @@ class ApartmentsScreen extends Screen
                                 Group::make([
                                     Input::make('modal_action_button_label')
                                         ->title('Лейбл кнопки модального окна'),
+                                    Input::make('apartment_card_button_label')
+                                        ->title('Лейбл кнопки перехода на страницу'),
                                     Input::make('modal_submit_yandex_goal')
                                         ->title('Уникальная цель Яндекс метрики'),
                                 ]),
@@ -206,8 +209,8 @@ class ApartmentsScreen extends Screen
 
                             ]),
                             (new ButtonColorsLayout())
-                                ->prefix('open_modal')
-                                ->title('Цвета кнопки открытия модального окна'),
+                                ->prefix('apartment_card_button')
+                                ->title('Цвета кнопки'),
                         ],
                         'Кнопка открытия фильтра' => [
                             Layout::rows([

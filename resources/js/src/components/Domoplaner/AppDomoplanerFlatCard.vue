@@ -215,7 +215,7 @@ const modalData = {
         <AppButton
             class="flat-card__open-modal-btn"
             :label="fields?.modal_action_button_label"
-            :colors="setButtonColors('open_modal', fields)"
+            :colors="setButtonColors('apartment_card_button', fields)"
             @click="modalMenu?.open(modalData)"
         />
     </div>

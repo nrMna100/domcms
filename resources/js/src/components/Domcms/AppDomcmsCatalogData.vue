@@ -10,7 +10,6 @@ import AppResetFilterBtn from '@/components/AppResetFilterBtn.vue';
 import { getModalData, setButtonColors } from '@/utils/helpers';
 import { useDomcmsFiltersStore } from '@/stores/domcmsFilter';
 import { storeToRefs } from 'pinia';
-import AppDomoplanerFlatCard from '@/components/Domoplaner/AppDomoplanerFlatCard.vue';
 
 const props = defineProps<{
     fields?: Object;
@@ -37,7 +36,6 @@ const { showMore, initialize, resetFilter } = filtersStore;
 const selectHouseRef = ref(null);
 const priceRangeSliderRef = ref(null);
 const areaRangeSliderRef = ref(null);
-const defaultModalData = getModalData('modal', props?.fields);
 
 onMounted(() => {
     initialize();
@@ -216,7 +214,6 @@ const filterMenu = inject('filter_menu', null);
                                         :settingsData="settingsData"
                                         :flat="flat"
                                         :buildings="defaultFilter?.buildings"
-                                        :defaultModalData="defaultModalData"
                                     />
                                 </template>
                             </div>

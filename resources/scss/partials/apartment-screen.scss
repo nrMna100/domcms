@@ -1,0 +1,103 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.apartment-screen {
+
+    &__container {
+        display: grid;
+        gap: functions.spacing-step(5);
+        grid-template-columns: 1.5fr 1fr;
+
+        @include mixins.breakpoint("large-desktops") {
+            grid-template-columns: 1fr;
+            gap: functions.spacing-step(6);
+        }
+    }
+
+    &__content {
+
+    }
+
+    &__title {
+        margin-top: functions.spacing-step(3);
+    }
+
+    &__descr-wrapper {
+        margin-top: functions.spacing-step(5);
+        border-bottom: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+        padding-bottom: functions.spacing-step(3);
+
+        & > * + * {
+            margin-top: functions.spacing-step(3);
+        }
+
+        @include mixins.breakpoint("phones") {
+            margin-top: functions.spacing-step(3);
+        }
+    }
+
+    &__descr-el {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: functions.spacing-step(3);
+        justify-content: space-between;
+
+        @include mixins.breakpoint("phones", min) {
+            align-items: center;
+        }
+
+        & > *:last-child {
+            text-align: right;
+        }
+    }
+
+    &__price-block {
+        margin-top: functions.spacing-step(3);
+    }
+    
+    &__apartment-price {
+        & .apartment-price__discount-wrapper {
+            @include mixins.breakpoint("phones") {
+                grid-template-columns: repeat(2, auto);
+
+                & > *:first-child {
+                    grid-column: 2 span;
+                }
+            }
+        }
+    }
+
+    &__tags-wrapper {
+        margin-top: functions.spacing-step(6);
+
+        @include mixins.breakpoint("phones") {
+            margin-top: functions.spacing-step(3);
+        }
+    }
+
+    &__tags {
+        @include mixins.reset-list;
+        display: flex;
+        gap: functions.spacing-step(1);
+        flex-wrap: wrap;
+    }
+
+    &__tag {
+        @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
+
+        border-radius: 3.2rem;
+        white-space: nowrap;
+        border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+        padding: functions.spacing-step(1) functions.spacing-step(3);
+    }
+
+    &__open-modal-btn {
+        margin-top: functions.spacing-step(5);
+
+        @include mixins.breakpoint("phones") {
+            margin-top: functions.spacing-step(3);
+            width: 100%;
+        }
+    }
+}

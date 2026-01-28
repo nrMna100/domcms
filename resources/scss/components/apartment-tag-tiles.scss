@@ -1,0 +1,29 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.apartment-tag-tiles {
+    @include mixins.reset-list;
+    display: flex;
+    flex-wrap: wrap;
+    gap: functions.spacing-step(1);
+
+    &__el {
+        padding: functions.spacing-step(1) functions.spacing-step(2);
+        border-radius: functions.spacing-step(3);
+
+        @include mixins.text-style($size: 1.2rem, $color: false);
+
+        &:not(.apartment-tag-tiles__el--theme--accent) {
+            color: var(--text-color);
+            background-color: var(--background-color);
+        }
+
+        &--theme {
+            &--accent {
+                color: var(--#{variables.$prefix}-c-white, #fff);
+                background-color: var(--accent-color, var(--common-site-accent));
+            }
+        }
+    }
+}

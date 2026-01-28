@@ -1,10 +1,9 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import { useId } from 'vue';
 import AppSliderButton from '@/components/AppSliderButton.vue';
 import { Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import AppDomcmsFlatCard from '@/components/Domcms/AppDomcmsFlatCard.vue';
-import { getModalData } from '@/utils/helpers';
 import AppSliderPagination from '@/components/AppSliderPagination.vue';
 
 const props = defineProps<{
@@ -13,36 +12,37 @@ const props = defineProps<{
     settingsData?: Object;
 }>();
 
-const defaultModalData = getModalData('modal', props?.apartments);
 const sliderId = useId();
 </script>
 
 <template>
-    <div class="similar-apartments section main-content__has-bottom-offset">
+    <div class="similar-apartments section">
         <div class="container">
-            <div class="similar-apartments__header">
+            <div class="similar-apartments__row-wrapper">
                 <h2 class="section__title section__title--color--black">Похожие квартиры</h2>
 
-                <div class="similar-apartments__buttons-wrapper">
+                <div class="similar-apartments__sliders-nav-buttons">
                     <AppSliderButton
-                        class="similar-apartments__navigation-button similar-apartments__navigation-button--prev"
                         :data-slider-id="sliderId"
                         :is-prev="true"
+                        class="similar-apartments__navigation-button"
                     />
 
                     <AppSliderButton
-                        class="similar-apartments__navigation-button similar-apartments__navigation-button--next"
                         :data-slider-id="sliderId"
+                        class="similar-apartments__navigation-button"
                     />
                 </div>
             </div>
 
-            <div class="similar-apartments__slider">
+            <div class="section__content">
                 <Swiper
-                    :spaceBetween="25"
                     :breakpoints="{
                         0: {
                             slidesPerView: 1,
+                        },
+                        768: {
+                            slidesPerView: 1.5,
                         },
                         992: {
                             slidesPerView: 2,
@@ -60,20 +60,21 @@ const sliderId = useId();
                         el: `.swiper-pagination[data-slider-id='${sliderId}']`,
                         dynamicBullets: true,
                     }"
+                    :spaceBetween="25"
                 >
                     <SwiperSlide v-for="item in similarApartments">
                         <AppDomcmsFlatCard
                             :fields="apartments"
-                            :settingsData="settingsData"
                             :flat="item"
-                            :defaultModalData="defaultModalData"
+                            :settingsData="settingsData"
+                            class="similar-apartments__flat-card"
                         />
                     </SwiperSlide>
                 </Swiper>
             </div>
 
             <div class="similar-apartments__pagination">
-                <AppSliderPagination theme="dark" :data-slider-id="sliderId" />
+                <AppSliderPagination :data-slider-id="sliderId" theme="dark" />
             </div>
         </div>
     </div>

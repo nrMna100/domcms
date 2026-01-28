@@ -16,7 +16,7 @@ $z-flat-card: content, tag-tiles;
     border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
     & > *:not(.flat-card__tag-tiles) {
-        z-index:1;
+        z-index: 1;
     }
 
     &__tag-tiles {
@@ -25,34 +25,6 @@ $z-flat-card: content, tag-tiles;
         left: 0;
         z-index: 2;
         padding: functions.spacing-step(2);
-    }
-
-    &__tag-tiles-list {
-        list-style: none;
-        padding-left: 0;
-        display: flex;
-        flex-wrap: wrap;
-        margin: calc(var(--tag-tiles-gap, 0.5rem) * -1) 0 0 calc(var(--tag-tiles-gap, 0.5rem) * -1);
-    }
-
-    &__tag-tiles-el {
-        padding: functions.spacing-step(1) functions.spacing-step(2);
-        margin: var(--tag-tiles-gap, 0.5rem) 0 0 var(--tag-tiles-gap, 0.5rem);
-        border-radius: functions.spacing-step(3);
-
-        @include mixins.text-style($size: 1.2rem, $color: false);
-
-        &:not(.flat-card__tag-tiles-el--theme--accent) {
-            color: var(--text-color);
-            background-color: var(--background-color);
-        }
-
-        &--theme {
-            &--accent {
-                color: var(--#{variables.$prefix}-c-white, #fff);
-                background-color:  var(--accent-color, var(--common-site-accent));
-            }
-        }
     }
 
     &__images {
@@ -80,7 +52,7 @@ $z-flat-card: content, tag-tiles;
     &__pagination {
         --swiper-pagination-bullet-horizontal-gap: 2px;
         --swiper-pagination-bullet-inactive-opacity: 1;
-        --swiper-pagination-color:  var(--accent-color, var(--common-site-accent));
+        --swiper-pagination-color: var(--accent-color, var(--common-site-accent));
         --swiper-pagination-bullet-inactive-color: var(--#{variables.$prefix}-c-dark-grey, #787878);
 
         position: absolute;
@@ -144,7 +116,7 @@ $z-flat-card: content, tag-tiles;
                 @include mixins.square-size(0.6rem);
 
                 align-self: center;
-                background-color:  var(--accent-color, var(--common-site-accent));
+                background-color: var(--accent-color, var(--common-site-accent));
                 border-radius: 50%;
             }
         }
@@ -160,32 +132,15 @@ $z-flat-card: content, tag-tiles;
         color: var(--#{variables.$prefix}-c-dark-grey, #787878);
     }
 
-    &:not(:has(.flat-card__discount)) {
-        & .flat-card__price {
-            display: block;
-            margin-top: auto;
-        }
-    }
-
-    &__price-wrapper {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: functions.spacing-step(3);
-        align-items: center;
+    &__price,
+    &__apartment-price {
+        display: block;
         margin-top: auto;
-    }
-
-    &__price {
-        color: var(--accent-color, var(--common-site-accent));
-    }
-
-    &__old-price {
-        @include mixins.text-style($size: 1.6rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
     }
 
     &__discount {
         padding: functions.spacing-step(1) functions.spacing-step(2);
-        background-color:  var(--accent-color, var(--common-site-accent));
+        background-color: var(--accent-color, var(--common-site-accent));
         border-radius: var(--#{variables.$prefix}-b-4, 4px);
 
         @include mixins.text-style($size: 1.2rem, $color: var(--#{variables.$prefix}-c-white, #fff));

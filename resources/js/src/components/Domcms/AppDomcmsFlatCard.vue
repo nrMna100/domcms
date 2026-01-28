@@ -1,25 +1,20 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import AppButton from '@/components/AppButton.vue';
 import { useMediaQuery } from '@vueuse/core';
 import { A11y, EffectFade, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/vue';
-import {
-    calculateDiscountedPrice,
-    formatNumberRanges,
-    formatPrice,
-    getModalData,
-    setButtonColors,
-} from '@/utils/helpers';
-import { computed, ref, onMounted, inject, useId } from 'vue';
+import { formatNumberRanges, setButtonColors } from '@/utils/helpers';
+import { computed, onMounted, ref } from 'vue';
 import { Fancybox } from '@fancyapps/ui';
 import tippy from 'tippy.js';
+import AppApartmentTagTiles from '@/components/AppApartmentTagTiles.vue';
+import AppApartmentPrice from '@/components/AppApartmentPrice.vue';
 
 const props = defineProps<{
     flat?: Object;
     buildings?: Array<Number>;
     settingsData?: Object;
     fields?: Object;
-    defaultModalData?: Object;
 }>();
 
 const isTouchDevice = useMediaQuery('(pointer: coarse)');
@@ -31,22 +26,6 @@ const maxVisibleTags = 4;
 const visibleTags = props?.flat?.tags?.slice(0, maxVisibleTags);
 const hiddenTags = props?.flat?.tags?.slice(maxVisibleTags);
 
-const newPrice = computed(() => {
-    if (!props?.flat?.price) return null;
-
-    return [
-        props?.settingsData?.price_prefix,
-        formatPrice(calculateDiscountedPrice(props.flat.price, props?.flat?.discount ?? 0)),
-        props?.settingsData?.price_postfix,
-    ].join(' ');
-});
-
-const oldPrice = computed(() => {
-    if (!props?.flat?.price) return null;
-
-    return [formatPrice(props.flat.price), props?.settingsData?.price_postfix].join(' ');
-});
-
 const originalImages = computed(() => {
     if (!props?.flat?.media) return [];
 
@@ -56,8 +35,6 @@ const originalImages = computed(() => {
         };
     });
 });
-
-const modalMenu = inject('modal_menu', null);
 
 function onSwiper(swiper: Object) {
     flatCardSliderHoverRef?.value?.addEventListener('mouseover', ({ target }) => {
@@ -91,80 +68,56 @@ function onSlideClick(e: Event | null) {
     });
 }
 
-const modalData = {
-    ...props?.defaultModalData,
-    ...{ flat: props?.flat?.name },
-};
-
 onMounted(() => {
     initTippy();
 });
 </script>
 
 <template>
-    <div class="flat-card" :style="{ '--accent-color': fields?.main_color }" :id="flat?.id">
+    <div :id="flat?.id" :style="{ '--accent-color': fields?.main_color }" class="flat-card">
         <div v-if="flat?.is_promotional || flat?.labels?.length > 0" class="flat-card__tag-tiles">
-            <ul class="flat-card__tag-tiles-list">
-                <li
-                    v-if="flat?.is_promotional"
-                    class="flat-card__tag-tiles-el flat-card__tag-tiles-el--theme--accent"
-                >
-                    Акция
-                </li>
-
-                <li
-                    v-for="(item, index) in flat?.labels"
-                    :key="index"
-                    class="flat-card__tag-tiles-el"
-                    :style="{
-                        '--text-color': item.text_color,
-                        '--background-color': item.bg_color,
-                    }"
-                >
-                    {{ item.name }}
-                </li>
-            </ul>
+            <AppApartmentTagTiles :apartment="flat" />
         </div>
 
         <div v-if="flat?.media?.length > 0" class="flat-card__slider">
             <Swiper
+                :fadeEffect="{
+                    crossFade: true,
+                }"
                 :modules="[Pagination, A11y, EffectFade]"
                 :pagination="{
                     el: `.swiper-pagination[data-slider-id='${flat?.id}']`,
                 }"
-                effect="fade"
-                :fadeEffect="{
-                    crossFade: true,
-                }"
-                @swiper="onSwiper"
                 class="flat-card__images"
+                effect="fade"
+                @swiper="onSwiper"
             >
                 <SwiperSlide v-for="(item, index) in flat.media" :key="index">
                     <div
+                        :data-page-number="index"
                         class="flat-card__image-wrapper"
                         @click="onSlideClick"
-                        :data-page-number="index"
                     >
                         <picture v-if="item.webp">
                             <source :srcset="item.resizes?.['400']?.webp" type="image/webp" />
                             <img
-                                class="flat-card__image"
                                 :src="item.resizes?.['400']?.original"
                                 alt="#"
+                                class="flat-card__image"
+                                height="280"
                                 loading="lazy"
                                 width="170"
-                                height="280"
                             />
                         </picture>
 
                         <img
                             v-else
-                            class="flat-card__image"
                             :src="item?.original"
                             alt="#"
+                            class="flat-card__image"
+                            height="280"
                             loading="lazy"
                             width="170"
-                            height="280"
                         />
                     </div>
                 </SwiperSlide>
@@ -177,15 +130,15 @@ onMounted(() => {
 
             <div
                 v-show="!isTouchDevice"
-                class="flat-card__slider-hover"
                 ref="flatCardSliderHoverRef"
+                class="flat-card__slider-hover"
             >
                 <div
-                    @click="onSlideClick"
                     v-for="i in flat.media.length"
                     :key="i - 1"
-                    class="flat-card__slider-hover-page"
                     :data-page-number="i - 1"
+                    class="flat-card__slider-hover-page"
+                    @click="onSlideClick"
                 ></div>
             </div>
         </div>
@@ -227,8 +180,8 @@ onMounted(() => {
 
                     <li
                         v-if="hiddenTags?.length > 0"
-                        class="flat-card__tag"
                         ref="tagWithHiddenTagsRef"
+                        class="flat-card__tag"
                     >
                         {{ `+${hiddenTags.length}` }}
 
@@ -248,29 +201,14 @@ onMounted(() => {
             </div>
         </div>
 
-        <div v-if="flat?.discount" class="flat-card__price-wrapper">
-            <span v-if="newPrice" class="flat-card__price title-h4">
-                {{ newPrice }}
-            </span>
-
-            <del v-if="oldPrice" class="flat-card__old-price">
-                {{ oldPrice }}
-            </del>
-
-            <span v-if="flat?.discount" class="flat-card__discount">
-                {{ `${flat.discount}%` }}
-            </span>
-        </div>
-
-        <span v-else v-if="newPrice" class="flat-card__price title-h4">
-            {{ newPrice }}
-        </span>
+        <AppApartmentPrice :apartment="flat" :settingsData="settingsData" class="flat-card__apartment-price" />
 
         <AppButton
+            :colors="setButtonColors('apartment_card_button', fields)"
+            :isLink="true"
+            :label="fields?.apartment_card_button_label"
+            :linkData="{ href: '/apartment/' + flat?.id }"
             class="flat-card__open-modal-btn"
-            :label="fields?.modal_action_button_label"
-            :colors="setButtonColors('open_modal', fields)"
-            @click="modalMenu?.open(modalData)"
         />
     </div>
 </template>

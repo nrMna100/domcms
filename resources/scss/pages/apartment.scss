@@ -1,0 +1,9 @@
+@use "../abstracts/mixins";
+@use "../abstracts/functions";
+@use "../abstracts/variables";
+
+.page-apartment {
+    &__apartment-screen {
+        margin-top: functions.spacing-step(6);
+    }
+}
