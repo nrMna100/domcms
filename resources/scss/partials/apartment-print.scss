@@ -1,0 +1,146 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.apartment-print {
+    display: none;
+}
+
+@media print {
+    body {
+        -webkit-print-color-adjust: exact;
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+
+        & #app > *:not(.apartment-print) {
+            display: none !important;
+        }
+
+        & .apartment-print {
+            display: block;
+        }
+    }
+
+    .apartment-print {
+        &__header {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: functions.spacing-step(3);
+        }
+
+        &__logo {
+            object-fit: contain;
+            object-position: left;
+            max-height: 4rem;
+        }
+
+        &__phone {
+            @include mixins.text-style($size: 1.6rem);
+        }
+
+        &__title {
+            @include mixins.text-style($size: 1.8rem, $weight: 600);
+            margin-top: functions.spacing-step(3);
+        }
+
+        &__descr-wrapper {
+            margin-top: functions.spacing-step(4);
+            border-bottom: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+            padding-bottom: functions.spacing-step(2);
+
+            & > * + * {
+                margin-top: functions.spacing-step(2);
+            }
+        }
+
+        &__descr-el {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: functions.spacing-step(2);
+            justify-content: space-between;
+
+            & > *:last-child {
+                text-align: right;
+            }
+        }
+
+        &__price-block {
+            margin-top: functions.spacing-step(3);
+        }
+
+        &__apartment-price {
+            & .apartment-price__discount-wrapper {
+                gap: functions.spacing-step(2);
+                grid-template-columns: repeat(2, auto);
+
+                & > *:first-child {
+                    grid-column: 2 span;
+                }
+            }
+
+            & .apartment-price__value {
+                font-size: 1.8rem;
+            }
+
+            & .apartment-price__old-price {
+                font-size: 1.4rem;
+            }
+        }
+
+        &__tags-wrapper {
+            margin-top: functions.spacing-step(3);
+        }
+
+        &__tags {
+            @include mixins.reset-list;
+            display: flex;
+            gap: functions.spacing-step(1);
+            flex-wrap: wrap;
+        }
+
+        &__tag {
+            @include mixins.text-style($size: 1rem, $color: var(--#{variables.$prefix}-c-dark-grey, #787878));
+
+            border-radius: 3.2rem;
+            white-space: nowrap;
+            border: 1px solid var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+            padding: 0 functions.spacing-step(2);
+        }
+
+        &__descr {
+            margin-top: functions.spacing-step(4);
+            @include mixins.html-redactor($size: "small");
+        }
+
+        &__content-wrapper {
+            margin-top: functions.spacing-step(10);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: functions.spacing-step(4);
+        }
+
+        &__image {
+            width: 100%;
+            height: 40rem;
+            object-fit: contain;
+            object-position: top;
+        }
+
+        &__floor-wrapper {
+            margin-top: functions.spacing-step(5);
+        }
+
+        &__floor-title {
+            @include mixins.text-style($size: 2rem);
+        }
+
+        &__floor-image {
+            margin-top: functions.spacing-step(4);
+            width: 100%;
+            height: 35rem;
+            object-fit: contain;
+            object-position: top;
+        }
+    }
+}

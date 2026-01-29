@@ -154,7 +154,7 @@ const handleMarkerClosing = () => {
                     }"
                     :freeMode="true"
                     :modules="[FreeMode]"
-                    :observeParents:="true"
+                    :observeParents="true"
                     :observer="true"
                     :spaceBetween="5"
                     focusableElements="input, select, option, textarea, video, label"

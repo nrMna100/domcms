@@ -14,6 +14,7 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppPaymentTypes from '@/components/Sections/AppPaymentTypes.vue';
 import AppSimilarApartments from '@/components/Sections/AppSimilarApartments.vue';
 import AppApartmentScreen from '@/components/Apartment/Sections/AppApartmentScreen.vue';
+import ApartmentPrint from '@/components/Apartment/Sections/ApartmentPrint.vue';
 
 const props = defineProps({
     headData: Object as PropType<HeadData>,
@@ -30,6 +31,7 @@ const props = defineProps({
 
 const modalMenu = useMenu();
 const thanksModalMenu = useMenu();
+const flatName = `${props?.apartment?.room_count}-комнатная квартира №${props?.apartment?.number}`;
 
 provide('modal_menu', modalMenu);
 </script>
@@ -49,6 +51,8 @@ provide('modal_menu', modalMenu);
             :apartments="apartments"
             :hasBottomOffset="true"
             :settingsData="settingsData"
+            :headerData="headerData"
+            :flatName="flatName"
             class="page-apartment__apartment-screen"
         />
 
@@ -81,4 +85,11 @@ provide('modal_menu', modalMenu);
     <AppSidebar :menu="thanksModalMenu" contentClass="sidebar__modal">
         <AppThanksModal :settingsData="settingsData" />
     </AppSidebar>
+
+    <ApartmentPrint
+        :apartment="apartment"
+        :headerData="headerData"
+        :flatName="flatName"
+        :settingsData="settingsData"
+    />
 </template>

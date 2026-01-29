@@ -4,6 +4,7 @@ namespace App\Orchid\Screens\Pages;
 
 use App\Http\Middleware\ShareCommonData;
 use App\Models\Settings;
+use App\Orchid\Fields\ColorNullable;
 use App\Orchid\Layouts\Page\ButtonColorsLayout;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
@@ -19,7 +20,6 @@ use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Fields\Select;
 use Orchid\Screen\Fields\Switcher;
 use Orchid\Screen\Screen;
-use Orchid\Screen\Sight;
 use Orchid\Screen\TD;
 use Orchid\Support\Facades\Alert;
 use Orchid\Support\Facades\Layout;
@@ -126,6 +126,10 @@ class SiteSettingsScreen extends Screen
 
         // Детальная страница апартаментов
         'main_screen_apartment_plan_label' => 'string_value',
+        'main_screen_apartment_floor_plan_label' => 'string_value',
+        'main_screen_apartment_label_background_color' => 'string_value',
+        'main_screen_apartment_label_background_hover_color' => 'string_value',
+
         'apartment_open_modal_button_label' => 'string_value',
 
         'apartment_open_modal_button_background_color' => 'string_value',
@@ -143,6 +147,7 @@ class SiteSettingsScreen extends Screen
         'apartment_modal_subtitle' => 'string_value',
         'apartment_modal_submit_label' => 'string_value',
         'apartment_modal_submit_yandex_goal' => 'string_value',
+
         'similar_apartments_title' => 'string_value',
     ];
 
@@ -599,7 +604,15 @@ class SiteSettingsScreen extends Screen
                         Group::make([
                             Input::make('main_screen_apartment_plan_label')
                                 ->title('Лейбл планировки'),
-                        ])
+                            Input::make('main_screen_apartment_floor_plan_label')
+                                ->title('Лейбл плана этажа'),
+                        ]),
+                      Group::make([
+                          ColorNullable::make('main_screen_apartment_label_background_color')
+                              ->title('Фон лейбла'),
+                          ColorNullable::make('main_screen_apartment_label_background_hover_color')
+                              ->title('Фон лейбла при наведении'),
+                      ])
                     ])->title('Главный экран'),
                     Layout::rows([
                         Input::make('apartment_open_modal_button_label')

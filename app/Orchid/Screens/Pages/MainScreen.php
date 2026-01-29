@@ -53,7 +53,11 @@ class MainScreen extends Screen
             Button::make('Создать стандартные блоки')
                 ->icon('plus-square-dotted')
                 ->method('createDefaultStructure'),
-            Button::make('Сохранить')->icon('save')->method('save')
+            Button::make('Сохранить')->icon('save')->method('save'),
+            Link::make('Перейти')
+                ->icon('arrow-right-square')
+                ->target('_blank')
+                ->route('main')
         ];
     }
 

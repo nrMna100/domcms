@@ -215,3 +215,7 @@ export function initializeYandexMetrica(counterId?: number): void {
     `;
     document.head.appendChild(noScript);
 }
+
+export function get_current_location() {
+    return window.location.href;
+}

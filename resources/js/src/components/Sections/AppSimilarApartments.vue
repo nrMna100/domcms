@@ -19,7 +19,12 @@ const sliderId = useId();
     <div class="similar-apartments section">
         <div class="container">
             <div class="similar-apartments__row-wrapper">
-                <h2 class="section__title section__title--color--black">Похожие квартиры</h2>
+                <h2
+                    v-if="settingsData?.similar_apartments_title"
+                    class="section__title section__title--color--black"
+                >
+                    {{ settingsData?.similar_apartments_title }}
+                </h2>
 
                 <div class="similar-apartments__sliders-nav-buttons">
                     <AppSliderButton

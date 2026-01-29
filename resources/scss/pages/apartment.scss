@@ -5,5 +5,13 @@
 .page-apartment {
     &__apartment-screen {
         margin-top: functions.spacing-step(6);
+
+        @include mixins.breakpoint("tablets") {
+            margin-top: functions.spacing-step(4);
+        }
+
+        @include mixins.breakpoint("phones") {
+            margin-top: functions.spacing-step(2);
+        }
     }
 }

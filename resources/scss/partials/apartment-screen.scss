@@ -3,24 +3,43 @@
 @use '../abstracts/variables';
 
 .apartment-screen {
-
     &__container {
         display: grid;
         gap: functions.spacing-step(5);
-        grid-template-columns: 1.5fr 1fr;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        grid-template-areas:
+            'slider content'
+            'descr content';
 
         @include mixins.breakpoint("large-desktops") {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+                'slider'
+                 'content'
+                 'descr';
             gap: functions.spacing-step(6);
         }
     }
 
     &__content {
+        grid-area: content;
+    }
 
+    &__tag-tiles {
+        margin-top: functions.spacing-step(3);
+    }
+
+    &__slider-wrapper {
+        position: relative;
+        grid-area: slider;
     }
 
     &__title {
         margin-top: functions.spacing-step(3);
+    }
+
+    &__descr {
+        grid-area: descr;
     }
 
     &__descr-wrapper {
@@ -55,7 +74,7 @@
     &__price-block {
         margin-top: functions.spacing-step(3);
     }
-    
+
     &__apartment-price {
         & .apartment-price__discount-wrapper {
             @include mixins.breakpoint("phones") {
@@ -98,6 +117,110 @@
         @include mixins.breakpoint("phones") {
             margin-top: functions.spacing-step(3);
             width: 100%;
+        }
+    }
+
+    &__buttons-group {
+        position: absolute;
+        top: functions.spacing-step(3);
+        right: functions.spacing-step(3);
+        z-index: 1;
+        display: flex;
+        flex-flow: nowrap column;
+        gap: functions.spacing-step(2);
+
+        @include mixins.breakpoint("phones") {
+            flex-direction: row;
+            top: functions.spacing-step(2);
+            right: functions.spacing-step(2);
+        }
+    }
+
+    &__socials-wrapper {
+        position: relative;
+    }
+
+    &__socials {
+        position: absolute;
+        top: 0;
+        right: 100%;
+        margin-right: functions.spacing-step(2);
+        display: flex;
+        flex-flow: nowrap column;
+        gap: functions.spacing-step(2);
+        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+        border: 1px solid var(--common-site-accent);
+        background-color: var(--#{variables.$prefix}-c-white, #fff);
+        padding: functions.spacing-step(2);
+    }
+}
+
+.apartment-screen-slider {
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+    height: 51rem;
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+    @include mixins.breakpoint("phones") {
+        height: 42rem;
+    }
+
+    & .swiper {
+        display: grid;
+        height: 100%;
+    }
+
+    & .swiper-wrapper {
+        min-width: 0;
+    }
+
+    &__slide {
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    &__slide-picture {
+        @include mixins.flex-center;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    &__slide-image {
+
+        height: 70%;
+        width: 70%;
+        object-fit: contain;
+        position: absolute;
+
+        @include mixins.breakpoint("phones") {
+            height: 60%;
+            width: 90%;
+        }
+    }
+}
+
+.apartment-screen-button {
+    @include mixins.reset-btn($background-color: false);
+    @include mixins.square-size(4.8rem);
+    @include mixins.flex-center;
+
+    background-color: var(--#{variables.$prefix}-c-white, #fff);
+    transition: 0.2s background-color;
+    border-radius: 50%;
+
+    @include mixins.interactive-states() {
+        background-color: var(--common-site-accent);
+
+        & .apartment-screen-button__icon path {
+            stroke: var(--#{variables.$prefix}-c-white, #fff);
+        }
+    }
+
+    &__icon {
+        @include mixins.square-size(2.4rem);
+
+        & path {
+            transition: 0.2s stroke;
+            stroke: var(--common-site-accent);
         }
     }
 }

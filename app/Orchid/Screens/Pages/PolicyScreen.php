@@ -8,6 +8,7 @@ use App\Orchid\Layouts\Page\SeoRows;
 use Illuminate\Http\Request;
 use Orchid\Screen\Action;
 use Orchid\Screen\Actions\Button;
+use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Quill;
 use Orchid\Screen\Screen;
@@ -56,6 +57,10 @@ class PolicyScreen extends Screen
             Button::make('Сохранить')
                 ->icon('save')
                 ->method('save'),
+            Link::make('Перейти')
+                ->icon('arrow-right-square')
+                ->target('_blank')
+                ->route('policy')
         ];
     }
 

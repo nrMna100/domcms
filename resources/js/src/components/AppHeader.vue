@@ -23,6 +23,8 @@ const { y } = useWindowScroll();
 const isScrolled = computed(() => y.value > 0);
 
 const menu = inject('anchors_menu', null);
+
+const isMainPage = window.location.pathname === '/';
 </script>
 
 <template>
@@ -37,7 +39,7 @@ const menu = inject('anchors_menu', null);
             <div class="header__content">
                 <div class="header__logo-hamburger-wrapper">
                     <button
-                        v-if="headerData?.menu?.length > 0"
+                        v-if="headerData?.menu?.length > 0 && isMainPage"
                         aria-label="Открыть меню"
                         class="header__hamburger hamburger"
                         type="button"
@@ -68,7 +70,7 @@ const menu = inject('anchors_menu', null);
                     </a>
                 </div>
 
-                <nav v-if="headerData?.menu?.length > 0">
+                <nav v-if="headerData?.menu?.length > 0 && isMainPage">
                     <ul class="anchor-menu header__anchor-menu">
                         <li v-for="item in headerData!.menu">
                             <a
