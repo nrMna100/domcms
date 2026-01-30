@@ -16,7 +16,7 @@ const sliderId = useId();
 </script>
 
 <template>
-    <div class="similar-apartments section">
+    <div v-if="similarApartments?.length > 0" class="similar-apartments section">
         <div class="container">
             <div class="similar-apartments__row-wrapper">
                 <h2
