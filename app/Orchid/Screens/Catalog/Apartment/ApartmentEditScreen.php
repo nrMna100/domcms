@@ -380,6 +380,30 @@ class ApartmentEditScreen extends Screen
                                             'Апартаменты' => 'Апартаменты'
                                         ])
                                         ->title('Статус недвижимости')
+                                ]),
+                                'Циан' => Layout::rows([
+                                    Input::make('feed.cian_external_id')
+                                        ->title('Внешний идентификатор объявления')
+                                        ->help('Уникальный номер объекта в фиде / <a href="https://promo.cian.site/crm" target="_blank">CRM-системе</a>.'),
+                                    Select::make('feed.cian_booking_status')
+                                        ->options([
+                                            'free' => 'Свободно',
+                                            'booked' => 'Забронировано',
+                                        ])
+                                        ->title('Статус бронирования'),
+                                    Input::make('feed.cian_flat_rooms_count')
+                                        ->title('Количество комнат')
+                                        ->type('number')
+                                        ->help('Варианты заполнения:<br>
+                                            от 1 до 5 – комнатность квартиры<br>
+                                            6 – многокомнатная квартира (более 5 комнат)<br>
+                                            7 – свободная планировка<br>
+                                            9 – студия<br>
+                                            Можно указать до 5 комнат. В объявлении будет «Многокомнатная квартира».'),
+                                    Input::make('feed.cian_floor_number')
+                                        ->title('Этаж реализуемого объекта')
+                                        ->type('number')
+                                        ->help('Если цокольный этаж, укажите: –1, если подвал: –2.'),
                                 ])
                             ])
                             :

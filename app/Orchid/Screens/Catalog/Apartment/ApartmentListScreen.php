@@ -159,9 +159,13 @@ class ApartmentListScreen extends Screen
                 ->icon('arrow-repeat')
                 ->list([
                     ModalToggle::make('Авито')
-                        ->method('updateAvitoFeedParams')
+                        ->method('updateFeedParams')
                         ->modal('avitoFeedParamsModal')
-                        ->modalTitle('Обновление параметров фида Авито')
+                        ->modalTitle('Обновление параметров фида Авито'),
+                    ModalToggle::make('Циан')
+                        ->method('updateFeedParams')
+                        ->modal('cianFeedParamsModal')
+                        ->modalTitle('Обновление параметров фида Циан')
                 ]),
             DropDown::make('Добавить')
                 ->icon('plus-square')
@@ -235,6 +239,40 @@ class ApartmentListScreen extends Screen
                             'Монолитно-кирпичный'  => 'Монолитно-кирпичный',
                         ])
                         ->title('Тип дома')
+                ])
+            ])
+                ->applyButton('Сохранить'),
+            Layout::modal('cianFeedParamsModal', [
+                Layout::rows([
+                    Input::make('feed.cian_building_name')
+                        ->title('Название корпуса'),
+                    Input::make('feed.cian_building_id')
+                        ->title('ID корпуса')
+                        ->type("number")
+                        ->help('<a href="https://feedteam.cian.tech/public/complexes-and-houses-list" target="_blank">Справочник идентификаторов ЖК и корпусов</a>.'),
+                    Input::make('feed.cian_address')
+                        ->title('Адрес объекта недвижимости')
+                        ->help('Укажите адрес точно как на <a href="https://yandex.ru/maps/-/CCU1j4GOhD" target="_blank">Яндекс Картах</a>.'),
+                    Group::make([
+                        Input::make('feed.cian_phone_country_code')
+                            ->title('Код страны телефона')
+                            ->placeholder("+7"),
+                        Input::make('feed.cian_phone_number')
+                            ->title('Номер телефона')
+                            ->placeholder("9261234567"),
+                    ]),
+                    Input::make('feed.cian_lat_coord')
+                        ->title('Координаты местоположения объекта — Широта')
+                        ->max(90)
+                        ->min(-90)
+                        ->step(0.000001)
+                        ->type('number'),
+                    Input::make('feed.cian_lng_coord')
+                        ->title('Координаты местоположения объекта — Долгота')
+                        ->max(180)
+                        ->min(-180)
+                        ->step(0.000001)
+                        ->type('number'),
                 ])
             ])
                 ->applyButton('Сохранить'),
@@ -565,7 +603,7 @@ class ApartmentListScreen extends Screen
         Alert::success($message);
     }
 
-    public function updateAvitoFeedParams(Request $request): void
+    public function updateFeedParams(Request $request): void
     {
         $this->building?->feed()->updateOrCreate([], $request->get('feed', []));
     }

@@ -49,6 +49,7 @@ class GenerateXmlFeed extends Command
             }
 
             $this->createAvitoXml($apartments);
+            $this->createCianFeed($apartments);
 
             $this->setRunningStatus(false);
             $this->info('Feed generated successfully');
@@ -59,6 +60,11 @@ class GenerateXmlFeed extends Command
             Log::error('Feed generation failed', ['error' => $e->getMessage()]);
             return 1;
         }
+    }
+
+    public static function isAlreadyRunning(): bool
+    {
+        return (bool)CommandExecution::where('name', 'feed_generation_running')->first()?->is_running;
     }
 
     private function createAvitoXml(Collection $apartments): bool
@@ -163,7 +169,7 @@ class GenerateXmlFeed extends Command
             xmlwriter_text($xw, $new_development_id);
             xmlwriter_end_element($xw);
 
-            /**/
+            /* */
 
             xmlwriter_start_element($xw, 'Category');
             xmlwriter_text($xw, 'Квартиры');
@@ -181,7 +187,7 @@ class GenerateXmlFeed extends Command
             xmlwriter_text($xw, 'Застройщик');
             xmlwriter_end_element($xw);
 
-            /**/
+            /* */
 
             xmlwriter_end_element($xw);
         }
@@ -190,13 +196,186 @@ class GenerateXmlFeed extends Command
         xmlwriter_end_document($xw);
 
         if ($validApartments === 0) {
-            $this->error('No valid apartments for feed');
+            $this->error('No valid apartments for Avito feed');
             return false;
         }
 
         Storage::disk('public')->put("feeds/{$feed_name}.xml", xmlwriter_output_memory($xw));
 
         $this->info("Generated {$validApartments} items");
+        return true;
+    }
+
+    private function createCianFeed(Collection $apartments): bool
+    {
+        $feed_name = 'cian_feed';
+
+        $cian_development_name = Settings::where('name', 'cian_development_name')->first()?->string_value;
+        $cian_development_id = Settings::where('name', 'cian_development_id')->first()?->int_value;
+
+        if (is_null($cian_development_name)) {
+            $this->error('Cian development name not found');
+            return false;
+        }
+
+        if (is_null($cian_development_id)) {
+            $this->error('Cian development ID not found');
+            return false;
+        }
+
+        $xw = xmlwriter_open_memory();
+        xmlwriter_set_indent($xw, true);
+        xmlwriter_set_indent_string($xw, '  ');
+
+        xmlwriter_start_document($xw, '1.0', 'UTF-8');
+
+        xmlwriter_start_element($xw, 'Feed');
+
+        xmlwriter_start_element($xw, 'Feed_Version');
+        xmlwriter_text($xw, '2');
+        xmlwriter_end_element($xw);
+
+        $validApartments = 0;
+
+        foreach ($apartments as $apartment) {
+            if (!$this->isValidApartmentForCian($apartment)) {
+                continue;
+            }
+
+            $validApartments++;
+
+            xmlwriter_start_element($xw, 'Object');
+
+            xmlwriter_start_element($xw, 'Category');
+            xmlwriter_text($xw, 'newBuildingFlatSale');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'ExternalId');
+            xmlwriter_text($xw, $apartment->feed->cian_external_id);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'Address');
+            xmlwriter_text($xw, $apartment->building->feed->cian_address);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'FlatRoomsCount');
+            xmlwriter_text($xw, $apartment->feed->cian_flat_rooms_count);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'TotalArea');
+            xmlwriter_text($xw, $apartment->area);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'FloorNumber');
+            xmlwriter_text($xw, $apartment->feed->cian_floor_number);
+            xmlwriter_end_element($xw);
+
+            // Coordinates start
+            xmlwriter_start_element($xw, 'Coordinates');
+
+            xmlwriter_start_element($xw, 'Lat');
+            xmlwriter_text($xw, $apartment->building->feed->cian_lat_coord);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'Lng');
+            xmlwriter_text($xw, $apartment->building->feed->cian_lng_coord);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // Coordinates end
+
+            // Phones start
+            xmlwriter_start_element($xw, 'Phones');
+            xmlwriter_start_element($xw, 'PhoneSchema');
+
+            xmlwriter_start_element($xw, 'CountryCode');
+            xmlwriter_text($xw, $apartment->building->feed->cian_phone_country_code);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'Number');
+            xmlwriter_text($xw, $apartment->building->feed->cian_phone_number);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            xmlwriter_end_element($xw);
+            // Phones end
+
+            // BargainTerms start
+            xmlwriter_start_element($xw, 'BargainTerms');
+
+            xmlwriter_start_element($xw, 'Price');
+            xmlwriter_text($xw, $apartment->price);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // BargainTerms end
+
+            // Building start
+            xmlwriter_start_element($xw, 'Building');
+
+            xmlwriter_start_element($xw, 'Name');
+            xmlwriter_text($xw, "Дом {$apartment->building->number}");
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'FloorsCount');
+            xmlwriter_text($xw, $apartment->building->floors);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // Building end
+
+            // Booking start
+            xmlwriter_start_element($xw, 'Booking');
+
+            xmlwriter_start_element($xw, 'Status');
+            xmlwriter_text($xw, $apartment->feed->cian_booking_status);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // Booking end
+
+            // JKSchema start
+            xmlwriter_start_element($xw, 'JKSchema');
+
+            xmlwriter_start_element($xw, 'Name');
+            xmlwriter_text($xw, $cian_development_name);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'Id');
+            xmlwriter_text($xw, $cian_development_id);
+            xmlwriter_end_element($xw);
+
+            // House start
+            xmlwriter_start_element($xw, 'House');
+
+            xmlwriter_start_element($xw, 'Id');
+            xmlwriter_text($xw, $apartment->building->feed->cian_building_id);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'Name');
+            xmlwriter_text($xw, $apartment->building->feed->cian_building_name);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // House end
+
+            xmlwriter_end_element($xw);
+            // JKSchema end
+
+            xmlwriter_end_element($xw);
+        }
+
+        xmlwriter_end_element($xw);
+        xmlwriter_end_document($xw);
+
+        if ($validApartments === 0) {
+            $this->error('No valid apartments for Cian feed');
+            return false;
+        }
+
+        Storage::disk('public')->put("feeds/{$feed_name}.xml", xmlwriter_output_memory($xw));
+
+        $this->info("Cian: Generated {$validApartments} items");
         return true;
     }
 
@@ -208,10 +387,6 @@ class GenerateXmlFeed extends Command
         );
     }
 
-    public static function isAlreadyRunning(): bool
-    {
-        return (bool)CommandExecution::where('name', 'feed_generation_running')->first()?->is_running;
-    }
 
     private function isValidApartmentForAvito($apartment): bool
     {
@@ -229,11 +404,37 @@ class GenerateXmlFeed extends Command
         ];
 
         foreach ($required as $field) {
-            if (is_null($field)) {
-                return false;
-            }
+            if (is_null($field)) return false;
         }
 
         return true;
     }
+
+    private function isValidApartmentForCian($apartment): bool
+    {
+        $required = [
+            $apartment->price,
+            $apartment->area,
+            $apartment->building?->floors,
+            $apartment->building?->number,
+            $apartment->feed?->cian_flat_rooms_count,
+            $apartment->feed?->cian_floor_number,
+            $apartment->feed?->cian_booking_status,
+            $apartment->building?->feed?->cian_address,
+            $apartment->building?->feed?->cian_lat_coord,
+            $apartment->building?->feed?->cian_lng_coord,
+            $apartment->feed?->cian_external_id,
+            $apartment->building?->feed?->cian_phone_number,
+            $apartment->building?->feed?->cian_phone_country_code,
+            $apartment->building?->feed?->cian_building_id,
+            $apartment->building?->feed?->cian_building_name,
+        ];
+
+        foreach ($required as $field) {
+            if (is_null($field)) return false;
+        }
+
+        return true;
+    }
+
 }

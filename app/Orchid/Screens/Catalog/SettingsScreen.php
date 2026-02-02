@@ -16,9 +16,10 @@ use Orchid\Support\Facades\Toast;
 class SettingsScreen extends Screen
 {
     public static array $types = [
-        // Параметры фидов
         'avito_new_development_id' => 'int_value',
         'feed_generation_schedule' => 'string_value',
+        'cian_development_name' => 'string_value',
+        'cian_development_id' => 'int_value',
     ];
     /**
      * Fetch data to be displayed on the screen.
@@ -91,7 +92,15 @@ class SettingsScreen extends Screen
                             ->title('Объект новостройки')
                             ->placeholder('23597')
                             ->type('number'),
-                    ])->title("Авито")
+                    ])->title("Авито"),
+                    Layout::rows([
+                        Input::make('cian_development_name')
+                            ->help('<a href="https://feedteam.cian.tech/public/complexes-and-houses-list" target="_blank">Справочник идентификаторов ЖК и корпусов</a>.')
+                            ->title('Название ЖК'),
+                        Input::make('cian_development_id')
+                            ->type('number')
+                            ->title('Код ЖК')
+                    ])->title("Циан")
                 ]
             ])
         ];

@@ -18,6 +18,10 @@ class ApartmentFeedParams extends Model
         'avito_status',
         'avito_decoration',
         'avito_descr',
+        'cian_flat_rooms_count',
+        'cian_floor_number',
+        'cian_external_id',
+        'cian_booking_status'
     ];
 
     protected $casts = [

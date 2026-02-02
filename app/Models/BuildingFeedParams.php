@@ -16,6 +16,13 @@ class BuildingFeedParams extends Model
     protected $fillable = [
         'building_id',
         'avito_house_type',
+        'cian_address',
+        'cian_lat_coord',
+        'cian_lng_coord',
+        'cian_phone_number',
+        'cian_phone_country_code',
+        'cian_building_id',
+        'cian_building_name'
     ];
 
     protected $casts = [
