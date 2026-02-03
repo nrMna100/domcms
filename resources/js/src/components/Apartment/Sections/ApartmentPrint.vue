@@ -26,12 +26,15 @@ const props = defineProps<{
         </div>
 
         <div class="apartment-print__content-wrapper">
-            <img
-                v-if="apartment?.media?.length > 0 && apartment.media[0].resizes?.['400']?.original"
-                class="apartment-print__image"
-                alt=""
-                :src="apartment.media[0].resizes['400'].original"
-            />
+            <picture  v-if="apartment?.media?.length > 0">
+                <source :srcset="apartment.media[0].resizes?.['400']?.original" />
+
+                <img
+                    :src="apartment.media[0].original"
+                    alt=""
+                    class="apartment-print__image"
+                />
+            </picture>
 
             <div class="apartment-print__content">
                 <AppApartmentTagTiles :apartment="apartment" />
@@ -114,16 +117,20 @@ const props = defineProps<{
         ></div>
 
         <div
-            v-if="apartment?.media?.length > 1 && apartment.media[1].resizes?.['800']?.original"
+            v-if="apartment?.media?.length > 1"
             class="apartment-print__floor-wrapper"
         >
             <p class="apartment-print__floor-title">На этаже</p>
 
-            <img
-                class="apartment-print__floor-image"
-                alt=""
-                :src="apartment.media[1].resizes['800'].original"
-            />
+            <picture>
+                <source :srcset="apartment.media[1].resizes?.['800']?.original" />
+
+                <img
+                    :src="apartment.media[1].original"
+                    alt=""
+                    class="apartment-print__floor-image"
+                />
+            </picture>
         </div>
     </div>
 </template>

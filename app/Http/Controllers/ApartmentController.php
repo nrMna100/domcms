@@ -126,8 +126,8 @@ class ApartmentController extends Controller
     {
         $labels = [];
         $media_arr = [];
-        $resizes = [];
         $tags = [];
+
         foreach ($apartment->labels()->get() as $label) {
             $labels[] = [
                 'name' => $label->name,
@@ -136,12 +136,15 @@ class ApartmentController extends Controller
                 'order' => $label->order,
             ];
         }
+
         foreach ($apartment->media()->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->get() as $media) {
+            $resizes = [];
+
             foreach ($apartment->media()->where('parent_id', $media->id)->where('group', '!=', 'original')->get() as $children) {
                 if ($children->extension == 'webp') {
-                    $resizes[$children->group]['webp'] = $children?->url();
+                    $resizes["{$children->group}"]['webp'] = $children?->url();
                 } else {
-                    $resizes[$children->group]['original'] = $children?->url();
+                    $resizes["{$children->group}"]['original'] = $children?->url();
                 }
             }
 
@@ -155,6 +158,7 @@ class ApartmentController extends Controller
                 'resizes' => $resizes
             ];
         }
+
         foreach ($apartment->tags()->get() as $tag) {
             $tags[] = [
                 'name' => $tag->name,

@@ -96,7 +96,7 @@ const changeActiveIndex = (swiper) => (mainSliderActiveIndex.value = swiper.acti
                                 <source :srcset="image?.webp" type="image/webp" />
                                 <img
                                     :src="image?.original"
-                                    alt="#"
+                                    alt=""
                                     class="apartment-screen-slider__slide-image"
                                     loading="lazy"
                                     width="350"
