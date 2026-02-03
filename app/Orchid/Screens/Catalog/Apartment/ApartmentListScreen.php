@@ -29,6 +29,7 @@ use Orchid\Screen\Actions\Link;
 use Orchid\Screen\Actions\ModalToggle;
 use Orchid\Screen\Components\Cells\Boolean;
 use Orchid\Screen\Components\Cells\Currency;
+use Orchid\Screen\Fields\DateTimer;
 use Orchid\Screen\Fields\Group;
 use Orchid\Screen\Fields\Input;
 use Orchid\Screen\Fields\Select;
@@ -165,7 +166,11 @@ class ApartmentListScreen extends Screen
                     ModalToggle::make('Циан')
                         ->method('updateFeedParams')
                         ->modal('cianFeedParamsModal')
-                        ->modalTitle('Обновление параметров фида Циан')
+                        ->modalTitle('Обновление параметров фида Циан'),
+                  ModalToggle::make('Яндекс Недвижимость')
+                      ->method('updateFeedParams')
+                      ->modal('yandexFeedParamsModal')
+                      ->modalTitle('Обновление параметров фида Яндекс недвижимости')
                 ]),
             DropDown::make('Добавить')
                 ->icon('plus-square')
@@ -239,6 +244,52 @@ class ApartmentListScreen extends Screen
                             'Монолитно-кирпичный'  => 'Монолитно-кирпичный',
                         ])
                         ->title('Тип дома')
+                ])
+            ])
+                ->applyButton('Сохранить'),
+            Layout::modal('yandexFeedParamsModal', [
+                Layout::rows([
+                    Input::make('feed.yandex_house_id')
+                        ->title('Идентификатор корпуса жилого комплекса в базе Яндекса.')
+                        ->help('Нужен чтобы объявления соответствовали правильному корпусу в ЖК.<br>Указан в седьмом столбце списка <a href="https://realty.yandex.ru/newbuildings.tsv" target="_blank">yandex-building-id</a>.'),
+                    Input::make('feed.yandex_address')
+                        ->title('Адрес')
+                        ->help('Укажите адрес точно как на <a href="https://yandex.ru/maps/-/CCU1j4GOhD" target="_blank">Яндекс Картах</a>.'),
+                    Input::make('feed.yandex_lat_coord')
+                        ->title('Координаты местоположения — Широта')
+                        ->max(90)
+                        ->min(-90)
+                        ->step(0.000001)
+                        ->type('number'),
+                    Input::make('feed.yandex_lng_coord')
+                        ->title('Координаты местоположения — Долгота')
+                        ->max(180)
+                        ->min(-180)
+                        ->step(0.000001)
+                        ->type('number'),
+                    DateTimer::make('feed.yandex_built_year')
+                        ->title('Год сдачи (год постройки).')
+                        ->format('Y')
+                        ->help('Обязательный элемент для домов (жилищных комплексов), которые были сданы менее 5 лет назад или будут сданы в будущем.'),
+                    Select::make('feed.yandex_building_state')
+                        ->options([
+                            'built' => 'Дом построен, но не сдан',
+                            'hand-over'  => 'Сдан в эксплуатацию',
+                            'unfinished'  => 'Строится',
+                        ])
+                        ->title('Стадия строительства дома.')
+                        ->help('built (дом построен, но не сдан)<br>
+                            hand-over (сдан в эксплуатацию)<br>
+                            unfinished (строится)<br>
+                            Если значения built-year и ready-quarter указаны в прошедшем времени, для элемента building-state следует передавать значение hand-over.'),
+                    Select::make('feed.yandex_ready_quarter')
+                        ->options([
+                            1 => 1,
+                            2 => 2,
+                            3 => 3,
+                            4 => 4,
+                        ])
+                        ->title('Квартал сдачи дома.')
                 ])
             ])
                 ->applyButton('Сохранить'),

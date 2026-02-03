@@ -20,6 +20,10 @@ class SettingsScreen extends Screen
         'feed_generation_schedule' => 'string_value',
         'cian_development_name' => 'string_value',
         'cian_development_id' => 'int_value',
+        'yandex_building_district' => 'string_value',
+        'yandex_building_locality_name' => 'string_value',
+        'yandex_building_name' => 'string_value',
+        'yandex_building_id' => 'int_value',
     ];
     /**
      * Fetch data to be displayed on the screen.
@@ -100,7 +104,25 @@ class SettingsScreen extends Screen
                         Input::make('cian_development_id')
                             ->type('number')
                             ->title('Код ЖК')
-                    ])->title("Циан")
+                    ])->title("Циан"),
+                    Layout::rows([
+                        Input::make('yandex_building_district')
+                            ->placeholder('Одинцовский район')
+                            ->title('Район'),
+                        Input::make('yandex_building_locality_name')
+                            ->placeholder('Одинцово')
+                            ->title('Населенный пункт'),
+                        Input::make('yandex_building_name')
+                            ->placeholder('Северая жемчужина')
+                            ->title('Название'),
+                        Input::make('yandex_building_id')
+                            ->title('Идентификатор жилого комплекса в базе Яндекса')
+                            ->help('Нужен чтобы объявления соответствовали правильному корпусу в ЖК.<br>
+                                Указан в третьем столбце списка <a href="https://realty.yandex.ru/newbuildings.tsv" target="_blank">yandex-building-id</a>.<br>
+                                Будет виден в URL карточки вашего ЖК.')
+                            ->placeholder('164014')
+                            ->type('number'),
+                    ])->title("Яндекс недвижимость")
                 ]
             ])
         ];

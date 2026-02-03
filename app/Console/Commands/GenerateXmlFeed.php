@@ -50,6 +50,7 @@ class GenerateXmlFeed extends Command
 
             $this->createAvitoXml($apartments);
             $this->createCianFeed($apartments);
+            $this->createYandexFeed($apartments);
 
             $this->setRunningStatus(false);
             $this->info('Feed generated successfully');
@@ -206,6 +207,97 @@ class GenerateXmlFeed extends Command
         return true;
     }
 
+    private function createYandexFeed(Collection $apartments): bool
+    {
+        $feed_name = 'yandex_feed';
+
+        $xw = xmlwriter_open_memory();
+        xmlwriter_set_indent($xw, true);
+        xmlwriter_set_indent_string($xw, '  ');
+
+        xmlwriter_start_document($xw, '1.0', 'UTF-8');
+
+        // Корневой элемент с namespace
+        xmlwriter_start_element($xw, 'realty-feed');
+        xmlwriter_start_attribute($xw, 'xmlns');
+        xmlwriter_text($xw, 'http://webmaster.yandex.ru/schemas/feed/realty/2010-06');
+        xmlwriter_end_attribute($xw);
+
+        // Дата генерации фида
+        xmlwriter_start_element($xw, 'generation-date');
+        xmlwriter_text($xw, date('Y-m-d\TH:i:s') . '+03:00'); // Москва GMT+3
+        xmlwriter_end_element($xw);
+
+        $validApartments = 0;
+
+        foreach ($apartments as $apartment) {
+            if (!$this->isValidApartmentForYandex($apartment)) {
+                continue;
+            }
+
+            $validApartments++;
+
+            xmlwriter_start_element($xw, 'offer');
+
+//            xmlwriter_start_attribute($xw, 'internal-id');
+//            xmlwriter_text($xw, (string)$apartment->id);
+//            xmlwriter_end_attribute($xw);
+
+            xmlwriter_start_element($xw, 'type');
+            xmlwriter_text($xw, 'продажа');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'property-type');
+            xmlwriter_text($xw, 'жилая');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'category');
+            xmlwriter_text($xw, 'квартира');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'country');
+            xmlwriter_text($xw, 'Россия');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'creation-date');
+            xmlwriter_text($xw, date('Y-m-d\TH:i:s') . '+03:00');
+            xmlwriter_end_element($xw);
+
+            // Location start
+            xmlwriter_start_element($xw, 'location');
+
+            xmlwriter_start_element($xw, 'address');
+            xmlwriter_text($xw, $apartment->building->feed->cian_address);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'latitude');
+            xmlwriter_text($xw, $apartment->building->feed->cian_lat_coord);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'longitude');
+            xmlwriter_text($xw, $apartment->building->feed->cian_lng_coord);
+            xmlwriter_end_element($xw);
+
+            // Location end
+
+
+            xmlwriter_end_element($xw);
+        }
+
+
+        xmlwriter_end_element($xw);
+        xmlwriter_end_document($xw);
+
+        if ($validApartments === 0) {
+            $this->error('No valid apartments for Yandex feed');
+            return false;
+        }
+
+        Storage::disk('public')->put("feeds/{$feed_name}.xml", xmlwriter_output_memory($xw));
+
+        $this->info("Yandex: Generated {$validApartments} items");
+        return true;
+    }
     private function createCianFeed(Collection $apartments): bool
     {
         $feed_name = 'cian_feed';
@@ -437,4 +529,16 @@ class GenerateXmlFeed extends Command
         return true;
     }
 
+    private function isValidApartmentForYandex($apartment): bool
+    {
+        $required = [
+            $apartment->created_at,
+        ];
+
+        foreach ($required as $field) {
+            if (is_null($field)) return false;
+        }
+
+        return true;
+    }
 }

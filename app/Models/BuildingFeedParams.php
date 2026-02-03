@@ -22,7 +22,14 @@ class BuildingFeedParams extends Model
         'cian_phone_number',
         'cian_phone_country_code',
         'cian_building_id',
-        'cian_building_name'
+        'cian_building_name',
+        'yandex_address',
+        'yandex_lat_coord',
+        'yandex_lng_coord',
+        'yandex_house_id',
+        'yandex_building_state',
+        'yandex_built_year',
+        'yandex_ready_quarter'
     ];
 
     protected $casts = [
