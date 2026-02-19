@@ -244,7 +244,8 @@ class SliderScreen extends Screen
                                 ->min(0)
                                 ->max(100)
                                 ->title('Прозрачность фона')
-                                ->type('number'),
+                                ->type('number')
+                                ->help("Минимальное значение 0, максимальное 100"),
                         ]),
                     ]
                 ]),
