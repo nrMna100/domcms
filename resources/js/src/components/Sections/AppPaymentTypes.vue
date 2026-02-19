@@ -99,12 +99,7 @@ const modalMenu = inject('modal_menu', null);
                         v-for="(card, index) in data.cards"
                         :key="index"
                         class="payment-types-card"
-                        @click="
-                            modalMenu?.open({
-                                ...getModalData('form', card),
-                                ...{ title: card.title },
-                            })
-                        "
+                        @click="modalMenu?.open(getModalData('form', card))"
                     >
                         <span v-if="card.title" class="payment-types-card__title title-h4">
                             {{ card.title }}
