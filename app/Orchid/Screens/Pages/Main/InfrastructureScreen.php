@@ -202,7 +202,7 @@ class InfrastructureScreen extends Screen
                         ->title('Название'),
                     Group::make([
                         Input::make('geotag_latitude')
-                            ->help('Ширина')
+                            ->help('Широта')
                             ->max(90)
                             ->min(-90)
                             ->required()
@@ -241,7 +241,7 @@ class InfrastructureScreen extends Screen
                         ->type('number'),
                     Group::make([
                         Input::make('map_center_latitude')
-                            ->help('Ширина')
+                            ->help('Широта')
                             ->max(90)
                             ->min(-90)
                             ->title('Координаты центра карты')
@@ -258,7 +258,7 @@ class InfrastructureScreen extends Screen
                         ->title('Название главной геометки'),
                     Group::make([
                         Input::make('main_geotag_latitude')
-                            ->help('Ширина')
+                            ->help('Широта')
                             ->max(90)
                             ->min(-90)
                             ->title('Координаты геометки')
