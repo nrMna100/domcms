@@ -78,9 +78,11 @@ class ShareCommonData
         ];
 
         foreach (self::FAVICON_SIZES as $settingName) {
-            if ($settings->has($settingName)) {
+            $url = $settings->where('name', $settingName)->first()?->attachments()->first()?->url();
+
+            if ($url) {
                 $size = filter_var($settingName, FILTER_SANITIZE_NUMBER_INT);
-                $headData['favicons'][$size] = $settings[$settingName]?->attachments()->first()?->url();
+                $headData['favicons'][$size] = $url;
             }
         }
 
