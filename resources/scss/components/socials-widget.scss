@@ -1,0 +1,40 @@
+@use '../abstracts/mixins';
+@use '../abstracts/functions';
+@use '../abstracts/variables';
+
+.socials-widget {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: functions.spacing-step(2);
+    justify-content: center;
+    position: fixed;
+    right: functions.spacing-step(12);
+    bottom: functions.spacing-step(6);
+
+    @include mixins.breakpoint('tablets') {
+        flex-direction: row;
+        bottom: 0;
+        width: 100%;
+        right: unset;
+        gap: unset;
+    }
+
+    &__el {
+        @include mixins.background-icon-center;
+        @include mixins.square-size(var(--#{variables.$prefix}-socials-widget-height, 4.4rem));
+
+        display: block;
+        background-size: 2.4rem;
+        border-radius: 50%;
+        transition: 0.2s filter;
+
+        @include mixins.interactive-states {
+            filter: brightness(0.9);
+        }
+
+        @include mixins.breakpoint('tablets') {
+            width: 33.33%;
+            border-radius: unset;
+        }
+    }
+}

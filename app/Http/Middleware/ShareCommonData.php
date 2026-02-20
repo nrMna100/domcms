@@ -127,6 +127,9 @@ class ShareCommonData
             'telegram_url' => null,
             'telegram_icon' => null,
             'telegram_icon_bg' => null,
+            'max_url' => null,
+            'max_icon' => null,
+            'max_icon_bg' => null,
         ];
 
         $phone = $settings->where('name', 'contacts_phone_number')
@@ -144,6 +147,9 @@ class ShareCommonData
                 'telegram_url' => $phone->children()->where('name', 'contacts_telegram_url')->first()?->string_value,
                 'telegram_icon' => $phone->children()->where('name', 'contacts_telegram_icon')->first()?->attachments()->first()?->url(),
                 'telegram_icon_bg' => $phone->children()->where('name', 'contacts_telegram_icon_bg')->first()?->string_value,
+                'max_url' => $phone->children()->where('name', 'contacts_max_url')->first()?->string_value,
+                'max_icon' => $phone->children()->where('name', 'contacts_max_icon')->first()?->attachments()->first()?->url(),
+                'max_icon_bg' => $phone->children()->where('name', 'contacts_max_icon_bg')->first()?->string_value,
             ];
         }
 

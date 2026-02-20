@@ -256,6 +256,14 @@ class SiteSettingsScreen extends Screen
                     Input::make('contacts_telegram_icon_bg')
                         ->title('Цвет фона иконки Telegram')
                         ->type('color'),
+                    Input::make('contacts_max_url')
+                        ->placeholder('https://t.me/+79999999999')
+                        ->title('Max ссылка'),
+                    Attach::make('contacts_max_icon')
+                        ->title('Иконка Max'),
+                    Input::make('contacts_max_icon_bg')
+                        ->title('Цвет фона иконки Max')
+                        ->type('color'),
                 ])
             ])
                 ->applyButton('Сохранить')
@@ -393,6 +401,10 @@ class SiteSettingsScreen extends Screen
                                 ->where('name', 'contacts_telegram_icon')
                                 ->first()?->attachments()
                                 ->first()?->url();
+                            $max_icon = $phone->children()
+                                ->where('name', 'contacts_max_icon')
+                                ->first()?->attachments()
+                                ->first()?->url();
 
                             if ($whatsapp_icon) {
                                 $bg_color = $phone->children()
@@ -405,6 +417,12 @@ class SiteSettingsScreen extends Screen
                                     ->where('name', 'contacts_telegram_icon_bg')
                                     ->first()?->string_value ?? '#666666';
                                 $icons .= "<span style='width: 30px; height: 30px; background-color: $bg_color; border-radius: 50%; font-size: 0' class='d-inline-block me-3 p-2'><img src='$telegram_icon' class='img-fluid' alt='telegram'/></span>";
+                            }
+                            if ($max_icon) {
+                                $bg_color = $phone->children()
+                                    ->where('name', 'contacts_max_icon_bg')
+                                    ->first()?->string_value ?? '#666666';
+                                $icons .= "<span style='width: 30px; height: 30px; background-color: $bg_color; border-radius: 50%; font-size: 0' class='d-inline-block me-3 p-2'><img src='$max_icon' class='img-fluid' alt='telegram'/></span>";
                             }
 
                             return $icons;
@@ -651,6 +669,9 @@ class SiteSettingsScreen extends Screen
                 'contacts_telegram_url' => $phone->children()->where('name', 'contacts_telegram_url')->first()?->string_value,
                 'contacts_telegram_icon' => $phone->children()->where('name', 'contacts_telegram_icon')->first()?->attachments()->first()?->id,
                 'contacts_telegram_icon_bg' => $phone->children()->where('name', 'contacts_telegram_icon_bg')->first()?->string_value,
+                'contacts_max_url' => $phone->children()->where('name', 'contacts_max_url')->first()?->string_value,
+                'contacts_max_icon' => $phone->children()->where('name', 'contacts_max_icon')->first()?->attachments()->first()?->id,
+                'contacts_max_icon_bg' => $phone->children()->where('name', 'contacts_max_icon_bg')->first()?->string_value,
             ];
         }
 
@@ -677,6 +698,8 @@ class SiteSettingsScreen extends Screen
             'contacts_whatsapp_icon_bg',
             'contacts_telegram_url',
             'contacts_telegram_icon_bg',
+             'contacts_max_url',
+             'contacts_max_icon_bg',
         ] as $name) {
             $phone->children()->where('name', $name)->updateOrCreate([
                 'settings_id' => $phone->id,
@@ -689,6 +712,7 @@ class SiteSettingsScreen extends Screen
             'contacts_phone_icon',
             'contacts_whatsapp_icon',
             'contacts_telegram_icon',
+            'contacts_max_icon',
         ] as $name) {
             $icon = $phone->children()->where('name', $name)->updateOrCreate([
                 'settings_id' => $phone->id,

@@ -41,6 +41,10 @@ body {
 
     /* Font size in tables differs if not set */
     text-size-adjust: none;
+
+    &:has(.socials-widget) {
+        margin-bottom: var(--#{variables.$prefix}-socials-widget-height, 4.4rem);
+    }
 }
 
 #app {
@@ -119,4 +123,23 @@ table {
             padding: functions.spacing-step(2);
         }
     }
+}
+
+.header {
+    z-index: 1;
+}
+
+.main-content {
+    z-index: 0;
+}
+
+#domoplan-fast-btn,
+.desktop-socials-widget {
+    z-index: 2
+}
+
+.sidebar,
+.cookie-agreement-popup,
+.fancybox__container {
+    z-index: 3
 }

@@ -33,6 +33,9 @@
   /* Swiper */
   --#{variables.$prefix}-swiper-pagination-height: 1.2rem;
 
+  /* Socials widget height */
+  --#{variables.$prefix}-socials-widget-height: 4.4rem;
+
   /* Media */
   @include mixins.breakpoint('large-desktops') {
     --#{variables.$prefix}-header-height: calc(var(--header-base-height, 7rem) - 0.5rem);

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import AppHeader from '@/components/AppHeader.vue';
 import AppFooter from '@/components/AppFooter.vue';
+import AppSocialsWidget from '@/components/AppSocialsWidget.vue';
+import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
 import { Head } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
-import AppCookieAgreementBanner from '@/components/AppCookieAgreementBanner.vue';
 import { initializeLeadgets } from '@/utils/helpers';
 import { initializeYandexMetrica } from '@/utils/helpers';
 import { setSnippets } from '@/utils/helpers';
@@ -114,6 +115,8 @@ onMounted(() => {
         :headData="headerData"
         :inert="isAnyMenuOpen"
     />
+
+    <AppSocialsWidget :headerData="headerData" :inert="isAnyMenuOpen" />
 
     <AppCookieAgreementBanner :settingsData="settingsData" :inert="isAnyMenuOpen" />
 </template>

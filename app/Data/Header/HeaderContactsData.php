@@ -19,5 +19,8 @@ class HeaderContactsData extends Data
         public ?string $telegram_url = null,
         public ?string $telegram_icon = null,
         public ?string $telegram_icon_bg = null,
+        public ?string $max_url = null,
+        public ?string $max_icon = null,
+        public ?string $max_icon_bg = null,
     ) {}
 }
