@@ -24,6 +24,7 @@ class SettingsScreen extends Screen
         'yandex_building_locality_name' => 'string_value',
         'yandex_building_name' => 'string_value',
         'yandex_building_id' => 'int_value',
+        'yandex_sales_agent_phone' => 'string_value',
     ];
     /**
      * Fetch data to be displayed on the screen.
@@ -122,6 +123,10 @@ class SettingsScreen extends Screen
                                 Будет виден в URL карточки вашего ЖК.')
                             ->placeholder('164014')
                             ->type('number'),
+                        Input::make('yandex_sales_agent_phone')
+                            ->placeholder('+74951234567')
+                            ->title('Номер телефона продавца')
+                            ->help('Должен начинаться с +7, номера с 880 не подходят.'),
                     ])->title("Яндекс недвижимость")
                 ]
             ])
