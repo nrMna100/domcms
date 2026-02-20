@@ -21,7 +21,9 @@ class ApartmentFeedParams extends Model
         'cian_flat_rooms_count',
         'cian_floor_number',
         'cian_external_id',
-        'cian_booking_status'
+        'cian_booking_status',
+        'yandex_deal_status',
+        'yandex_living_space',
     ];
 
     protected $casts = [

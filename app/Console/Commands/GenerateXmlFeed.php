@@ -50,6 +50,7 @@ class GenerateXmlFeed extends Command
 
             $this->createAvitoXml($apartments);
             $this->createCianFeed($apartments);
+            $this->createYandexFeed($apartments);
 
             $this->setRunningStatus(false);
             $this->info('Feed generated successfully');
@@ -100,20 +101,6 @@ class GenerateXmlFeed extends Command
             }
 
             $validApartments++;
-
-            if (is_null($apartment->id)) continue;
-            if (is_null($apartment->price)) continue;
-            if (is_null($apartment->floor)) continue;
-            if (is_null($apartment->room_count)) continue;
-            if (is_null($apartment->area)) continue;
-
-            if (is_null($apartment->feed?->avito_status)) continue;
-            if (is_null($apartment->feed?->avito_descr)) continue;
-            if (is_null($apartment->feed?->avito_decoration)) continue;
-
-            if (is_null($apartment->building?->feed?->avito_house_type)) continue;
-            if (is_null($apartment->building?->floors)) continue;
-
 
             xmlwriter_start_element($xw, 'Ad');
 
@@ -206,6 +193,229 @@ class GenerateXmlFeed extends Command
         return true;
     }
 
+    private function createYandexFeed(Collection $apartments): bool
+    {
+        $feed_name = 'yandex_feed';
+
+        $sales_agent_phone = Settings::where('name', 'yandex_sales_agent_phone')->first()?->string_value;
+
+        if (is_null($sales_agent_phone)) {
+            $this->error('Sales agent phone not found');
+            return false;
+        }
+
+        $building_name = Settings::where('name', 'yandex_building_name')->first()?->string_value;
+
+        if (is_null($building_name)) {
+            $this->error('Building name not found');
+            return false;
+        }
+
+        $yandex_building_id = Settings::where('name', 'yandex_building_id')->first()?->int_value;
+
+        if (is_null($yandex_building_id)) {
+            $this->error('Building id not found');
+            return false;
+        }
+
+        $xw = xmlwriter_open_memory();
+        xmlwriter_set_indent($xw, true);
+        xmlwriter_set_indent_string($xw, '  ');
+
+        xmlwriter_start_document($xw, '1.0', 'UTF-8');
+
+        // Корневой элемент с namespace
+        xmlwriter_start_element($xw, 'realty-feed');
+        xmlwriter_start_attribute($xw, 'xmlns');
+        xmlwriter_text($xw, 'http://webmaster.yandex.ru/schemas/feed/realty/2010-06');
+        xmlwriter_end_attribute($xw);
+
+        // Дата генерации фида
+        xmlwriter_start_element($xw, 'generation-date');
+        xmlwriter_text($xw, date('Y-m-d\TH:i:s') . '+03:00'); // Москва GMT+3
+        xmlwriter_end_element($xw);
+
+        $validApartments = 0;
+
+        foreach ($apartments as $apartment) {
+            if (!$this->isValidApartmentForYandex($apartment)) {
+                continue;
+            }
+
+            $validApartments++;
+
+            xmlwriter_start_element($xw, 'offer');
+            xmlwriter_start_attribute($xw, 'internal-id');
+            xmlwriter_text($xw, $apartment->id);
+            xmlwriter_end_attribute($xw);
+
+            xmlwriter_start_element($xw, 'type');
+            xmlwriter_text($xw, 'продажа');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'property-type');
+            xmlwriter_text($xw, 'жилая');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'category');
+            xmlwriter_text($xw, 'квартира');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'creation-date');
+            xmlwriter_text($xw, date('Y-m-d\TH:i:s') . '+03:00');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'deal-status');
+            xmlwriter_text($xw, $apartment->feed->yandex_deal_status);
+            xmlwriter_end_element($xw);
+
+            // Location start
+            xmlwriter_start_element($xw, 'location');
+
+            xmlwriter_start_element($xw, 'address');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_address);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'latitude');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_lat_coord);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'longitude');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_lng_coord);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // Location end
+
+            // sales-agent start
+            xmlwriter_start_element($xw, 'sales-agent');
+
+            xmlwriter_start_element($xw, 'phone');
+            xmlwriter_text($xw, $sales_agent_phone);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'category');
+            xmlwriter_text($xw, 'застройщик');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // sales-agent end
+
+            // price start
+            xmlwriter_start_element($xw, 'price');
+
+            xmlwriter_start_element($xw, 'value');
+            xmlwriter_text($xw, $apartment->price);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'currency');
+            xmlwriter_text($xw, 'RUB');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // price end
+
+            // image start
+            xmlwriter_start_element($xw, 'image');
+            xmlwriter_start_attribute($xw, 'tag');
+            xmlwriter_text($xw, 'plan');
+            xmlwriter_end_attribute($xw);
+
+            xmlwriter_text($xw, $this->getApartmentPlanImageUrl($apartment));
+
+            xmlwriter_end_element($xw);
+            // image end
+
+            // area start
+            xmlwriter_start_element($xw, 'area');
+
+            xmlwriter_start_element($xw, 'value');
+            xmlwriter_text($xw, $apartment->area);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'unit');
+            xmlwriter_text($xw, 'кв. м');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // area end
+
+            // living-space start
+            xmlwriter_start_element($xw, 'living-space');
+
+            xmlwriter_start_element($xw, 'value');
+            xmlwriter_text($xw, $apartment->feed->yandex_living_space);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'unit');
+            xmlwriter_text($xw, 'кв. м');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_end_element($xw);
+            // living-space end
+
+            xmlwriter_start_element($xw, 'new-flat');
+            xmlwriter_text($xw, '+');
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'floor');
+            xmlwriter_text($xw, $apartment->floor);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'floors-total');
+            xmlwriter_text($xw, $apartment->building->floors);
+            xmlwriter_end_element($xw);
+
+            if ($apartment->room_count > 0) {
+                xmlwriter_start_element($xw, 'rooms');
+                xmlwriter_text($xw, $apartment->room_count);
+                xmlwriter_end_element($xw);
+            } else {
+                xmlwriter_start_element($xw, 'studio');
+                xmlwriter_text($xw, '+');
+                xmlwriter_end_element($xw);
+            }
+
+            xmlwriter_start_element($xw, 'building-name');
+            xmlwriter_text($xw, $building_name);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'yandex-building-id');
+            xmlwriter_text($xw, $yandex_building_id);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'yandex-house-id');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_house_id);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'building-state');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_building_state);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'built-year');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_built_year);
+            xmlwriter_end_element($xw);
+
+            xmlwriter_start_element($xw, 'ready-quarter');
+            xmlwriter_text($xw, $apartment->building->feed->yandex_ready_quarter);
+            xmlwriter_end_element($xw);
+            xmlwriter_end_element($xw);
+        }
+
+
+        xmlwriter_end_element($xw);
+        xmlwriter_end_document($xw);
+
+        if ($validApartments === 0) {
+            $this->error('No valid apartments for Yandex feed');
+            return false;
+        }
+
+        Storage::disk('public')->put("feeds/{$feed_name}.xml", xmlwriter_output_memory($xw));
+
+        $this->info("Yandex: Generated {$validApartments} items");
+        return true;
+    }
     private function createCianFeed(Collection $apartments): bool
     {
         $feed_name = 'cian_feed';
@@ -437,4 +647,34 @@ class GenerateXmlFeed extends Command
         return true;
     }
 
+    private function isValidApartmentForYandex($apartment): bool
+    {
+        $required = [
+            $apartment->price,
+            $apartment->created_at,
+            $apartment->feed?->yandex_deal_status,
+            $apartment->feed?->yandex_living_space,
+            (bool)$this->getApartmentPlanImageUrl($apartment),
+            $apartment->area,
+            $apartment->floor,
+            $apartment->room_count === 0 || $apartment->room_count > 0,
+            $apartment->building?->floors,
+            $apartment->building?->feed?->yandex_house_id,
+            $apartment->building?->feed?->yandex_building_state,
+            $apartment->building?->feed?->yandex_built_year,
+            $apartment->building?->feed?->yandex_ready_quarter,
+        ];
+
+        foreach ($required as $field) {
+            if (is_null($field)) return false;
+        }
+
+        return true;
+    }
+
+    private function getApartmentPlanImageUrl( Apartment $apartment ): ?string
+    {
+        return $apartment->media()?->where('parent_id', null)->where('extension', '!=', 'webp')->orderBy('order')->
+        first()?->url();
+    }
 }
