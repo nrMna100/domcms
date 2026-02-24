@@ -126,7 +126,7 @@ onMounted(() => {
                 </Swiper>
 
                 <div class="bank-partners__pagination">
-                    <AppSliderPagination :data-slider-id="sliderId" />
+                    <AppSliderPagination theme="dark" :data-slider-id="sliderId" />
                 </div>
             </div>
         </div>
