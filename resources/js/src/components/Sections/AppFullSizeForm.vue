@@ -25,7 +25,6 @@ watch(formIsSubmitted, (newValue) => {
         formIsSubmitted.value = false;
     }
 });
-
 const handleFormSuccess = () => {
     formIsSubmitted.value = true;
     isAgreed.value = false;
@@ -87,6 +86,7 @@ const handleFormSuccess = () => {
                         :placeholder="settingsData?.form_phone_placeholder"
                         type="tel"
                         @registerValidator="registerValidator"
+                        :customErrorColor="data?.fields?.form_input_error_color"
                         @validation="updateFieldValidation"
                     />
 

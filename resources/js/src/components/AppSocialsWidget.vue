@@ -14,7 +14,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
     <div class="socials-widget">
         <a
             v-if="headerData?.contacts?.phone"
-            class="socials-widget__el"
+            class="socials-widget__el socials-widget__el--has-border"
             :href="phoneLink"
             :style="{
                 backgroundImage: headerData!.contacts!.icon

@@ -43,7 +43,9 @@ body {
     text-size-adjust: none;
 
     &:has(.socials-widget) {
-        margin-bottom: var(--#{variables.$prefix}-socials-widget-height, 4.4rem);
+        @include mixins.breakpoint('tablets') {
+            margin-bottom: var(--#{variables.$prefix}-socials-widget-height, 4.4rem);
+        }
     }
 }
 
