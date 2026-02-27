@@ -5,31 +5,46 @@
 .cookie-agreement-popup {
     position: fixed;
     bottom: functions.spacing-step(6);
-    width: calc(100vw - var(--#{variables.$prefix}-default-scrollbar-width, 0.4rem));
 
-    &__container {
-        @include mixins.container;
+    left: functions.abs-container-position('large-desktops');
+    display: flex;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    gap: functions.spacing-step(6);
+    align-items: center;
+    justify-content: space-between;
+    max-width: 90rem;
+    padding: functions.spacing-step(6);
+    background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--#{variables.$prefix}-b-4, 4px);
+
+    @include mixins.breakpoint('large-desktops') {
+        left: functions.abs-container-position('desktops');
+        width: 83rem;
     }
 
-    &__content {
-        display: flex;
-        box-sizing: border-box;
-        flex-wrap: nowrap;
-        gap: functions.spacing-step(6);
-        align-items: center;
-        justify-content: space-between;
-        max-width: 90rem;
-        padding: functions.spacing-step(6);
-        margin-right: auto;
-        background-color: var(--#{variables.$prefix}-c-light-grey, #f4f4f4);
-        border: 1px solid var(--border-color);
-        border-radius: var(--#{variables.$prefix}-b-4, 4px);
+    @include mixins.breakpoint('desktops') {
+        left: functions.abs-container-position('tablets');
+        bottom: functions.spacing-step(12);
 
-        @include mixins.breakpoint('phones') {
-            gap: functions.spacing-step(3);
-            padding: functions.spacing-step(3);
-            flex-direction: column;
-        }
+        width: calc(
+             functions.get-breakpoint('tablets') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+    }
+
+    @include mixins.breakpoint('tablets') {
+        left: functions.abs-container-position('phones');
+
+        width: calc(
+             functions.get-breakpoint('phones') - var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2);
+    }
+
+    @include mixins.breakpoint('phones') {
+        left: var(--#{variables.$prefix}-container-side-padding, 1.6rem);
+        gap: functions.spacing-step(3);
+        padding: functions.spacing-step(3);
+        flex-direction: column;
+        max-width: calc(100% - var(--#{variables.$prefix}-container-side-padding, 1.6rem) * 2);
     }
 
     &__text {

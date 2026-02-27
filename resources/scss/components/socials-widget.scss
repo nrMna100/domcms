@@ -11,7 +11,7 @@
     right: functions.spacing-step(12);
     bottom: functions.spacing-step(6);
 
-    @include mixins.breakpoint('tablets') {
+    @include mixins.breakpoint('desktops') {
         flex-direction: row;
         bottom: 0;
         width: 100%;
@@ -30,7 +30,7 @@
         transition: 0.2s filter;
 
         &--has-border {
-            @include mixins.breakpoint('tablets', min) {
+            @include mixins.breakpoint('desktops', min) {
                 border: 1px solid var(--#{variables.$prefix}-c-white, #fff);
             }
         }
@@ -39,7 +39,7 @@
             filter: brightness(0.9);
         }
 
-        @include mixins.breakpoint('tablets') {
+        @include mixins.breakpoint('desktops') {
             width: 33.33%;
             border-radius: unset;
             border-top: 1px solid var(--#{variables.$prefix}-c-white, #fff);

@@ -5,8 +5,9 @@
 @function abs-container-position($size) {
     $breakpoint-width: map.get(variables.$breakpoints, $size);
 
-    @return calc(50vw - (($breakpoint-width - (var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2)) / 2));
+    @return calc(50vw - (($breakpoint-width + var(--#{variables.$prefix}-default-scrollbar-width, 0.6rem) - (var(--#{variables.$prefix}-container-side-padding, 2.8rem) * 2) ) / 2));
 }
+
 
 /* Maintaining consistent spacing scale across the project */
 @function spacing-step($value) {

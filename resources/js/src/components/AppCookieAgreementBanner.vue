@@ -22,24 +22,20 @@ const acceptCookies = () => {
         v-if="showPopup"
         :style="{ '--border-color': settingsData?.popup_cookie_border_color }"
     >
-        <div class="cookie-agreement-popup__container">
-            <div class="cookie-agreement-popup__content">
-                <div
-                    class="cookie-agreement-popup__text"
-                    v-html="settingsData?.popup_cookie_agreement_text"
-                ></div>
+        <div
+            class="cookie-agreement-popup__text"
+            v-html="settingsData?.popup_cookie_agreement_text"
+        ></div>
 
-                <AppButton
-                    :label="settingsData?.popup_cookie_button_label"
-                    @click="acceptCookies"
-                    :colors="setButtonColors('popup_cookie_button', settingsData)"
-                    :buttonData="{
-                        type: 'button',
-                        hasPreloader: false,
-                        disabled: false,
-                    }"
-                />
-            </div>
-        </div>
+        <AppButton
+            :label="settingsData?.popup_cookie_button_label"
+            @click="acceptCookies"
+            :colors="setButtonColors('popup_cookie_button', settingsData)"
+            :buttonData="{
+                type: 'button',
+                hasPreloader: false,
+                disabled: false,
+            }"
+        />
     </div>
 </template>
