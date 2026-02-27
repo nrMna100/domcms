@@ -94,6 +94,7 @@ const isMainPage = window.location.pathname === '/';
 
                     <AppContactIcon
                         v-if="headerData?.contacts?.whatsapp_url"
+                        target="_blank"
                         :backgroundColor="headerData!.contacts!.whatsapp_icon_bg"
                         :href="headerData!.contacts!.whatsapp_url"
                         :icon="headerData!.contacts!.whatsapp_icon"
@@ -101,6 +102,7 @@ const isMainPage = window.location.pathname === '/';
 
                     <AppContactIcon
                         v-if="headerData?.contacts?.telegram_url"
+                        target="_blank"
                         :backgroundColor="headerData!.contacts!.telegram_icon_bg"
                         :href="headerData!.contacts!.telegram_url"
                         :icon="headerData!.contacts!.telegram_icon"

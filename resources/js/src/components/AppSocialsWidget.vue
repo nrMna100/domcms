@@ -27,6 +27,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
         <a
             v-if="headerData?.contacts?.whatsapp_url"
             class="socials-widget__el"
+            target="_blank"
             :href="headerData!.contacts!.whatsapp_url"
             :style="{
                 backgroundImage: headerData!.contacts!.whatsapp_icon
@@ -39,6 +40,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
         <a
             v-if="headerData?.contacts?.telegram_url"
             class="socials-widget__el"
+            target="_blank"
             :href="headerData!.contacts!.telegram_url"
             :style="{
                 backgroundImage: headerData!.contacts!.telegram_icon
@@ -51,6 +53,7 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
         <a
             v-if="headerData?.contacts?.max_url"
             class="socials-widget__el"
+            target="_blank"
             :href="headerData!.contacts!.max_url"
             :style="{
                 backgroundImage: headerData!.contacts!.max_icon

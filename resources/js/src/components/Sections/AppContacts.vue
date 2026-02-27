@@ -168,6 +168,7 @@ const handleMarkerClosing = () => {
                     <div class="contacts-info__socials">
                         <AppContactIcon
                             v-if="phone.whatsapp_url"
+                            target="_blank"
                             :backgroundColor="phone.whatsapp_icon_bg"
                             :href="phone.whatsapp_url"
                             :icon="phone.whatsapp_icon"
@@ -175,6 +176,7 @@ const handleMarkerClosing = () => {
 
                         <AppContactIcon
                             v-if="phone.telegram_url"
+                            target="_blank"
                             :backgroundColor="phone.telegram_icon_bg"
                             :href="phone.telegram_url"
                             :icon="phone.telegram_icon"

@@ -151,6 +151,7 @@ const changeActiveIndex = (swiper) => (mainSliderActiveIndex.value = swiper.acti
                             <div v-show="socialsAreVisible" class="apartment-screen__socials">
                                 <AppContactIcon
                                     v-if="headerData?.contacts?.whatsapp_url"
+                                    target="_blank"
                                     :backgroundColor="headerData!.contacts!.whatsapp_icon_bg"
                                     :href="`https://wa.me/?text=${flatName} - ${get_current_location()}`"
                                     :icon="headerData!.contacts!.whatsapp_icon"
@@ -158,6 +159,7 @@ const changeActiveIndex = (swiper) => (mainSliderActiveIndex.value = swiper.acti
 
                                 <AppContactIcon
                                     v-if="headerData?.contacts?.telegram_url"
+                                    target="_blank"
                                     :backgroundColor="headerData!.contacts!.telegram_icon_bg"
                                     :href="`https://t.me/share/url?url=${get_current_location()}&text=${flatName}`"
                                     :icon="headerData!.contacts!.telegram_icon"
