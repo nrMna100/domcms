@@ -17,12 +17,19 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
             class="socials-widget__el socials-widget__el--has-border"
             :href="phoneLink"
             :style="{
-                backgroundImage: headerData!.contacts!.icon
-                    ? `url('${headerData!.contacts!.icon}')`
-                    : null,
                 backgroundColor: headerData!.contacts!.icon_bg,
             }"
-        ></a>
+        >
+            <span
+                class="socials-widget__el-icon"
+                :style="{
+                    backgroundImage: headerData!.contacts!.icon
+                        ? `url('${headerData!.contacts!.icon}')`
+                        : null,
+                }"
+            >
+            </span>
+        </a>
 
         <a
             v-if="headerData?.contacts?.whatsapp_url"
@@ -30,12 +37,19 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
             target="_blank"
             :href="headerData!.contacts!.whatsapp_url"
             :style="{
-                backgroundImage: headerData!.contacts!.whatsapp_icon
-                    ? `url('${headerData!.contacts!.whatsapp_icon}')`
-                    : null,
                 backgroundColor: headerData!.contacts!.whatsapp_icon_bg,
             }"
-        ></a>
+        >
+            <span
+                class="socials-widget__el-icon"
+                :style="{
+                    backgroundImage: headerData!.contacts!.whatsapp_icon
+                        ? `url('${headerData!.contacts!.whatsapp_icon}')`
+                        : null,
+                }"
+            >
+            </span>
+        </a>
 
         <a
             v-if="headerData?.contacts?.telegram_url"
@@ -43,12 +57,19 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
             target="_blank"
             :href="headerData!.contacts!.telegram_url"
             :style="{
-                backgroundImage: headerData!.contacts!.telegram_icon
-                    ? `url('${headerData!.contacts!.telegram_icon}')`
-                    : null,
                 backgroundColor: headerData!.contacts!.telegram_icon_bg,
             }"
-        ></a>
+        >
+            <span
+                class="socials-widget__el-icon"
+                :style="{
+                    backgroundImage: headerData!.contacts!.telegram_icon
+                        ? `url('${headerData!.contacts!.telegram_icon}')`
+                        : null,
+                }"
+            >
+            </span>
+        </a>
 
         <a
             v-if="headerData?.contacts?.max_url"
@@ -56,11 +77,18 @@ const phoneLink = getPhoneLink(props?.headerData?.contacts?.phone);
             target="_blank"
             :href="headerData!.contacts!.max_url"
             :style="{
-                backgroundImage: headerData!.contacts!.max_icon
-                    ? `url('${headerData!.contacts!.max_icon}')`
-                    : null,
                 backgroundColor: headerData!.contacts!.max_icon_bg,
             }"
-        ></a>
+        >
+            <span
+                class="socials-widget__el-icon"
+                :style="{
+                    backgroundImage: headerData!.contacts!.max_icon
+                        ? `url('${headerData!.contacts!.max_icon}')`
+                        : null,
+                }"
+            >
+            </span>
+        </a>
     </div>
 </template>

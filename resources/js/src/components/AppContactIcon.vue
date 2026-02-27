@@ -20,8 +20,15 @@ const backgroundImage = icon ? `url('${icon}')` : null;
         :href="href"
         :target="target"
         :style="{
-            backgroundImage: backgroundImage,
             backgroundColor: backgroundColor,
         }"
-    ></a>
+    >
+        <span
+            class="contact-icon__icon"
+            :style="{
+                backgroundImage: backgroundImage,
+            }"
+        >
+        </span>
+    </a>
 </template>
